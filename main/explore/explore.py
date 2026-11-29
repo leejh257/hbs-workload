@@ -173,6 +173,8 @@ def main() -> None:
     ap.add_argument("--margin", type=float, default=2.0, help="margin m of every class (Sec. 8)")
     ap.add_argument("--wallet-s", type=float, default=2.0,
                     help="signing-time limit of the ordinary class in seconds (Sec. 8)")
+    ap.add_argument("--server-s", type=float, default=0.05,
+                    help="signing-time limit of the high-volume and extreme classes in seconds (Sec. 8)")
     ap.add_argument("--classes", default="ordinary,high,extreme")
     a = ap.parse_args()
     t_emb = (368_575_228 / 106_793) / 168e6          # s per compression, Cortex-M4 (Sec. 5.4)
@@ -181,6 +183,8 @@ def main() -> None:
         c = dict(CLASSES[name], m=a.margin)
         if name == "ordinary":
             c["cs_max"] = int(a.wallet_s / t_emb)
+        else:
+            c["cs_max"] = int(a.server_s / 47.5e-9)
         cfg[name] = c
     set_classes(cfg)
     print("classes:", cfg, flush=True)

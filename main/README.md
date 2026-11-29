@@ -55,7 +55,8 @@ The enumeration and its run time are unaffected, because only the feasibility fi
 
 Sensitivity runs of Section 8 rerun the exploration with other margins and wallet bounds, for example
 `python explore.py --margin 10 --out ../results/sensitivity/margin10` and
-`python explore.py --wallet-s 1 --classes ordinary --out ../results/sensitivity/wallet1s`.
+`python explore.py --wallet-s 1 --classes ordinary --out ../results/sensitivity/wallet1s` and
+`python explore.py --server-s 1 --classes high,extreme --out ../results/sensitivity/server1s`.
 
 ## 4. Cost model, figures and sensitivity (Sections 4, 5, 7 and 8)
 

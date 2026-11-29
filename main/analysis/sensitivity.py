@@ -2,7 +2,7 @@
 
 Usage : python main/analysis/sensitivity.py           (from the repository root)
 Input : results/explore/candidates.csv (base: margin 2, wallet 2 s)
-        results/sensitivity/{margin4,margin10,wallet1s,wallet10s}/candidates.csv
+        results/sensitivity/{margin4,margin10,wallet1s,wallet10s,server1s,server10s}/candidates.csv
         results/bigquery/50_prices.csv, 51_l2_prices.csv
 Output: results/sensitivity/*.csv and a printed summary
 
@@ -92,8 +92,10 @@ pd.DataFrame(rows).to_csv(RES / "explore" / "recommended.csv", index=False)
 # 1. Margin and wallet-bound variants: fee of the optimum relative to the base recommendation
 rows = []
 variants = {"margin 2 (base)": (base, CLASSES), "margin 4": (None, CLASSES), "margin 10": (None, CLASSES),
-            "wallet 1 s": (None, ["ordinary"]), "wallet 10 s": (None, ["ordinary"])}
-paths = {"margin 4": "margin4", "margin 10": "margin10", "wallet 1 s": "wallet1s", "wallet 10 s": "wallet10s"}
+            "wallet 1 s": (None, ["ordinary"]), "wallet 10 s": (None, ["ordinary"]),
+            "server 1 s": (None, ["high", "extreme"]), "server 10 s": (None, ["high", "extreme"])}
+paths = {"margin 4": "margin4", "margin 10": "margin10", "wallet 1 s": "wallet1s", "wallet 10 s": "wallet10s",
+         "server 1 s": "server1s", "server 10 s": "server10s"}
 for name, (df, classes) in variants.items():
     if df is None:
         df = pd.read_csv(OUT / paths[name] / "candidates.csv")
