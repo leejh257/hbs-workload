@@ -1,0 +1,7 @@
+step,size,family,params,sign
+"q=2^20, m=1, signing <= 6.7e6 (Kudinov and Nick conditions)",2812,W+C_P+FP,"(27, 3, 11, 11, 256)",6612951
++ margin m=2,2876,W+C_P+FP,"(24, 3, 16, 8, 256)",5211516
++ 100 bits at 10x,2876,W+C_P+FP,"(24, 3, 16, 8, 256)",5211516
++ server bound 50 ms (high-volume class),3476,W+C_P+FP,"(25, 5, 13, 10, 256)",994971
+"ordinary class: q=2^16, wallet bound 10 s",3356,W+C_P+FP,"(18, 3, 12, 12, 64)",470602
+"ordinary class: q=2^16, wallet bound 2 s (recommended)",4464,W+C_P+FP,"(20, 4, 9, 16, 16)",95046

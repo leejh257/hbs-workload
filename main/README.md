@@ -79,13 +79,16 @@ calibrate the EVM gas model. See `gasbench/README.md`.
 
 ```bash
 python main/explore/explore.py --hspan 16 --server-s 10 --classes high,extreme --out main/results/checks/server10s_hspan16
+python main/explore/explore.py --margin 1 --classes high --server-s 0.3185 --out main/results/checks/kn_m1
+python main/explore/explore.py --margin 2 --classes high --server-s 0.3185 --out main/results/checks/kn_m2
 python main/analysis/model_checks.py
 ```
 
 `model_checks.py` writes `results/checks/`: the signing cost of SLH-DSA-SHA2-128-24 with a cached
-hypertree (Table B.1), the check of the size model and the security engine against FIPS 205 and
-Kudinov and Nick (Table B.2), other schemes priced with the same model (Table B.3), the optimum when
-the extrapolated gas of WOTS+C, FORS+C and PORS+FP is scaled (Table B.4), Bitcoin with verification
-charged in weight (Table B.5), the optima at the 10 s server bound with a wider range of h, and the recommended sets with one more
-few-time tree.
+hypertree (Table B.2), the check of the size model and the security engine against FIPS 205 and
+Kudinov and Nick (Table B.3), other schemes priced with the same model (Table B.5), the optimum when
+the extrapolated gas of WOTS+C, FORS+C and PORS+FP is scaled (Table B.6), Bitcoin with verification
+charged in weight (Table B.7), the optima at the 10 s server bound with a wider range of h, the recommended sets with one more
+few-time tree, the signing time at the 99th percentile of the grinding searches (Table B.1), and the
+steps from the conditions of Kudinov and Nick to ours (Table B.4).
 

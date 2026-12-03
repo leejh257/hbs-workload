@@ -15,6 +15,11 @@ Output: results/checks/{gas_scale,btc_weight,baselines,sp800230_signing,tool_che
 5. tool_check    the security engine and size model against FIPS 205 and Kudinov and Nick.
 6. hspan16       OP Mainnet optimum at the 10 s server bound with h from q-16 to q+16.
 7. k_plus_one    size and fee of each recommended set with one more few-time tree.
+8. signing_tail  signing cost at the 99th percentile of the grinding work (WOTS+C, FORS+C, PORS+FP)
+                 and the optimum when the signing bounds apply to it instead of the mean.
+9. kn_steps      smallest Bitcoin signature at q = 2^20 from the conditions of Kudinov and Nick
+                 (m = 1, signing up to 6.7e6 compressions; explore.py --margin 1 --classes high
+                 --server-s 0.3185 --out results/checks/kn_m1, and --margin 2 into kn_m2) to ours.
 """
 import pathlib
 import sys
@@ -201,6 +206,80 @@ for cl in CLASSES:
                      "size": int(r["size"]), "size_k1": m1["size"], "sign_k1": m1["sg"],
                      "fee_change": round(fn / fo - 1, 4), "vs_128s_k1": round(fn / S.b50[ch], 4)})
 pd.DataFrame(rows).to_csv(OUT / "k_plus_one.csv", index=False)
+
+# ---------------------------------------------------------------- 8. tail of the signing cost
+import math  # noqa: E402
+Z99 = -math.log(0.01)          # a geometric number of attempts exceeds Z99 times its mean with prob. < 1%
+
+
+def sign_split(fam, h, d, k, a, w):
+    """Deterministic signing compressions and the 99th-percentile bound of the grinding work.
+    The bound adds the 99th percentiles of the independent geometric searches, which is an
+    upper bound on the 99th percentile of their sum."""
+    if fam == "SPX":
+        sg = M.spx_metrics(h, d, k, a, w)["sg"]
+        return sg, sg
+    swn = E.SWN.get(w, 0)
+    m = M.scheme_metrics(fam, h, d, k, a, w, swn)
+    l = M.wots_len(w, wc=True)
+    nu = M._nu(l, swn, w)
+    g_w = d * (-(-(w ** l) // nu)) * M.C_TH1C            # WOTS+C counter search, d layers
+    c_msg = M.C_HMSG + M.C_PRFMSG
+    if fam == "W+C_F+C":
+        g_f = 2 ** a * c_msg
+    elif fam == "W+C_P+FP":
+        t_, _, _ = M._pors_geometry(k, a)
+        g_f = math.ceil(2.0 ** M._log2_exp_work(t_, k, m["mmax"])) * c_msg
+    else:
+        g_f = 0
+    det = m["sg"] - g_w - g_f
+    return m["sg"], det + Z99 * (g_w + g_f)
+
+
+t_emb = (368_575_228 / 106_793) / 168e6
+BOUND = {"ordinary": int(2.0 / t_emb), "high": int(0.05 / 47.5e-9), "extreme": int(0.05 / 47.5e-9)}
+tail = base.apply(lambda r: sign_split(r.family, int(r.h), int(r.d), int(r.k), int(r.a), int(r.w))[1], axis=1)
+ok = tail <= base["class"].map(BOUND)
+f50 = S.f50
+rows = []
+for cl in CLASSES:
+    for ch in CHAINS:
+        r = S.rec[(ch, cl)]
+        sub = base[ok]
+        b = S.pick(sub, ch, cl, f50.loc[sub.index])
+        rows.append({"class": cl, "chain": ch, "rec_family": r["family"],
+                     "rec_params": (int(r.h), int(r.d), int(r.a), int(r.k), int(r.w)),
+                     "rec_sign_mean": int(r["sg"]), "rec_sign_p99": int(tail[r.name]),
+                     "rec_p99_time_s": round(tail[r.name] * (t_emb if cl == "ordinary" else 47.5e-9), 3),
+                     "rec_meets_p99": bool(ok[r.name]),
+                     "p99_family": b["family"], "p99_params": (int(b.h), int(b.d), int(b.a), int(b.k), int(b.w)),
+                     "p99_fee_vs_rec": round(f50.loc[b.name, ch] / f50.loc[r.name, ch] - 1, 4),
+                     "p99_vs_128s": round(f50.loc[b.name, ch] / S.b50[ch], 4)})
+pd.DataFrame(rows).to_csv(OUT / "signing_tail.csv", index=False)
+
+# ---------------------------------------------------------------- 9. steps from Kudinov and Nick
+def smallest(df, sec10):
+    c = df[df.btc_ok & ((df.sec_at_10x >= 100) if sec10 else True)]
+    r = c.loc[c["size"].idxmin()]
+    return {"size": int(r["size"]), "family": r["family"],
+            "params": (int(r.h), int(r.d), int(r.a), int(r.k), int(r.w)), "sign": int(r["sg"])}
+
+
+steps = [("q=2^20, m=1, signing <= 6.7e6 (Kudinov and Nick conditions)", OUT / "kn_m1" / "candidates.csv", None, False),
+         ("+ margin m=2", OUT / "kn_m2" / "candidates.csv", None, False),
+         ("+ 100 bits at 10x", OUT / "kn_m2" / "candidates.csv", None, True),
+         ("+ server bound 50 ms (high-volume class)", RES / "explore" / "candidates.csv", "high", True),
+         ("ordinary class: q=2^16, wallet bound 10 s", RES / "sensitivity" / "wallet10s" / "candidates.csv", "ordinary", True),
+         ("ordinary class: q=2^16, wallet bound 2 s (recommended)", RES / "explore" / "candidates.csv", "ordinary", True)]
+rows = []
+for name, path, cl, s10 in steps:
+    if not path.exists():
+        continue
+    df = pd.read_csv(path)
+    if cl:
+        df = df[df["class"] == cl]
+    rows.append({"step": name, **smallest(df, s10)})
+pd.DataFrame(rows).to_csv(OUT / "kn_steps.csv", index=False)
 
 for f in sorted(OUT.glob("*.csv")):
     print(f"== {f.name}\n{pd.read_csv(f).to_string(index=False)}\n")
