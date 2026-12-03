@@ -1,0 +1,5 @@
+set,params_h_d_a_k_w,q_log2,size,security_bits,minimal_k
+SLH-DSA-SHA2-128s,"(63, 7, 12, 14, 16)",64,7856,128.0,14
+SLH-DSA-SHA2-128f,"(66, 22, 6, 33, 16)",64,17088,128.0,32
+PORS+FP (Kudinov and Nick),"(40, 5, 14, 11, 256)",40,4036,128.0,11
+PORS+FP (model fixture),"(24, 2, 16, 8, 16)",20,3112,128.0,8

@@ -74,3 +74,17 @@ python main/analysis/make_fig_tradeoff.py # Fig. 3 (trade-off between size and v
 
 `gasbench/` contains the Solidity verifiers, the signatures and the Foundry measurements that
 calibrate the EVM gas model. See `gasbench/README.md`.
+
+## 6. Additional checks (Appendix B)
+
+```bash
+python main/explore/explore.py --hspan 16 --server-s 10 --classes high,extreme --out main/results/review/server10s_hspan16
+python main/analysis/review_checks.py
+```
+
+`review_checks.py` writes `results/review/`: the signing cost of SLH-DSA-SHA2-128-24 with a cached
+hypertree (Table B.1), the check of the size model and the security engine against FIPS 205 and
+Kudinov and Nick (Table B.2), other schemes priced with the same model (Table B.3), the optimum when
+the extrapolated gas of WOTS+C, FORS+C and PORS+FP is scaled (Table B.4), Bitcoin with verification
+charged in weight (Table B.5), and the optima at the 10 s server bound with a wider range of h.
+

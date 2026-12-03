@@ -1,0 +1,11 @@
+scheme,note,sig_plus_pk,btc_vbytes,btc_sat,eth_gas,gas_source,eth_gwei,op_gwei
+ECDSA or Schnorr,ECRECOVER precompile,97,24.25,12.6,4552,precompile,668.0,1.4
+SLH-DSA-SHA2-128s,FIPS 205,7888,1972.0,1028.3,977786,measured model,143531.0,126.5
+SLH-DSA-SHA2-128-24,draft SP 800-230,3888,972.0,506.8,213114,measured model,31283.0,56.9
+"Recommended, ordinary (Ethereum)",this paper,6480,1620.0,844.7,362184,measured model,53166.0,95.0
+"Recommended, ordinary (Bitcoin)",this paper,4496,1124.0,586.1,537584,measured model,78913.0,71.7
+"XMSS^MT (h=20, d=2, w=16), n=16","stateful, model of [9]",1492,373.0,194.5,276615,measured model,40605.0,25.8
+"LMS/LM-OTS SHA-256/192 (H20, W4)","stateful, SP 800-208",1788,447.0,233.1,216822,measured model,31828.0,28.6
+ML-DSA-44,"FIPS 204, Solidity verifier",3732,933.0,486.5,1252641,published,183878.0,76.0
+Falcon-512,Solidity verifier,1563,390.75,203.7,4843851,published,711038.0,119.8
+Falcon-512 (EVM-friendly),non-standard hash,1563,390.75,203.7,1572344,published,230807.0,53.2

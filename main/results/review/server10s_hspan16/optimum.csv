@@ -1,0 +1,71 @@
+class,stage,objective,value,family,h,d,a,k,w,size,sg,sv,sec_at_10x,sec_at_100x
+high,"S1 FIPS 205 structure, w=16",bitcoin (vbytes),896.0,SPX,18,1,20,8,16,3552,174850049,470,108.95,82.8
+high,"S1 FIPS 205 structure, w=16","ethereum (gas, SHA-256)",268408,SPX,18,1,20,8,16,3552,174850049,470,108.95,82.8
+high,"S1 FIPS 205 structure, w=16","ethereum (gas, Keccak)",177388,SPX,18,1,20,8,16,3552,174850049,470,108.95,82.8
+high,"S1 FIPS 205 structure, w=16","ethereum (gas, SHA-256, Glamsterdam)",268408,SPX,18,1,20,8,16,3552,174850049,470,108.95,82.8
+high,"S1 FIPS 205 structure, w=16","ethereum (gas, Keccak, Glamsterdam)",229376,SPX,18,1,20,8,16,3552,174850049,470,108.95,82.8
+high,"S1 FIPS 205 structure, w=16","polygon (gas, SHA-256)",268408,SPX,18,1,20,8,16,3552,174850049,470,108.95,82.8
+high,"S1 FIPS 205 structure, w=16",rollup L1 data (bytes),3584,SPX,18,1,20,8,16,3552,174850049,470,108.95,82.8
+high,S2 + choice of w,bitcoin (vbytes),788.0,SPX,26,2,21,6,256,3120,113344513,5004,123.24,112.16
+high,S2 + choice of w,"ethereum (gas, SHA-256)",214097,SPX,19,1,21,7,4,3872,196608002,300,109.05,86.42
+high,S2 + choice of w,"ethereum (gas, Keccak)",158191,SPX,19,1,21,7,4,3872,196608002,300,109.05,86.42
+high,S2 + choice of w,"ethereum (gas, SHA-256, Glamsterdam)",249856,SPX,19,1,21,7,4,3872,196608002,300,109.05,86.42
+high,S2 + choice of w,"ethereum (gas, Keccak, Glamsterdam)",229376,SPX,18,1,20,8,16,3552,174850049,470,108.95,82.8
+high,S2 + choice of w,"polygon (gas, SHA-256)",214097,SPX,19,1,21,7,4,3872,196608002,300,109.05,86.42
+high,S2 + choice of w,rollup L1 data (bytes),3152,SPX,26,2,21,6,256,3120,113344513,5004,123.24,112.16
+high,S3 + WOTS+C,bitcoin (vbytes),774.0,W+C,26,2,21,6,256,3064,104957403,4256,123.24,112.16
+high,S3 + WOTS+C,"ethereum (gas, SHA-256)",214097,SPX,19,1,21,7,4,3872,196608002,300,109.05,86.42
+high,S3 + WOTS+C,"ethereum (gas, Keccak)",158191,SPX,19,1,21,7,4,3872,196608002,300,109.05,86.42
+high,S3 + WOTS+C,"ethereum (gas, SHA-256, Glamsterdam)",249856,SPX,19,1,21,7,4,3872,196608002,300,109.05,86.42
+high,S3 + WOTS+C,"ethereum (gas, Keccak, Glamsterdam)",226560,W+C,18,1,20,8,16,3508,162005059,443,108.95,82.8
+high,S3 + WOTS+C,"polygon (gas, SHA-256)",214097,SPX,19,1,21,7,4,3872,196608002,300,109.05,86.42
+high,S3 + WOTS+C,rollup L1 data (bytes),3096,W+C,26,2,21,6,256,3064,104957403,4256,123.24,112.16
+high,S4 + FORS+C,bitcoin (vbytes),686.0,W+C_F+C,26,2,21,6,256,2712,113346005,4234,123.24,112.16
+high,S4 + FORS+C,"ethereum (gas, SHA-256)",214097,SPX,19,1,21,7,4,3872,196608002,300,109.05,86.42
+high,S4 + FORS+C,"ethereum (gas, Keccak)",158191,SPX,19,1,21,7,4,3872,196608002,300,109.05,86.42
+high,S4 + FORS+C,"ethereum (gas, SHA-256, Glamsterdam)",244684,W+C_F+C,18,1,20,8,16,3172,166199357,422,108.95,82.8
+high,S4 + FORS+C,"ethereum (gas, Keccak, Glamsterdam)",205056,W+C_F+C,18,1,20,8,16,3172,166199357,422,108.95,82.8
+high,S4 + FORS+C,"polygon (gas, SHA-256)",214097,SPX,19,1,21,7,4,3872,196608002,300,109.05,86.42
+high,S4 + FORS+C,rollup L1 data (bytes),2744,W+C_F+C,26,2,21,6,256,2712,113346005,4234,123.24,112.16
+high,S5 + PORS+FP,bitcoin (vbytes),626.0,W+C_P+FP,28,2,15,8,256,2472,144945185,4217,121.95,110.63
+high,S5 + PORS+FP,"ethereum (gas, SHA-256)",214097,SPX,19,1,21,7,4,3872,196608002,300,109.05,86.42
+high,S5 + PORS+FP,"ethereum (gas, Keccak)",158191,SPX,19,1,21,7,4,3872,196608002,300,109.05,86.42
+high,S5 + PORS+FP,"ethereum (gas, SHA-256, Glamsterdam)",244213,W+C_P+FP,17,1,16,11,16,3188,72488380,420,95.02,58.87
+high,S5 + PORS+FP,"ethereum (gas, Keccak, Glamsterdam)",195682,W+C_P+FP,34,2,12,9,16,2920,139738990,621,122.75,115.71
+high,S5 + PORS+FP,"polygon (gas, SHA-256)",214097,SPX,19,1,21,7,4,3872,196608002,300,109.05,86.42
+high,S5 + PORS+FP,rollup L1 data (bytes),2504,W+C_P+FP,28,2,15,8,256,2472,144945185,4217,121.95,110.63
+extreme,"S1 FIPS 205 structure, w=16",bitcoin (vbytes),932.0,SPX,34,2,20,6,16,3696,168558593,720,124.96,118.9
+extreme,"S1 FIPS 205 structure, w=16","ethereum (gas, SHA-256)",294414,SPX,18,1,20,10,16,4224,181141503,512,96.74,63.64
+extreme,"S1 FIPS 205 structure, w=16","ethereum (gas, Keccak)",195100,SPX,18,1,20,10,16,4224,181141503,512,96.74,63.64
+extreme,"S1 FIPS 205 structure, w=16","ethereum (gas, SHA-256, Glamsterdam)",294414,SPX,18,1,20,10,16,4224,181141503,512,96.74,63.64
+extreme,"S1 FIPS 205 structure, w=16","ethereum (gas, Keccak, Glamsterdam)",238592,SPX,34,2,20,6,16,3696,168558593,720,124.96,118.9
+extreme,"S1 FIPS 205 structure, w=16","polygon (gas, SHA-256)",294414,SPX,18,1,20,10,16,4224,181141503,512,96.74,63.64
+extreme,"S1 FIPS 205 structure, w=16",rollup L1 data (bytes),3728,SPX,34,2,20,6,16,3696,168558593,720,124.96,118.9
+extreme,S2 + choice of w,bitcoin (vbytes),828.0,SPX,28,2,19,7,256,3280,162201601,5015,122.0,105.58
+extreme,S2 + choice of w,"ethereum (gas, SHA-256)",241342,SPX,19,1,21,9,4,4576,209190912,344,105.02,75.22
+extreme,S2 + choice of w,"ethereum (gas, Keccak)",184320,SPX,19,1,21,9,4,4576,209190912,344,105.02,75.22
+extreme,S2 + choice of w,"ethereum (gas, SHA-256, Glamsterdam)",294414,SPX,18,1,20,10,16,4224,181141503,512,96.74,63.64
+extreme,S2 + choice of w,"ethereum (gas, Keccak, Glamsterdam)",238592,SPX,34,2,20,6,16,3696,168558593,720,124.96,118.9
+extreme,S2 + choice of w,"polygon (gas, SHA-256)",241342,SPX,19,1,21,9,4,4576,209190912,344,105.02,75.22
+extreme,S2 + choice of w,rollup L1 data (bytes),3312,SPX,28,2,19,7,256,3280,162201601,5015,122.0,105.58
+extreme,S3 + WOTS+C,bitcoin (vbytes),806.0,W+C,28,2,22,6,256,3192,209913307,4264,123.24,108.72
+extreme,S3 + WOTS+C,"ethereum (gas, SHA-256)",241342,SPX,19,1,21,9,4,4576,209190912,344,105.02,75.22
+extreme,S3 + WOTS+C,"ethereum (gas, Keccak)",184320,SPX,19,1,21,9,4,4576,209190912,344,105.02,75.22
+extreme,S3 + WOTS+C,"ethereum (gas, SHA-256, Glamsterdam)",283693,W+C,18,1,20,10,16,4180,168296513,485,96.74,63.64
+extreme,S3 + WOTS+C,"ethereum (gas, Keccak, Glamsterdam)",232960,W+C,34,2,20,6,16,3608,155713669,666,124.96,118.9
+extreme,S3 + WOTS+C,"polygon (gas, SHA-256)",241342,SPX,19,1,21,9,4,4576,209190912,344,105.02,75.22
+extreme,S3 + WOTS+C,rollup L1 data (bytes),3224,W+C,28,2,22,6,256,3192,209913307,4264,123.24,108.72
+extreme,S4 + FORS+C,bitcoin (vbytes),726.0,W+C_F+C,30,2,21,6,128,2872,205980457,2574,123.24,112.16
+extreme,S4 + FORS+C,"ethereum (gas, SHA-256)",241342,SPX,19,1,21,9,4,4576,209190912,344,105.02,75.22
+extreme,S4 + FORS+C,"ethereum (gas, Keccak)",180716,W+C_F+C,18,1,20,10,16,3844,172490811,464,96.74,63.64
+extreme,S4 + FORS+C,"ethereum (gas, SHA-256, Glamsterdam)",270690,W+C_F+C,18,1,20,10,16,3844,172490811,464,96.74,63.64
+extreme,S4 + FORS+C,"ethereum (gas, Keccak, Glamsterdam)",211456,W+C_F+C,34,2,20,6,16,3272,159907967,645,124.96,118.9
+extreme,S4 + FORS+C,"polygon (gas, SHA-256)",241342,SPX,19,1,21,9,4,4576,209190912,344,105.02,75.22
+extreme,S4 + FORS+C,rollup L1 data (bytes),2904,W+C_F+C,30,2,21,6,128,2872,205980457,2574,123.24,112.16
+extreme,S5 + PORS+FP,bitcoin (vbytes),658.0,W+C_P+FP,28,2,16,8,256,2600,144665979,4225,115.64,96.65
+extreme,S5 + PORS+FP,"ethereum (gas, SHA-256)",241342,SPX,19,1,21,9,4,4576,209190912,344,105.02,75.22
+extreme,S5 + PORS+FP,"ethereum (gas, Keccak)",180716,W+C_F+C,18,1,20,10,16,3844,172490811,464,96.74,63.64
+extreme,S5 + PORS+FP,"ethereum (gas, SHA-256, Glamsterdam)",270690,W+C_F+C,18,1,20,10,16,3844,172490811,464,96.74,63.64
+extreme,S5 + PORS+FP,"ethereum (gas, Keccak, Glamsterdam)",199055,W+C_P+FP,34,2,13,9,16,3048,141150007,629,123.11,113.47
+extreme,S5 + PORS+FP,"polygon (gas, SHA-256)",241342,SPX,19,1,21,9,4,4576,209190912,344,105.02,75.22
+extreme,S5 + PORS+FP,rollup L1 data (bytes),2632,W+C_P+FP,28,2,16,8,256,2600,144665979,4225,115.64,96.65

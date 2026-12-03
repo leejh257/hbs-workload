@@ -1,0 +1,5 @@
+case,compressions,server_s
+"no cache, one core",1522532354.0,72.320286815
+"hypertree cached, one core",301990092.0,14.34452937
+"hypertree cached, 6 cores (one FORS tree each)",301990092.0,2.390754895
+cache size of the tree (MB),,134.217728
