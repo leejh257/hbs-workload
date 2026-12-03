@@ -36,7 +36,7 @@ All four main queries return the same long table:
 `chain, population, metric, stat, bin_lo, keys, signatures`, with quantiles, a log2 histogram
 and the number of keys above 2^10, 2^16, 2^20 and 2^24.
 
-## 3. Design-space exploration (Section 6)
+## 3. Parameter search (Section 6)
 
 ```bash
 cd main/explore
@@ -49,7 +49,7 @@ python explore.py --workers 8 # writes ../results/explore/{candidates,optimum,ti
 Budget classes, signing bounds and chain cost functions follow Sections 4.5, 5.2 and 5.4.
 
 `results/explore/timing_v1_i7-12700KF.csv` and `timing_v2_i7-12700KF.csv` hold the run times of
-Table 9 (first, one-phase version and the two-phase version). They were recorded before the final
+Table A.4 (first, one-phase version and the two-phase version). They were recorded before the final
 revision of the cost model and therefore list 19,446 feasible sets; the current code yields 18,753.
 The enumeration and its run time are unaffected, because only the feasibility filter changed.
 
@@ -66,7 +66,7 @@ Run from the repository root (`pip install pandas matplotlib`):
 python main/analysis/make_figures.py     # Figs. 1 and 2, Tables 2 and 3
 python main/analysis/cost_model.py       # Tables 5 and 6 (main/figures/table_cost_*.csv)
 python main/analysis/rollup_optimum.py   # rollup optima per price percentile and stage
-python main/analysis/sensitivity.py      # recommended sets (Table 10), Section 8 tables, the EIP-8311 floor case and the stage decomposition (Table 11)
+python main/analysis/sensitivity.py      # recommended sets (Table 9), Section 8 tables, the EIP-8311 floor case and the stage decomposition (Table 10)
 python main/analysis/make_fig_tradeoff.py # Fig. 3 (trade-off between size and verification work)
 ```
 

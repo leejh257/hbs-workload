@@ -2,12 +2,12 @@
 
 Measurement code and results for the study
 **"Workload-Aware Parameter Optimization of Hash-Based Signatures for Blockchain Transactions"**
-(Jaeheung Lee, Kyonggi University; in preparation).
+(Jaeheung Lee, Kyonggi University; manuscript under review).
 
 The study derives per-key signature budgets for post-quantum hash-based signatures from real
 blockchain workloads and selects chain-specific parameters with a blockchain cost model.
 `pilot/` holds the pilot measurements. `main/` holds the six-month main measurement, the cost
-model, the design-space exploration, the sensitivity analyses and the on-chain gas measurement of
+model, the parameter search, the sensitivity analyses and the on-chain gas measurement of
 SLH-DSA verification (see `main/README.md`).
 
 Related repository: per-key signature counts for Bitcoin and Ethereum and the variant-search code
@@ -21,7 +21,7 @@ main/
   sql/        BigQuery queries (workload and window prices)
   scripts/    Ethereum mempool download and analysis (Python + DuckDB)
   analysis/   cost model, figures, rollup optima, sensitivity analyses
-  explore/    design-space exploration (Section 6)
+  explore/    parameter search (Section 6)
   gasbench/   Solidity verifiers and gas measurement (Foundry)
   results/    outputs of all of the above
   figures/    figures and tables of Sections 4 and 5
@@ -38,7 +38,13 @@ pilot/
 | Source | What | License / access |
 |---|---|---|
 | Flashbots Mempool Dumpster | Public Ethereum mempool transactions, daily CSV | CC-0, https://mempool-dumpster.flashbots.net |
+| `bigquery-public-data.crypto_ethereum.{transactions,blocks}` | Ethereum EOA transactions and nonces; base, priority and blob fees | Google BigQuery public dataset |
 | `bigquery-public-data.crypto_ethereum.logs` | ERC-4337 `UserOperationEvent` logs | Google BigQuery public dataset |
+| `bigquery-public-data.crypto_bitcoin.transactions` | Spent inputs of single-key Bitcoin outputs; feerates | Google BigQuery public dataset |
+| `bigquery-public-data.goog_blockchain_{arbitrum_one,optimism_mainnet,polygon_mainnet}_us` | Layer-2 and Polygon PoS transactions and receipts (counts and gas prices) | Google BigQuery public dataset |
+| SPHINCS-Parameters (Blockstream Research) | Security and cost model of the parameter search, pinned commit | fetched by `main/explore/setup_upstream.sh` |
+
+Pilot data use the first and third rows; the main measurement uses all of them.
 
 Pilot windows
 * Ethereum mempool: 2026-11-01 to 2026-11-09 (UTC). `eth_replacement_pilot.py` drops the first and

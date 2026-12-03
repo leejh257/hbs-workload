@@ -76,7 +76,7 @@ b50 = baseline()
 rec = {(ch, cl): pick(base, ch, cl, f50) for ch in CHAINS for cl in CLASSES}
 key = ["family", "h", "d", "a", "k", "w"]
 
-# 0. Recommended sets (Table 3 of Section 7) and the best set of the SLH-DSA construction
+# 0. Recommended sets (Table 9 of Section 7) and the best set of the SLH-DSA construction
 rows = []
 for cl in CLASSES:
     for ch in CHAINS:

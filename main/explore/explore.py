@@ -1,4 +1,4 @@
-"""Design-space exploration for chain- and class-specific hash-based signature parameters (Section 6).
+"""Parameter search for chain- and class-specific hash-based signature parameters (Section 6).
 
 For every budget class (Section 4.5) and every scheme family of the SoK decomposition
 (FIPS 205 structure, WOTS+C, FORS+C, PORS+FP), enumerate (h, d, a, k, w), keep the sets that
