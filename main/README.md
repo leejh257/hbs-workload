@@ -28,7 +28,7 @@ Run in this order in the BigQuery console; each query states its expected scan s
 | `sql/30_l2.sql` | Arbitrum One, Optimism, Polygon PoS EOAs | `results/bigquery/30_l2.csv` |
 | `sql/40_utxo.sql` | Bitcoin and Litecoin single-key addresses | `results/bigquery/40_utxo.csv` |
 
-Window prices for Section 5.3 come from `sql/50_prices.sql` (Bitcoin feerate, Ethereum base,
+Window prices (Table S3 of the Supporting Information) come from `sql/50_prices.sql` (Bitcoin feerate, Ethereum base,
 priority and blob fees) and `sql/51_l2_prices.sql` (layer-2 gas prices); save them as
 `results/bigquery/50_prices.csv` and `results/bigquery/51_l2_prices.csv`.
 
@@ -36,7 +36,7 @@ All four main queries return the same long table:
 `chain, population, metric, stat, bin_lo, keys, signatures`, with quantiles, a log2 histogram
 and the number of keys above 2^10, 2^16, 2^20 and 2^24.
 
-## 3. Parameter search (Section 6)
+## 3. Parameter search (Sections 3.1 and 5.2)
 
 ```bash
 cd main/explore
@@ -44,38 +44,37 @@ sh setup_upstream.sh          # fetches the SPHINCS-Parameters model (pinned com
 python explore.py --workers 8 # writes ../results/explore/{candidates,optimum,timing}.csv
 ```
 
-`engine.py` and `paths.py` come from the SoK repository
-[hbs-blockchain-signature-limits](https://github.com/leejh257/hbs-blockchain-signature-limits).
-Budget classes, signing bounds and chain cost functions follow Sections 4.5, 5.2 and 5.4.
+`engine.py` and `paths.py` are reused from the code of the earlier systematization study cited in
+the manuscript. Budget classes and signing bounds follow Table 2 and Table S4; the search space is
+described in Section S1 of the Supporting Information.
 
-`results/explore/timing_v1_i7-12700KF.csv` and `timing_v2_i7-12700KF.csv` hold the run times of
-Table A.4 (first, one-phase version and the two-phase version). They were recorded before the final
-revision of the cost model and therefore list 19,446 feasible sets; the current code yields 18,753.
-The enumeration and its run time are unaffected, because only the feasibility filter changed.
+`results/explore/timing_*.csv` hold run times of the search on one machine; they were recorded
+with an earlier feasibility filter, so their counts of feasible sets differ from the 18,753 of the
+current code, while the enumeration itself is unchanged.
 
-Sensitivity runs of Section 8 rerun the exploration with other margins and wallet bounds, for example
+Sensitivity runs (Tables S6 to S9) rerun the exploration with other margins and wallet bounds, for example
 `python explore.py --margin 10 --out ../results/sensitivity/margin10` and
 `python explore.py --wallet-s 1 --classes ordinary --out ../results/sensitivity/wallet1s` and
 `python explore.py --server-s 1 --classes high,extreme --out ../results/sensitivity/server1s`.
 
-## 4. Cost model, figures and sensitivity (Sections 4, 5, 7 and 8)
+## 4. Cost model, figures and sensitivity
 
 Run from the repository root (`pip install pandas matplotlib`):
 
 ```bash
-python main/analysis/make_figures.py     # Figs. 1 and 2, Tables 2 and 3
-python main/analysis/cost_model.py       # Tables 5 and 6 (main/figures/table_cost_*.csv)
+python main/analysis/make_figures.py     # Figs. 2 and 3 (workload and mempool), Tables S1 and S2
+python main/analysis/cost_model.py       # chain cost functions (main/figures/table_cost_*.csv)
 python main/analysis/rollup_optimum.py   # rollup optima per price percentile and stage
-python main/analysis/sensitivity.py      # recommended sets (Table 9), Section 8 tables, the EIP-8311 floor case and the stage decomposition (Table 10)
-python main/analysis/make_fig_tradeoff.py # Fig. 3 (trade-off between size and verification work)
+python main/analysis/sensitivity.py      # recommended sets (Table 4), Tables S6 to S11, the EIP-8311 floor case
+python main/analysis/make_fig_tradeoff.py # supplementary trade-off figure (not in the manuscript)
 ```
 
-## 5. On-chain verification gas (Section 5.2)
+## 5. On-chain verification gas (Section 5.1, Tables 3 and S17)
 
 `gasbench/` contains the Solidity verifiers, the signatures and the Foundry measurements that
 calibrate the EVM gas model. See `gasbench/README.md`.
 
-## 6. Additional checks (Appendix B)
+## 6. Additional checks (Supporting Information)
 
 ```bash
 python main/explore/explore.py --hspan 16 --server-s 10 --classes high,extreme --out main/results/checks/server10s_hspan16
@@ -85,14 +84,14 @@ python main/analysis/model_checks.py
 ```
 
 `model_checks.py` writes `results/checks/`: the signing cost of SLH-DSA-SHA2-128-24 with a cached
-hypertree (Table B.2), the check of the size model and the security engine against FIPS 205 and
-Kudinov and Nick (Table B.3), other schemes priced with the same model (Table B.5), the optimum when
-the extrapolated gas of WOTS+C, FORS+C and PORS+FP is scaled (Table B.6), Bitcoin with verification
-charged in weight (Table B.7), the optima at the 10 s server bound with a wider range of h, the recommended sets with one more
-few-time tree, the signing time at the 99th percentile of the grinding searches (Table B.1), and the
-steps from the conditions of Kudinov and Nick to ours (Table B.4).
+hypertree (Section 6.3), the check of the size model and the security engine against FIPS 205 and
+Kudinov and Nick (Table S12), other schemes priced with the same model (`baselines.csv`), the optimum
+when the extrapolated gas of the search families is scaled, Bitcoin with verification charged in
+weight (Table S16), the optima at the 10 s server bound with a wider range of h, the recommended sets
+with one more few-time tree, the signing time at the 99th percentile of the grinding searches
+(Table S10), and the steps from the conditions of Kudinov and Nick to ours (Table S13).
 
-## 7. Fee-optimal frontier and robust selection
+## 7. Fee-optimal frontier and robust selection (Sections 5.2 and 6)
 
 ```bash
 python main/analysis/selection.py
@@ -105,7 +104,8 @@ verifier gas; set `HBS_GAS_MODEL=extrapolated` to reproduce release v1.9.
 Writes `results/selection/`: the measured PORS+FP verification gas against the extrapolation
 (`pfp_gas.csv`); the fee-optimal frontier of each class, with the interval of the price ratio rho
 (price of one gas of verification over the price of one byte) in which each set is optimal
-(`hull.csv`); the rho of each chain at the 10th, 50th and 90th percentile prices (`chain_rho.csv`);
+(`hull.csv`); the rho of each chain at the 10th, 50th and 90th percentile and mean prices (`chain_rho.csv`);
 and the maximum regret of the median-optimal and the minimax-regret sets over price levels,
 Ethereum calldata floors and gas models (`regret.csv`). Both the extrapolated and the measured
-PORS+FP gas models are evaluated.
+PORS+FP gas models are evaluated. `rollup_mean_prices.csv` compares the optima of the rollups at
+median and transaction-weighted mean prices (Table S15).

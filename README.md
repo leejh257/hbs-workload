@@ -1,18 +1,18 @@
 # hbs-workload
 
-Measurement code and results for the study
-**"Workload-Aware Parameter Optimization of Hash-Based Signatures for Blockchain Transactions"**
-(Jaeheung Lee, Kyonggi University; manuscript under review).
+Code, queries and results for the manuscript
+**"Fee-Aware Parameter Selection of Hash-Based Signatures for Blockchains under Workload and
+Pricing Uncertainty"** (under review).
 
-The study derives per-key signature budgets for post-quantum hash-based signatures from real
-blockchain workloads and selects chain-specific parameters with a blockchain cost model.
+The study derives enforceable per-key signature budgets for post-quantum hash-based signatures
+from blockchain workloads, measures an EVM verifier for PORS+FP, and selects fee-optimal and
+robust parameter sets for each chain.
 `pilot/` holds the pilot measurements. `main/` holds the six-month main measurement, the cost
 model, the parameter search, the sensitivity analyses and the on-chain gas measurement of
 SLH-DSA verification (see `main/README.md`).
 
-Related repository: per-key signature counts for Bitcoin and Ethereum and the variant-search code
-used in the earlier systematization study are in
-[hbs-blockchain-signature-limits](https://github.com/leejh257/hbs-blockchain-signature-limits).
+The security engine of the parameter search (`main/explore/engine.py`, `paths.py`) is reused
+from the code of the earlier systematization study cited in the manuscript.
 
 ## Layout
 
@@ -21,10 +21,10 @@ main/
   sql/        BigQuery queries (workload and window prices)
   scripts/    Ethereum mempool download and analysis (Python + DuckDB)
   analysis/   cost model, figures, rollup optima, sensitivity analyses
-  explore/    parameter search (Section 6)
+  explore/    parameter search (Sections 3 and 5)
   gasbench/   Solidity verifiers and gas measurement (Foundry)
   results/    outputs of all of the above
-  figures/    figures and tables of Sections 4 and 5
+  figures/    figures of the manuscript
 pilot/
   scripts/   Ethereum mempool analysis (Python + DuckDB)
   sql/       ERC-4337 query (BigQuery)

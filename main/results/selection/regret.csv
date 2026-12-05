@@ -11,6 +11,12 @@ extrapolated,"ethereum Keccak, floors 40 and 64",extreme,2,f40,"SPX(30,3,12,11,4
 extrapolated,"op, joint p10/p50/p90",ordinary,3,p50,"W+C_P+FP(20,4,9,16,16)",0.1737,"W+C_P+FP(20,4,9,16,16)",0.1737,0.0,p90
 extrapolated,"op, joint p10/p50/p90",high,3,p50,"W+C_P+FP(27,3,10,13,16)",0.1435,"W+C_P+FP(27,3,10,13,16)",0.1435,0.0,p90
 extrapolated,"op, joint p10/p50/p90",extreme,3,p50,"W+C_P+FP(27,3,11,13,16)",0.0306,"W+C_P+FP(27,3,11,13,16)",0.0306,0.0,p10
+extrapolated,"op, joint p10/p50/p90 and mean",ordinary,4,p50,"W+C_P+FP(20,4,9,16,16)",0.3652,"W+C_P+FP(20,4,9,16,16)",0.3652,0.0,mean
+extrapolated,"op, joint p10/p50/p90 and mean",high,4,p50,"W+C_P+FP(27,3,10,13,16)",0.3249,"W+C_P+FP(27,3,10,13,16)",0.3249,0.0,mean
+extrapolated,"op, joint p10/p50/p90 and mean",extreme,4,p50,"W+C_P+FP(27,3,11,13,16)",0.1719,"W+C_P+FP(27,3,11,13,16)",0.1719,0.0,mean
+extrapolated,"arbitrum, joint p10/p50/p90 and mean",ordinary,4,p50,"SPX(18,3,9,18,4)",0.0,"SPX(18,3,9,18,4)",0.0,0.0,p10
+extrapolated,"arbitrum, joint p10/p50/p90 and mean",high,4,p50,"SPX(20,2,12,14,4)",0.0,"SPX(20,2,12,14,4)",0.0,0.0,p10
+extrapolated,"arbitrum, joint p10/p50/p90 and mean",extreme,4,p50,"SPX(30,3,12,11,4)",0.0,"SPX(30,3,12,11,4)",0.0,0.0,p10
 extrapolated,"arbitrum, joint p10/p50/p90",ordinary,3,p50,"SPX(18,3,9,18,4)",0.0,"SPX(18,3,9,18,4)",0.0,0.0,p10
 extrapolated,"arbitrum, joint p10/p50/p90",high,3,p50,"SPX(20,2,12,14,4)",0.0,"SPX(20,2,12,14,4)",0.0,0.0,p10
 extrapolated,"arbitrum, joint p10/p50/p90",extreme,3,p50,"SPX(30,3,12,11,4)",0.0,"SPX(30,3,12,11,4)",0.0,0.0,p10
@@ -32,6 +38,12 @@ measured,"ethereum Keccak, floors 40 and 64",extreme,2,f40,"SPX(30,3,12,11,4)",0
 measured,"op, joint p10/p50/p90",ordinary,3,p50,"W+C_P+FP(20,4,9,16,16)",0.2364,"W+C_P+FP(20,4,9,16,16)",0.2364,0.0,p90
 measured,"op, joint p10/p50/p90",high,3,p50,"W+C_P+FP(27,3,10,13,16)",0.211,"W+C_F+C(27,3,12,11,16)",0.1916,0.0606,p90
 measured,"op, joint p10/p50/p90",extreme,3,p50,"W+C_P+FP(27,3,11,13,16)",0.0856,"W+C_P+FP(27,3,11,13,16)",0.0856,0.0,p90
+measured,"op, joint p10/p50/p90 and mean",ordinary,4,p50,"W+C_P+FP(20,4,9,16,16)",0.453,"W+C_F+C(20,4,9,17,16)",0.426,0.0879,mean
+measured,"op, joint p10/p50/p90 and mean",high,4,p50,"W+C_P+FP(27,3,10,13,16)",0.4198,"W+C_F+C(27,3,12,11,16)",0.3699,0.0606,mean
+measured,"op, joint p10/p50/p90 and mean",extreme,4,p50,"W+C_P+FP(27,3,11,13,16)",0.2539,"W+C_F+C(27,3,12,12,16)",0.2138,0.0618,mean
+measured,"arbitrum, joint p10/p50/p90 and mean",ordinary,4,p50,"SPX(18,3,9,18,4)",0.0,"SPX(18,3,9,18,4)",0.0,0.0,p10
+measured,"arbitrum, joint p10/p50/p90 and mean",high,4,p50,"SPX(20,2,12,14,4)",0.0,"SPX(20,2,12,14,4)",0.0,0.0,p10
+measured,"arbitrum, joint p10/p50/p90 and mean",extreme,4,p50,"SPX(30,3,12,11,4)",0.0,"SPX(30,3,12,11,4)",0.0,0.0,p10
 measured,"arbitrum, joint p10/p50/p90",ordinary,3,p50,"SPX(18,3,9,18,4)",0.0,"SPX(18,3,9,18,4)",0.0,0.0,p10
 measured,"arbitrum, joint p10/p50/p90",high,3,p50,"SPX(20,2,12,14,4)",0.0,"SPX(20,2,12,14,4)",0.0,0.0,p10
 measured,"arbitrum, joint p10/p50/p90",extreme,3,p50,"SPX(30,3,12,11,4)",0.0,"SPX(30,3,12,11,4)",0.0,0.0,p10

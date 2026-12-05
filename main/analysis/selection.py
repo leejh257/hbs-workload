@@ -140,7 +140,7 @@ def rho(q):
             "arbitrum": arb / (blob + 16 * arb)}
 
 
-pd.DataFrame({q: rho(q) for q in ("p10", "p50", "p90")}).to_csv(OUT / "chain_rho.csv")
+pd.DataFrame({q: rho(q) for q in ("p10", "p50", "p90", "mean")}).to_csv(OUT / "chain_rho.csv")
 
 # ---------------------------------------------------------------- robust selection
 
@@ -155,6 +155,8 @@ def scenarios(model):
         "ethereum SHA-256, floors 40, 64 and 96": [(f"f{f}", lambda df, f=f: evm_gas(df, f, model)) for f in (40, 64, 96)],
         "ethereum Keccak, floors 40 and 64": [(f"f{f}", lambda df, f=f: evm_gas(df, f, model, "keccak")) for f in (40, 64)],
         "op, joint p10/p50/p90": [(q, lambda df, q=q: l2_fee(df, "op", q, model)) for q in ("p10", "p50", "p90")],
+        "op, joint p10/p50/p90 and mean": [(q, lambda df, q=q: l2_fee(df, "op", q, model)) for q in ("p10", "p50", "p90", "mean")],
+        "arbitrum, joint p10/p50/p90 and mean": [(q, lambda df, q=q: l2_fee(df, "arbitrum", q, model)) for q in ("p10", "p50", "p90", "mean")],
         "arbitrum, joint p10/p50/p90": [(q, lambda df, q=q: l2_fee(df, "arbitrum", q, model)) for q in ("p10", "p50", "p90")],
         "polygon, floors 0 and 40": [(f"f{f}", lambda df, f=f: evm_gas(df, f, model)) for f in (0, 40)],
     }
@@ -183,3 +185,19 @@ rg = pd.DataFrame(rows)
 rg.to_csv(OUT / "regret.csv", index=False)
 print(rg[rg.gas_model == "measured"][["scenarios", "cls", "median_optimum", "max_regret_median_optimum",
                                        "minimax", "max_regret_minimax"]].to_string(index=False))
+
+
+# ---------------------------------------------------------------- rollups at mean prices (transaction-weighted)
+rows = []
+for ch in ("op", "arbitrum"):
+    for cl in CLASSES:
+        C = cand[(cand["class"] == cl) & (cand.sec_at_10x >= 100)]
+        fm, fa = l2_fee(C, ch, "p50"), l2_fee(C, ch, "mean")
+        im, ia = fm.idxmin(), fa.idxmin()
+        rows.append(dict(chain=ch, cls=cl, rho_median=rho("p50")[ch], rho_mean=rho("mean")[ch],
+                         median_optimum=label(C.loc[im]), mean_optimum=label(C.loc[ia]),
+                         median_optimum_excess_at_mean=round(fa[im] / fa[ia] - 1, 4),
+                         mean_optimum_excess_at_median=round(fm[ia] / fm[im] - 1, 4)))
+mo = pd.DataFrame(rows)
+mo.to_csv(OUT / "rollup_mean_prices.csv", index=False)
+print(mo.to_string(index=False))
