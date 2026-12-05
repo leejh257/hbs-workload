@@ -4,7 +4,7 @@
 -- number of spent inputs per address counts that key's signatures. Only single-key output types
 -- are used (pubkey, pubkeyhash, witness_v0_keyhash, witness_v1_taproot); multisig and script
 -- types are excluded because one input can carry several signatures from different keys.
--- Lifetime counts for Bitcoin come from the SoK dataset (hbs-blockchain-signature-limits).
+-- Lifetime counts for Bitcoin come from the dataset of the earlier systematization study.
 -- Expected scan: tens of GB for six months.
 -- Output: one table with columns (chain, population, metric, stat, bin_lo, keys, signatures)
 --   stat = 'quantile': bin_lo = quantile level x1000 (500 = median, 1000 = max), keys = value

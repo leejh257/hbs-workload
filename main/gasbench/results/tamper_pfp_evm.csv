@@ -1,0 +1,17 @@
+field,rejected
+"randomizer",64
+"leaf secret (first)",64
+"leaf secret (last)",64
+"auth node (first used)",64
+"auth node (last used)",64
+"unused auth slot set non-zero",40
+"WOTS+C counter (first layer)",64
+"chain value (first layer)",64
+"hypertree auth node (first layer)",64
+"WOTS+C counter (last layer)",64
+"chain value (last layer)",64
+"hypertree auth node (last layer)",64
+"last byte",64
+"message",64
+"signature one byte short",64
+"signature one byte long",64

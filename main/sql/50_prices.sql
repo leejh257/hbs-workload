@@ -1,4 +1,4 @@
--- Price parameters for the cost model (Section 5), window 2026-05-01 to 2026-10-31 (UTC).
+-- Price parameters for the cost model, window 2026-05-01 to 2026-10-31 (UTC).
 -- Ethereum and Bitcoin only; the layer-2 prices are in 51_l2_prices.sql.
 -- Expected scan: about 20 GB.
 -- Output: one table (chain, item, unit, p10, p50, p90, mean, n). Save as results/bigquery/50_prices.csv

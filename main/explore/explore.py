@@ -1,9 +1,9 @@
-"""Parameter search for chain- and class-specific hash-based signature parameters (Section 6).
+"""Parameter search for chain- and class-specific hash-based signature parameters.
 
-For every budget class (Section 4.5) and every scheme family of the SoK decomposition
+For every budget class and every scheme family
 (FIPS 205 structure, WOTS+C, FORS+C, PORS+FP), enumerate (h, d, a, k, w), keep the sets that
-reach 128-bit security after m * q signatures, apply the constraints of Section 5.4, and
-evaluate the per-chain cost functions of Section 5.2.
+reach 128-bit security after m * q signatures, apply the constraints, and
+evaluate the per-chain cost functions.
 
 Usage : python explore.py [--workers N] [--out ../results/explore]
 Needs : the SPHINCS-Parameters model (./setup_upstream.sh, or SPHINCS_PARAMS=/path)
@@ -11,7 +11,7 @@ Output: candidates.csv (every feasible set), optimum.csv (best set per class, st
         objective), timing.csv (date, workers, tasks, sets evaluated, feasible sets, wall time s,
         phase-1 time s, logical CPUs)
 
-engine.py and paths.py are copied from the SoK repository hbs-blockchain-signature-limits.
+engine.py and paths.py are reused from the code of the earlier systematization study.
 """
 import argparse
 import csv
@@ -26,8 +26,8 @@ import engine as E
 M = E.M
 N_PK = 32                                  # public key revealed at spend (PK.seed + PK.root)
 
-# Budget classes of Section 4.5: log2 of the budget q, the margin m (the effective budget is m * q),
-# and the signing bound C_s of Section 5.4
+# Budget classes: log2 of the budget q, the margin m (the effective budget is m * q),
+# and the signing bound C_s
 CLASSES = {
     "ordinary": {"q": 16, "m": 2.0, "cs_max": 97_354},     # 2 s on a 168 MHz Cortex-M4
     "high":     {"q": 20, "m": 2.0, "cs_max": 1_052_631},  # 50 ms on a server core
@@ -46,7 +46,7 @@ STAGES = [("S1 FIPS 205 structure, w=16", {"SPX": [16]}),
                            "W+C_F+C": FAMILIES["W+C_F+C"]}),
           ("S5 + PORS+FP", FAMILIES)]
 
-# Chain cost functions (Section 5.2), in resource units.
+# Chain cost functions, in resource units.
 # EVM verification gas is calibrated on measured transactions (gasbench/, local Prague chain):
 #   execution gas = G0 + g * (verification compressions) + c * (WOTS chains)
 # fitted on the three recommended SLH-DSA sets, SLH-DSA-128s and -128f (max error 1.2% for SHA-256).
@@ -170,14 +170,14 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=os.cpu_count())
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "results", "explore"))
     ap.add_argument("--hspan", type=int, default=12, help="h from q-hspan to q+hspan")
-    ap.add_argument("--margin", type=float, default=2.0, help="margin m of every class (Sec. 8)")
+    ap.add_argument("--margin", type=float, default=2.0, help="margin m of every class")
     ap.add_argument("--wallet-s", type=float, default=2.0,
-                    help="signing-time limit of the ordinary class in seconds (Sec. 8)")
+                    help="signing-time limit of the ordinary class in seconds")
     ap.add_argument("--server-s", type=float, default=0.05,
-                    help="signing-time limit of the high-volume and extreme classes in seconds (Sec. 8)")
+                    help="signing-time limit of the high-volume and extreme classes in seconds")
     ap.add_argument("--classes", default="ordinary,high,extreme")
     a = ap.parse_args()
-    t_emb = (368_575_228 / 106_793) / 168e6          # s per compression, Cortex-M4 (Sec. 5.4)
+    t_emb = (368_575_228 / 106_793) / 168e6          # s per compression, Cortex-M4
     cfg = {}
     for name in a.classes.split(","):
         c = dict(CLASSES[name], m=a.margin)

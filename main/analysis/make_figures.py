@@ -1,4 +1,4 @@
-"""Figures and tables for Section 4 (workload measurement).
+"""Figures and tables of the workload measurement.
 
 Usage : python main/analysis/make_figures.py        (run from the repository root)
 Input : main/results/bigquery/*.csv, main/results/mempool/*.csv

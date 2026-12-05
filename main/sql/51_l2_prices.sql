@@ -1,4 +1,4 @@
--- Layer-2 execution gas prices for the cost model (Section 5), window 2026-05-01 to 2026-10-31.
+-- Layer-2 execution gas prices for the cost model, window 2026-05-01 to 2026-10-31.
 -- Column check (2026-11-26, results/bigquery/51_l2_price_columns.csv): the paid price is
 -- receipts.effective_gas_price (INT64, wei); transactions has no effective price and no layer-1
 -- fee column, so the rollups' layer-1 data fee stays modelled from Ethereum prices.

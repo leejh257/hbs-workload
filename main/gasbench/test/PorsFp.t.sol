@@ -38,7 +38,8 @@ contract PorsFpTest {
             uint256 used = g0 - gasleft();
             require(ok, "valid signature rejected");
             if (i < 2) {
-                // tamper: R, a leaf secret, an auth node, a WOTS counter, the last byte, the message
+                // quick tamper check at five fixed byte positions and the message; the field-by-field
+                // negative tests are in tools/tamper_pfp.py and tools/tamper_pfp_evm.cjs
                 uint256[5] memory pos = [uint256(3), 20, 16 + 16 * 3 + 5, s.length / 2, s.length - 1];
                 for (uint256 q = 0; q < 5; q++) {
                     s[pos[q]] ^= 0x01;

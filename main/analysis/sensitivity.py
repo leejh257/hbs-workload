@@ -1,4 +1,4 @@
-"""Sensitivity analyses for Section 8.
+"""Recommended sets and sensitivity analyses.
 
 Usage : python main/analysis/sensitivity.py           (from the repository root)
 Input : results/explore/candidates.csv (base: margin 2, wallet 2 s)
@@ -6,7 +6,7 @@ Input : results/explore/candidates.csv (base: margin 2, wallet 2 s)
         results/bigquery/50_prices.csv, 51_l2_prices.csv
 Output: results/sensitivity/*.csv and a printed summary
 
-Recommendations follow Section 7: cheapest feasible set per chain and class at median prices,
+Recommendations follow cheapest feasible set per chain and class at median prices,
 subject to at least 100 bits at ten times the effective budget.
 """
 import pathlib
@@ -96,7 +96,7 @@ b50 = baseline()
 rec = {(ch, cl): pick(base, ch, cl, f50) for ch in CHAINS for cl in CLASSES}
 key = ["family", "h", "d", "a", "k", "w"]
 
-# 0. Recommended sets (Table 9 of Section 7) and the best set of the SLH-DSA construction
+# 0. Recommended sets and the best set of the SLH-DSA construction
 rows = []
 for cl in CLASSES:
     for ch in CHAINS:
@@ -202,7 +202,7 @@ t4.to_csv(OUT / "approximations.csv", index=False)
 #    S3: + WOTS+C, S4: + FORS+C, S5: + PORS+FP) and the SP 800-230 set SLH-DSA-SHA2-128-24
 #    (h=22, d=1, a=24, k=6, w=4: 3,856 bytes, 298 compressions to verify, 68 WOTS chains), all relative
 #    to SLH-DSA-SHA2-128s. The 128-24 set needs about 1.5e9 compressions to sign, far above every
-#    signing bound of Section 5.4, so it is reported for comparison only.
+#    signing bound, so it is reported for comparison only.
 SP800230 = pd.DataFrame([{"size": 3856, "sv": 298, "chains": 68}])
 f24 = fees(SP800230).iloc[0]
 stages = {"S1": (base.family == "SPX") & (base.w == 16), "S2": base.family == "SPX",

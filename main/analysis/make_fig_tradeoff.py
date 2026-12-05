@@ -1,4 +1,4 @@
-"""Figure for Section 7.2: why the fee-optimal set differs by chain.
+"""Supplementary figure: why the fee-optimal set differs by chain.
 
 Usage : python main/analysis/make_fig_tradeoff.py   (run from the repository root)
 Input : main/results/explore/candidates.csv and the price tables used by sensitivity.py

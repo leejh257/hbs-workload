@@ -1,4 +1,4 @@
-"""Additional checks of the model (Appendix B).
+"""Additional checks of the model.
 
 Usage : python main/analysis/model_checks.py         (from the repository root)
 Input : results/explore/candidates.csv, results/bigquery/50_prices.csv, 51_l2_prices.csv,
@@ -33,7 +33,7 @@ RES = ROOT / "results"
 OUT = RES / "checks"
 OUT.mkdir(exist_ok=True)
 
-import sensitivity as S  # noqa: E402  (prices, fee functions and recommendations of Section 7)
+import sensitivity as S  # noqa: E402  (prices, fee functions and recommendations)
 
 base, CLASSES, CHAINS = S.base, S.CLASSES, S.CHAINS
 PK, EXT = S.PK, ["W+C", "W+C_F+C", "W+C_P+FP"]

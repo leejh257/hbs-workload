@@ -1,12 +1,12 @@
-"""Blockchain cost model for hash-based signatures (Section 5).
+"""Blockchain cost model for hash-based signatures.
 
-A signature scheme enters the model through four numbers (Section 5.1):
+A signature scheme enters the model through four numbers:
     sig   signature size in bytes
     pk    public-key bytes that the spend reveals (0 if already on chain)
     c_s   SHA-256 compressions to sign
     c_v   SHA-256 compressions to verify (tweakable-hash calls, one block each)
-Each chain turns them into resource units (Section 5.2) and, with the window prices of
-results/bigquery/50_prices.csv and 51_l2_prices.csv, into fees (Section 5.3).
+Each chain turns them into resource units and, with the window prices of
+results/bigquery/50_prices.csv and 51_l2_prices.csv, into fees.
 
 Usage:  python main/analysis/cost_model.py            (from the repository root)
 Output: main/figures/table_cost_units.csv and, when the price files exist, table_cost_fees.csv
@@ -20,7 +20,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 BQ = ROOT / "results" / "bigquery"
 OUT = ROOT / "figures"
 
-# ---------------------------------------------------------------- constants (Section 5.2)
+# ---------------------------------------------------------------- constants
 # Bitcoin (BIP 141): witness bytes weigh 1 WU, 4 WU = 1 vB, 4,000,000 WU per block.
 BTC_WU_PER_VB = 4
 BTC_BLOCK_WU = 4_000_000
@@ -31,7 +31,7 @@ ETH_STD_TOKEN = 4                 # gas per token; nonzero byte = 4 tokens, zero
 ETH_FLOOR_PER_TOKEN = {"pectra": 10, "glamsterdam": 16}
 ETH_TX_GAS_CAP = 2 ** 24          # EIP-7825 (Fusaka)
 
-# Verification gas inside a verifier contract (Section 5.2), calibrated on real transactions
+# Verification gas inside a verifier contract, calibrated on real transactions
 # to the optimized Yul verifiers in gasbench/ on a local Prague chain:
 #   execution gas = G0 + g * (verification compressions) + c * (WOTS chains)
 #   sha256: SHA-256 precompile 0x02 (FIPS 205 SLH-DSA-SHA2); keccak: KECCAK256 (non-standard)
@@ -44,13 +44,13 @@ OP_BLOB_SCALAR = 1_014_213e-6
 OP_FASTLZ_COEF = 0.8365           # estimatedSize per FastLZ byte (incompressible data)
 
 # Signing time per compression
-T_DESKTOP = 47.5e-9               # OpenSSL 3.0 SHA-NI, measured in the SoK (2.1 GHz Xeon)
+T_DESKTOP = 47.5e-9               # OpenSSL 3.0 SHA-NI, as reported by the earlier systematization study (2.1 GHz Xeon)
 # pqm4 (clean) sphincs-sha2-128f-simple signs in 368,575,228 Cortex-M4 cycles; the model counts
 # 106,793 compressions, so about 3,451 cycles per compression, here at 168 MHz (STM32F4 class).
 T_EMBEDDED = (368_575_228 / 106_793) / 168e6
 
 # ---------------------------------------------------------------- schemes (baselines)
-# SLH-DSA figures from the SPHINCS-Parameters model used in the SoK (c_v = average case).
+# SLH-DSA figures from the SPHINCS-Parameters model (c_v = average case).
 SCHEMES = {
     "ECDSA/Schnorr (secp256k1)": {"sig": 64, "pk": 33, "c_s": 0, "c_v": 0, "native": True},
     "SLH-DSA-SHA2-128s": {"sig": 7856, "pk": 32, "c_s": 2_218_486, "c_v": 2_193, "chains": 7 * 35, "native": False},
