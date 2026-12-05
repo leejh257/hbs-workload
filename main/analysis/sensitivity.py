@@ -31,15 +31,12 @@ def px(df, chain, item, q="p50"):
     return float(df[(df.chain == chain) & (df["item"] == item)][q].iloc[0])
 
 
-# Measured PORS+FP verifier (gasbench/results/onchain_pfp.csv, SHA-256 precompile):
-#   exec = PFP_GAS[0] + PFP_GAS[1] * c_v + PFP_GAS[2] * chains, fitted by least squares over all transactions.
+# Measured PORS+FP verifier (SHA-256 precompile): fit of analysis/pfp_gas.py over every measured
+# signature, exec = c0 + c1 * c_v + c2 * chains + c3 * mmax.
 # Set HBS_GAS_MODEL=extrapolated to reproduce release v1.9, where every family used the SLH-DSA fit.
-import json as _json, os as _os
-import numpy as _np
-_oc = pd.read_csv(ROOT / "gasbench" / "results" / "onchain_pfp.csv")
-_vec = {n: _json.load(open(ROOT / "gasbench" / "vectors" / f"{n}.json")) for n in _oc.set.unique()}
-_X = _np.c_[_np.ones(len(_oc)), [_vec[s]["model_sv"] for s in _oc.set], [_vec[s]["d"] * _vec[s]["l"] for s in _oc.set]]
-PFP_GAS = tuple(_np.linalg.lstsq(_X, _oc.exec_gas, rcond=None)[0])
+import os as _os
+import pfp_gas as _pfp
+PFP_GAS = _pfp.COEF
 GAS_MODEL = _os.environ.get("HBS_GAS_MODEL", "measured")
 
 
@@ -47,8 +44,7 @@ def exec_gas(df, h="sha256"):
     g0, g, c = EVM_GAS[h]
     ex = g0 + g * df["sv"] + c * df["chains"]
     if GAS_MODEL == "measured" and h == "sha256" and "family" in df:
-        pf = PFP_GAS[0] + PFP_GAS[1] * df["sv"] + PFP_GAS[2] * df["chains"]
-        ex = ex.where(df["family"] != "W+C_P+FP", pf)
+        ex = ex.where(df["family"] != "W+C_P+FP", _pfp.exec_gas(df))
     return ex
 
 
@@ -91,6 +87,8 @@ def pick(cand, chain, cls, fee):
 CHAINS = ["btc", "eth", "op", "arb", "pol"]
 CLASSES = ["ordinary", "high", "extreme"]
 base = pd.read_csv(RES / "explore" / "candidates.csv")
+if (RES / "checks" / "larger_k.csv").exists():   # sets whose smallest k misses 100 bits at 10 mq (explore/check_larger_k.py)
+    base = pd.concat([base, pd.read_csv(RES / "checks" / "larger_k.csv")], ignore_index=True)
 f50 = fees(base)
 b50 = baseline()
 rec = {(ch, cl): pick(base, ch, cl, f50) for ch in CHAINS for cl in CLASSES}

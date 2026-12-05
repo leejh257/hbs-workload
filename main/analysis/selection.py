@@ -26,6 +26,11 @@ OUT = RES / "selection"
 OUT.mkdir(exist_ok=True)
 
 cand = pd.read_csv(RES / "explore" / "candidates.csv")
+# explore.py keeps the smallest k that reaches 128 bits at mq; where that k misses 100 bits at 10 mq,
+# explore/check_larger_k.py adds the smallest k that meets both conditions (a larger k is otherwise dominated)
+_lk = RES / "checks" / "larger_k.csv"
+if _lk.exists():
+    cand = pd.concat([cand, pd.read_csv(_lk)], ignore_index=True)
 p1 = pd.read_csv(RES / "bigquery" / "50_prices.csv")
 p2 = pd.read_csv(RES / "bigquery" / "51_l2_prices.csv")
 OPB, OPBLOB, OPC = 5227e-6, 1_014_213e-6, 0.8365
@@ -40,27 +45,24 @@ def px(df, chain, item, q="p50"):
 
 
 # ---------------------------------------------------------------- measured PORS+FP gas
-oc = pd.read_csv(ROOT / "gasbench" / "results" / "onchain_pfp.csv")
-vec = {n: json.load(open(ROOT / "gasbench" / "vectors" / f"{n}.json")) for n in oc.set.unique()}
-oc["chains"] = [vec[s]["d"] * vec[s]["l"] for s in oc.set]
-oc["model_sv"] = [vec[s]["model_sv"] for s in oc.set]
-X = np.c_[np.ones(len(oc)), oc.model_sv, oc.chains]
-PF = tuple(np.linalg.lstsq(X, oc.exec_gas, rcond=None)[0])
+import pfp_gas as PG
+oc, vec = PG.M, PG.VEC
+PF = PG.COEF
 g0, g, c = EVM["sha256"]
 rows = []
 for n, grp in oc.groupby("set", sort=False):
     v = vec[n]
     ext = g0 + g * v["model_sv"] + c * v["d"] * v["l"]
-    fit = PF[0] + PF[1] * v["model_sv"] + PF[2] * v["d"] * v["l"]
-    rows.append(dict(set=n, h=v["h"], d=v["d"], a=v["a"], k=v["k"], w=v["w"], signatures=len(grp),
-                     valid=grp.valid.mean(), sha_calls=grp.sha_calls.mean(), model_sv=v["model_sv"],
+    fit = PF[0] + PF[1] * v["model_sv"] + PF[2] * v["d"] * v["l"] + PF[3] * v["mmax"]
+    rows.append(dict(set=n, h=v["h"], d=v["d"], a=v["a"], k=v["k"], w=v["w"], mmax=v["mmax"], source=grp.source.iloc[0],
+                     signatures=len(grp), sha_calls=round(float(np.mean(v["verify_sha_calls"])), 1), model_sv=v["model_sv"],
                      exec_measured=round(grp.exec_gas.mean(), 1), exec_sd=round(grp.exec_gas.std(), 1),
                      exec_extrapolated=round(ext, 1), ratio=round(grp.exec_gas.mean() / ext, 4),
-                     exec_fit=round(fit, 1)))
+                     exec_fit=round(fit, 1), loo_max_error=round(PG.loo_errors()[n], 4)))
 pfg = pd.DataFrame(rows)
 pfg.to_csv(OUT / "pfp_gas.csv", index=False)
-fit_err = np.max(np.abs((X @ np.array(PF)) / oc.exec_gas - 1))
-print(f"PORS+FP fit: exec = {PF[0]:.1f} + {PF[1]:.1f} * c_v + {PF[2]:.1f} * chains (max error {fit_err:.2%}); "
+print(f"PORS+FP fit: exec = {PF[0]:.1f} + {PF[1]:.1f} * c_v + {PF[2]:.1f} * chains + {PF[3]:.1f} * mmax "
+      f"(max error {PG.FIT_ERR:.2%}, leave-one-set-out {max(PG.loo_errors().values()):.2%}); "
       f"measured / extrapolated {pfg.ratio.min():.3f} to {pfg.ratio.max():.3f}")
 
 
@@ -70,7 +72,7 @@ def exec_gas(df, model="measured", h="sha256", scale=1.0):
     ex = a0 + a1 * df.sv + a2 * df.chains
     still_ext = EXT
     if model == "measured" and h == "sha256":
-        ex = ex.where(df.family != "W+C_P+FP", PF[0] + PF[1] * df.sv + PF[2] * df.chains)
+        ex = ex.where(df.family != "W+C_P+FP", PG.exec_gas(df))
         still_ext = ["W+C", "W+C_F+C"]
     return ex.where(~df.family.isin(still_ext), ex * scale)
 

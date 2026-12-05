@@ -81,17 +81,24 @@ for bytes, is now implemented and measured.
 | `tools/tamper_pfp.py` | Field-by-field negative tests: for each of the 64 signatures, the randomizer, the first and last leaf secret, the first and last authentication node in use, an unused authentication slot set non-zero, the WOTS+C counter, a chain value and a hypertree authentication node of the first and last layer, the last byte, the message, and a signature one byte short or long; 1,000 cases, all rejected by the reference verifier; writes `vectors/tamper_pfp.json` (not committed; run this first) |
 | `tools/tamper_pfp_evm.cjs` | The same 1,000 cases and the 64 valid signatures on the compiled verifier (solc 0.8.28, via-IR, optimizer 200 runs, Prague) in the EthereumJS EVM, without Foundry; all valid signatures verify and every tampered one is rejected (`results/tamper_pfp_evm.csv`). Setup: `npm i solc@0.8.28 @ethereumjs/evm @ethereumjs/common @ethereumjs/util ethers@6` |
 | `tools/onchain_pfp.py` | Receipt gas on a local Prague chain, same method as `tools/onchain.py` |
+| `tools/gas_pfp_evm.cjs` | Execution gas of verify() in the EthereumJS EVM (same compiled verifier), used for the two sets added later |
 | `vectors/pfp_*.json`, `results/onchain_pfp.csv`, `results/pfp_*_sha256_opt.csv` | Signatures and measurements |
 
 Sets: the PORS+FP sets on the fee-optimal frontier of `analysis/selection.py`, (h, d, a, k, w) =
 (20, 4, 9, 16, 16), (27, 3, 10, 13, 16), (24, 3, 10, 14, 32), (28, 4, 12, 10, 64), (25, 5, 13, 10, 256),
-(27, 3, 11, 13, 16), (32, 4, 11, 11, 32) and (24, 4, 13, 12, 128). Signature sizes equal those of the cost
-model; the verifier makes 0.1% to 1.7% fewer hash calls than the model's c_v, which counts mmax nodes.
+(27, 3, 11, 13, 16), (32, 4, 11, 11, 32) and (24, 4, 13, 12, 128), measured as transactions on anvil
+(`results/onchain_pfp.csv`); and (18, 2, 13, 16, 16) and (24, 3, 13, 11, 32), which entered the frontier
+after the search was completed for larger k (`explore/check_larger_k.py`), measured as calls in the
+EthereumJS EVM (`tools/gas_pfp_evm.cjs`, `results/pfp_evm_gas.csv`; identical execution gas to anvil for
+the sets measured both ways). Signature sizes equal those of the cost model.
 
-Measured execution gas is 0.98 to 1.09 times the extrapolation (above 1 for w = 16, where index sampling,
-sorting and the Octopus bookkeeping add a fixed cost, about 1 for w >= 64). Fit over the 64 transactions:
+Measured execution gas is 0.98 to 1.20 times the extrapolation. Fit over the 80 signatures
+(`analysis/pfp_gas.py`):
 
-    exec = 60,803 + 351.4 * c_v + 289.6 * chains      (max error 1.9%)
+    exec = 3,821 + 351.6 * c_v + 341.6 * chains + 493.9 * mmax   (max error 1.4%, leave-one-set-out 1.7%)
+
+The earlier fit without the mmax term underestimated (18, 2, 13, 16, 16), which has 173 Octopus slots,
+by 9.8%. The selection uses the measured mean for measured sets and the fit for other PORS+FP sets.
 
 Reproduce:
 

@@ -42,6 +42,7 @@ and the number of keys above 2^10, 2^16, 2^20 and 2^24.
 cd main/explore
 sh setup_upstream.sh          # fetches the SPHINCS-Parameters model (pinned commit)
 python explore.py --workers 8 # writes ../results/explore/{candidates,optimum,timing}.csv
+python check_larger_k.py      # sets whose smallest k misses 100 bits at 10 mq: ../results/checks/larger_k.csv
 ```
 
 `engine.py` and `paths.py` are reused from the code of the earlier systematization study cited in
@@ -101,8 +102,8 @@ python main/analysis/make_fig_selection.py   # figures/fig_family_vs_ratio.png a
 Since this revision, `sensitivity.py` (and so `model_checks.py`, which imports it) prices PORS+FP with the measured
 verifier gas; set `HBS_GAS_MODEL=extrapolated` to reproduce release v1.9.
 
-Writes `results/selection/`: the measured PORS+FP verification gas against the extrapolation
-(`pfp_gas.csv`); the fee-optimal frontier of each class, with the interval of the price ratio rho
+Writes `results/selection/`: the measured PORS+FP verification gas against the extrapolation and the
+fit of `analysis/pfp_gas.py` with its leave-one-set-out errors (`pfp_gas.csv`); the fee-optimal frontier of each class, with the interval of the price ratio rho
 (price of one gas of verification over the price of one byte) in which each set is optimal
 (`hull.csv`); the rho of each chain at the 10th, 50th and 90th percentile and mean prices (`chain_rho.csv`);
 and the maximum regret of the median-optimal and the minimax-regret sets over price levels,

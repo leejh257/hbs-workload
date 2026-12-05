@@ -50,7 +50,7 @@ OP Mainnet p90,extreme,3.0,SPX,"(30, 3, 12, 11, 4)",True,0.0
 "Ethereum Keccak, Glamsterdam",ordinary,2.0,SPX,"(20, 4, 8, 19, 16)",False,0.1292
 "Ethereum Keccak, Glamsterdam",ordinary,3.0,SPX,"(20, 4, 8, 19, 16)",False,0.1292
 "Ethereum Keccak, Glamsterdam",high,1.0,W+C_P+FP,"(27, 3, 10, 13, 16)",True,0.0
-"Ethereum Keccak, Glamsterdam",high,1.25,SPX,"(27, 3, 10, 13, 16)",False,0.1192
+"Ethereum Keccak, Glamsterdam",high,1.25,W+C_P+FP,"(18, 2, 13, 16, 16)",False,0.0897
 "Ethereum Keccak, Glamsterdam",high,1.5,SPX,"(27, 3, 10, 13, 16)",False,0.1192
 "Ethereum Keccak, Glamsterdam",high,2.0,SPX,"(27, 3, 10, 13, 16)",False,0.1192
 "Ethereum Keccak, Glamsterdam",high,3.0,SPX,"(27, 3, 10, 13, 16)",False,0.1192
@@ -64,11 +64,11 @@ OP Mainnet p90,extreme,3.0,SPX,"(30, 3, 12, 11, 4)",True,0.0
 "Ethereum SHA-256, EIP-8311",ordinary,1.5,SPX,"(20, 4, 8, 19, 16)",False,0.1322
 "Ethereum SHA-256, EIP-8311",ordinary,2.0,SPX,"(20, 4, 8, 19, 16)",False,0.1322
 "Ethereum SHA-256, EIP-8311",ordinary,3.0,SPX,"(20, 4, 8, 19, 16)",False,0.1322
-"Ethereum SHA-256, EIP-8311",high,1.0,W+C_P+FP,"(27, 3, 10, 13, 16)",True,0.0
-"Ethereum SHA-256, EIP-8311",high,1.25,SPX,"(27, 3, 10, 13, 16)",False,0.1244
-"Ethereum SHA-256, EIP-8311",high,1.5,SPX,"(27, 3, 10, 13, 16)",False,0.1244
-"Ethereum SHA-256, EIP-8311",high,2.0,SPX,"(27, 3, 10, 13, 16)",False,0.1244
-"Ethereum SHA-256, EIP-8311",high,3.0,SPX,"(27, 3, 10, 13, 16)",False,0.1244
+"Ethereum SHA-256, EIP-8311",high,1.0,W+C_P+FP,"(18, 2, 13, 16, 16)",True,0.0
+"Ethereum SHA-256, EIP-8311",high,1.25,W+C_P+FP,"(18, 2, 13, 16, 16)",True,0.0579
+"Ethereum SHA-256, EIP-8311",high,1.5,SPX,"(27, 3, 10, 13, 16)",False,0.1453
+"Ethereum SHA-256, EIP-8311",high,2.0,SPX,"(27, 3, 10, 13, 16)",False,0.1453
+"Ethereum SHA-256, EIP-8311",high,3.0,SPX,"(27, 3, 10, 13, 16)",False,0.1453
 "Ethereum SHA-256, EIP-8311",extreme,1.0,W+C_P+FP,"(27, 3, 11, 13, 16)",True,0.0
 "Ethereum SHA-256, EIP-8311",extreme,1.25,SPX,"(27, 3, 11, 13, 16)",False,0.1237
 "Ethereum SHA-256, EIP-8311",extreme,1.5,SPX,"(27, 3, 11, 13, 16)",False,0.1237
@@ -82,7 +82,7 @@ OP Mainnet p90,extreme,3.0,SPX,"(30, 3, 12, 11, 4)",True,0.0
 "Ethereum Keccak, EIP-8311",high,1.0,W+C_P+FP,"(24, 3, 10, 14, 32)",True,0.0
 "Ethereum Keccak, EIP-8311",high,1.25,W+C_P+FP,"(27, 3, 10, 13, 16)",False,0.0439
 "Ethereum Keccak, EIP-8311",high,1.5,W+C_P+FP,"(27, 3, 10, 13, 16)",False,0.0439
-"Ethereum Keccak, EIP-8311",high,2.0,SPX,"(27, 3, 10, 13, 16)",False,0.2206
+"Ethereum Keccak, EIP-8311",high,2.0,W+C_P+FP,"(18, 2, 13, 16, 16)",False,0.2053
 "Ethereum Keccak, EIP-8311",high,3.0,SPX,"(27, 3, 10, 13, 16)",False,0.2206
 "Ethereum Keccak, EIP-8311",extreme,1.0,W+C_P+FP,"(27, 3, 11, 13, 16)",True,0.0
 "Ethereum Keccak, EIP-8311",extreme,1.25,W+C_P+FP,"(27, 3, 11, 13, 16)",True,0.0
