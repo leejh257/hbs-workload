@@ -1,0 +1,40 @@
+gas_model,scenarios,cls,n,reference,median_optimum,max_regret_median_optimum,minimax,max_regret_minimax,minimax_extra_cost_at_reference,worst_scenario
+extrapolated,"ethereum SHA-256, floors 40 and 64",ordinary,2,f40,"SPX(18,3,9,18,4)",0.0,"SPX(18,3,9,18,4)",0.0,0.0,f40
+extrapolated,"ethereum SHA-256, floors 40 and 64",high,2,f40,"SPX(20,2,12,14,4)",0.0,"SPX(20,2,12,14,4)",0.0,0.0,f40
+extrapolated,"ethereum SHA-256, floors 40 and 64",extreme,2,f40,"SPX(30,3,12,11,4)",0.0,"SPX(30,3,12,11,4)",0.0,0.0,f40
+extrapolated,"ethereum SHA-256, floors 40, 64 and 96",ordinary,3,f40,"SPX(18,3,9,18,4)",0.1572,"SPX(18,3,9,18,4)",0.1572,0.0,f96
+extrapolated,"ethereum SHA-256, floors 40, 64 and 96",high,3,f40,"SPX(20,2,12,14,4)",0.2196,"SPX(20,2,12,14,4)",0.2196,0.0,f96
+extrapolated,"ethereum SHA-256, floors 40, 64 and 96",extreme,3,f40,"SPX(30,3,12,11,4)",0.3359,"W+C_P+FP(27,3,11,13,16)",0.2615,0.2615,f96
+extrapolated,"ethereum Keccak, floors 40 and 64",ordinary,2,f40,"SPX(18,3,9,18,4)",0.3124,"W+C_P+FP(20,4,9,16,16)",0.2169,0.2169,f64
+extrapolated,"ethereum Keccak, floors 40 and 64",high,2,f40,"SPX(20,2,12,14,4)",0.3537,"W+C_P+FP(27,3,10,13,16)",0.182,0.182,f64
+extrapolated,"ethereum Keccak, floors 40 and 64",extreme,2,f40,"SPX(30,3,12,11,4)",0.4795,"W+C_P+FP(27,3,11,13,16)",0.0564,0.0564,f64
+extrapolated,"op, joint p10/p50/p90",ordinary,3,p50,"W+C_P+FP(20,4,9,16,16)",0.1737,"W+C_P+FP(20,4,9,16,16)",0.1737,0.0,p90
+extrapolated,"op, joint p10/p50/p90",high,3,p50,"W+C_P+FP(27,3,10,13,16)",0.1435,"W+C_P+FP(27,3,10,13,16)",0.1435,0.0,p90
+extrapolated,"op, joint p10/p50/p90",extreme,3,p50,"W+C_P+FP(27,3,11,13,16)",0.0306,"W+C_P+FP(27,3,11,13,16)",0.0306,0.0,p10
+extrapolated,"arbitrum, joint p10/p50/p90",ordinary,3,p50,"SPX(18,3,9,18,4)",0.0,"SPX(18,3,9,18,4)",0.0,0.0,p10
+extrapolated,"arbitrum, joint p10/p50/p90",high,3,p50,"SPX(20,2,12,14,4)",0.0,"SPX(20,2,12,14,4)",0.0,0.0,p10
+extrapolated,"arbitrum, joint p10/p50/p90",extreme,3,p50,"SPX(30,3,12,11,4)",0.0,"SPX(30,3,12,11,4)",0.0,0.0,p10
+extrapolated,"polygon, floors 0 and 40",ordinary,2,f0,"SPX(18,3,9,18,4)",0.0,"SPX(18,3,9,18,4)",0.0,0.0,f0
+extrapolated,"polygon, floors 0 and 40",high,2,f0,"SPX(20,2,12,14,4)",0.0,"SPX(20,2,12,14,4)",0.0,0.0,f0
+extrapolated,"polygon, floors 0 and 40",extreme,2,f0,"SPX(30,3,12,11,4)",0.0,"SPX(30,3,12,11,4)",0.0,0.0,f0
+extrapolated,"op, joint p10/p50/p90, gas x1 and x2",ordinary,6,p50 x1,"W+C_P+FP(20,4,9,16,16)",0.9542,"SPX(20,4,8,19,16)",0.3442,0.18,p90 x2
+extrapolated,"op, joint p10/p50/p90, gas x1 and x2",high,6,p50 x1,"W+C_P+FP(27,3,10,13,16)",0.8868,"SPX(27,3,10,13,16)",0.2982,0.1628,p90 x2
+extrapolated,"op, joint p10/p50/p90, gas x1 and x2",extreme,6,p50 x1,"W+C_P+FP(27,3,11,13,16)",0.6854,"SPX(27,3,11,13,16)",0.2005,0.1593,p90 x2
+measured,"ethereum SHA-256, floors 40 and 64",ordinary,2,f40,"SPX(18,3,9,18,4)",0.0,"SPX(18,3,9,18,4)",0.0,0.0,f40
+measured,"ethereum SHA-256, floors 40 and 64",high,2,f40,"SPX(20,2,12,14,4)",0.0,"SPX(20,2,12,14,4)",0.0,0.0,f40
+measured,"ethereum SHA-256, floors 40 and 64",extreme,2,f40,"SPX(30,3,12,11,4)",0.0,"SPX(30,3,12,11,4)",0.0,0.0,f40
+measured,"ethereum SHA-256, floors 40, 64 and 96",ordinary,3,f40,"SPX(18,3,9,18,4)",0.1137,"SPX(18,3,9,18,4)",0.1137,0.0,f96
+measured,"ethereum SHA-256, floors 40, 64 and 96",high,3,f40,"SPX(20,2,12,14,4)",0.1841,"SPX(20,2,12,14,4)",0.1841,0.0,f96
+measured,"ethereum SHA-256, floors 40, 64 and 96",extreme,3,f40,"SPX(30,3,12,11,4)",0.2949,"SPX(30,3,12,11,4)",0.2949,0.0,f96
+measured,"ethereum Keccak, floors 40 and 64",ordinary,2,f40,"SPX(18,3,9,18,4)",0.3124,"W+C_P+FP(20,4,9,16,16)",0.2169,0.2169,f64
+measured,"ethereum Keccak, floors 40 and 64",high,2,f40,"SPX(20,2,12,14,4)",0.3537,"W+C_P+FP(27,3,10,13,16)",0.182,0.182,f64
+measured,"ethereum Keccak, floors 40 and 64",extreme,2,f40,"SPX(30,3,12,11,4)",0.4795,"W+C_P+FP(27,3,11,13,16)",0.0564,0.0564,f64
+measured,"op, joint p10/p50/p90",ordinary,3,p50,"W+C_P+FP(20,4,9,16,16)",0.2364,"W+C_P+FP(20,4,9,16,16)",0.2364,0.0,p90
+measured,"op, joint p10/p50/p90",high,3,p50,"W+C_P+FP(27,3,10,13,16)",0.211,"W+C_F+C(27,3,12,11,16)",0.1916,0.0606,p90
+measured,"op, joint p10/p50/p90",extreme,3,p50,"W+C_P+FP(27,3,11,13,16)",0.0856,"W+C_P+FP(27,3,11,13,16)",0.0856,0.0,p90
+measured,"arbitrum, joint p10/p50/p90",ordinary,3,p50,"SPX(18,3,9,18,4)",0.0,"SPX(18,3,9,18,4)",0.0,0.0,p10
+measured,"arbitrum, joint p10/p50/p90",high,3,p50,"SPX(20,2,12,14,4)",0.0,"SPX(20,2,12,14,4)",0.0,0.0,p10
+measured,"arbitrum, joint p10/p50/p90",extreme,3,p50,"SPX(30,3,12,11,4)",0.0,"SPX(30,3,12,11,4)",0.0,0.0,p10
+measured,"polygon, floors 0 and 40",ordinary,2,f0,"SPX(18,3,9,18,4)",0.0,"SPX(18,3,9,18,4)",0.0,0.0,f0
+measured,"polygon, floors 0 and 40",high,2,f0,"SPX(20,2,12,14,4)",0.0,"SPX(20,2,12,14,4)",0.0,0.0,f0
+measured,"polygon, floors 0 and 40",extreme,2,f0,"SPX(30,3,12,11,4)",0.0,"SPX(30,3,12,11,4)",0.0,0.0,f0

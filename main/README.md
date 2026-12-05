@@ -92,3 +92,16 @@ charged in weight (Table B.7), the optima at the 10 s server bound with a wider 
 few-time tree, the signing time at the 99th percentile of the grinding searches (Table B.1), and the
 steps from the conditions of Kudinov and Nick to ours (Table B.4).
 
+## 7. Fee-optimal frontier and robust selection
+
+```bash
+python main/analysis/selection.py
+```
+
+Writes `results/selection/`: the measured PORS+FP verification gas against the extrapolation
+(`pfp_gas.csv`); the fee-optimal frontier of each class, with the interval of the price ratio rho
+(price of one gas of verification over the price of one byte) in which each set is optimal
+(`hull.csv`); the rho of each chain at the 10th, 50th and 90th percentile prices (`chain_rho.csv`);
+and the maximum regret of the median-optimal and the minimax-regret sets over price levels,
+Ethereum calldata floors and gas models (`regret.csv`). Both the extrapolated and the measured
+PORS+FP gas models are evaluated.

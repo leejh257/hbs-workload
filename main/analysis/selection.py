@@ -1,0 +1,185 @@
+"""Fee-optimal frontier and robust selection over prices, Ethereum rules and gas models.
+
+Usage : python main/analysis/selection.py           (from the repository root)
+Input : results/explore/candidates.csv, results/bigquery/50_prices.csv, 51_l2_prices.csv,
+        gasbench/results/onchain_pfp.csv and gasbench/vectors/pfp_*.json (measured PORS+FP gas)
+Output: results/selection/
+  pfp_gas.csv          measured PORS+FP execution gas per set against the extrapolated model, and the fit
+  hull.csv             frontier per class: the sets that are optimal for some price ratio rho, with
+                       their rho interval (fee = bytes + rho * verification execution gas)
+  chain_rho.csv        rho of each chain at the 10th, 50th and 90th percentile prices of the window
+  regret.csv           maximum regret of the median-optimal set and of the minimax-regret set per
+                       chain and scenario family
+
+Two gas models: "extrapolated" applies the SLH-DSA fit (G0 + g * c_v + c * chains) to every family;
+"measured" replaces it for PORS+FP by the fit to the PORS+FP verifier measured in gasbench/.
+"""
+import json
+import pathlib
+
+import numpy as np
+import pandas as pd
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+RES = ROOT / "results"
+OUT = RES / "selection"
+OUT.mkdir(exist_ok=True)
+
+cand = pd.read_csv(RES / "explore" / "candidates.csv")
+p1 = pd.read_csv(RES / "bigquery" / "50_prices.csv")
+p2 = pd.read_csv(RES / "bigquery" / "51_l2_prices.csv")
+OPB, OPBLOB, OPC = 5227e-6, 1_014_213e-6, 0.8365
+PK = 32
+EVM = {"sha256": (37_906, 363.2, 70.1), "keccak": (38_081, 165.7, 116.7)}
+EXT = ["W+C", "W+C_F+C", "W+C_P+FP"]
+CLASSES = ["ordinary", "high", "extreme"]
+
+
+def px(df, chain, item, q="p50"):
+    return float(df[(df.chain == chain) & (df["item"] == item)][q].iloc[0])
+
+
+# ---------------------------------------------------------------- measured PORS+FP gas
+oc = pd.read_csv(ROOT / "gasbench" / "results" / "onchain_pfp.csv")
+vec = {n: json.load(open(ROOT / "gasbench" / "vectors" / f"{n}.json")) for n in oc.set.unique()}
+oc["chains"] = [vec[s]["d"] * vec[s]["l"] for s in oc.set]
+oc["model_sv"] = [vec[s]["model_sv"] for s in oc.set]
+X = np.c_[np.ones(len(oc)), oc.model_sv, oc.chains]
+PF = tuple(np.linalg.lstsq(X, oc.exec_gas, rcond=None)[0])
+g0, g, c = EVM["sha256"]
+rows = []
+for n, grp in oc.groupby("set", sort=False):
+    v = vec[n]
+    ext = g0 + g * v["model_sv"] + c * v["d"] * v["l"]
+    fit = PF[0] + PF[1] * v["model_sv"] + PF[2] * v["d"] * v["l"]
+    rows.append(dict(set=n, h=v["h"], d=v["d"], a=v["a"], k=v["k"], w=v["w"], signatures=len(grp),
+                     valid=grp.valid.mean(), sha_calls=grp.sha_calls.mean(), model_sv=v["model_sv"],
+                     exec_measured=round(grp.exec_gas.mean(), 1), exec_sd=round(grp.exec_gas.std(), 1),
+                     exec_extrapolated=round(ext, 1), ratio=round(grp.exec_gas.mean() / ext, 4),
+                     exec_fit=round(fit, 1)))
+pfg = pd.DataFrame(rows)
+pfg.to_csv(OUT / "pfp_gas.csv", index=False)
+fit_err = np.max(np.abs((X @ np.array(PF)) / oc.exec_gas - 1))
+print(f"PORS+FP fit: exec = {PF[0]:.1f} + {PF[1]:.1f} * c_v + {PF[2]:.1f} * chains (max error {fit_err:.2%}); "
+      f"measured / extrapolated {pfg.ratio.min():.3f} to {pfg.ratio.max():.3f}")
+
+
+def exec_gas(df, model="measured", h="sha256", scale=1.0):
+    """Verification execution gas; `scale` multiplies the gas of the families that are still extrapolated."""
+    a0, a1, a2 = EVM[h]
+    ex = a0 + a1 * df.sv + a2 * df.chains
+    still_ext = EXT
+    if model == "measured" and h == "sha256":
+        ex = ex.where(df.family != "W+C_P+FP", PF[0] + PF[1] * df.sv + PF[2] * df.chains)
+        still_ext = ["W+C", "W+C_F+C"]
+    return ex.where(~df.family.isin(still_ext), ex * scale)
+
+
+def evm_gas(df, floor, model="measured", h="sha256", scale=1.0):
+    d = df["size"] + PK
+    return np.maximum(16 * d + exec_gas(df, model, h, scale), floor * d)
+
+
+def l2_fee(df, chain, q, model="measured", scale=1.0):
+    d = df["size"] + PK
+    base, blob = px(p1, "ethereum", "base_fee", q), px(p1, "ethereum", "blob_base_fee", q)
+    l2 = px(p2, "optimism" if chain == "op" else "arbitrum", "gas_price", q)
+    gas = evm_gas(df, 40, model, "sha256", scale)
+    if chain == "op":
+        return OPC * d * (OPB * 16 * base + OPBLOB * blob) + gas * l2
+    return d * blob + gas * l2
+
+
+# ---------------------------------------------------------------- frontier (lower convex hull)
+def hull(df):
+    pts = df.sort_values(["x", "dd"])
+    pf, best = [], np.inf
+    for _, r in pts.iterrows():           # Pareto front: x increasing, bytes decreasing
+        if r.dd < best:
+            pf.append(r)
+            best = r.dd
+    H = []
+    for r in pf:
+        while len(H) >= 2:
+            (x1, y1), (x2, y2) = (H[-2].x, H[-2].dd), (H[-1].x, H[-1].dd)
+            if (x2 - x1) * (r.dd - y1) - (y2 - y1) * (r.x - x1) <= 0:
+                H.pop()
+            else:
+                break
+        H.append(r)
+    H = pd.DataFrame(H).reset_index(drop=True)
+    s = [-(H.dd[i + 1] - H.dd[i]) / (H.x[i + 1] - H.x[i]) for i in range(len(H) - 1)]
+    H["rho_to"] = [np.inf] + s
+    H["rho_from"] = s + [0.0]
+    return H
+
+
+feas = cand[cand.sec_at_10x >= 100].copy()
+feas["dd"] = feas["size"] + PK
+rows = []
+for model in ("extrapolated", "measured"):
+    feas["x"] = exec_gas(feas, model)
+    for cl in CLASSES:
+        H = hull(feas[feas["class"] == cl])
+        for _, r in H.iterrows():
+            rows.append(dict(gas_model=model, cls=cl, family=r.family, h=r.h, d=r.d, a=r.a, k=r.k, w=r.w,
+                             bytes=int(r.dd), verify_compressions=int(r.sv), exec_gas=round(r.x, 1),
+                             rho_from=r.rho_from, rho_to=r.rho_to))
+hl = pd.DataFrame(rows)
+hl.to_csv(OUT / "hull.csv", index=False)
+thr = hl[hl.family == "SPX"].set_index(["gas_model", "cls"]).rho_from
+print("rho at which the SLH-DSA construction becomes optimal:", thr.round(4).to_dict())
+
+
+def rho(q):
+    base = px(p1, "ethereum", "base_fee", q)
+    blob = px(p1, "ethereum", "blob_base_fee", q)
+    op, arb = (px(p2, n, "gas_price", q) for n in ("optimism", "arbitrum"))
+    return {"bitcoin": 0.0, "ethereum": 1 / 16, "polygon": 1 / 16,
+            "op": op / (OPC * (OPB * 16 * base + OPBLOB * blob) + 16 * op),
+            "arbitrum": arb / (blob + 16 * arb)}
+
+
+pd.DataFrame({q: rho(q) for q in ("p10", "p50", "p90")}).to_csv(OUT / "chain_rho.csv")
+
+# ---------------------------------------------------------------- robust selection
+
+
+def label(r):
+    return f"{r.family}({r.h},{r.d},{r.a},{r.k},{r.w})"
+
+
+def scenarios(model):
+    S = {
+        "ethereum SHA-256, floors 40 and 64": [(f"f{f}", lambda df, f=f: evm_gas(df, f, model)) for f in (40, 64)],
+        "ethereum SHA-256, floors 40, 64 and 96": [(f"f{f}", lambda df, f=f: evm_gas(df, f, model)) for f in (40, 64, 96)],
+        "ethereum Keccak, floors 40 and 64": [(f"f{f}", lambda df, f=f: evm_gas(df, f, model, "keccak")) for f in (40, 64)],
+        "op, joint p10/p50/p90": [(q, lambda df, q=q: l2_fee(df, "op", q, model)) for q in ("p10", "p50", "p90")],
+        "arbitrum, joint p10/p50/p90": [(q, lambda df, q=q: l2_fee(df, "arbitrum", q, model)) for q in ("p10", "p50", "p90")],
+        "polygon, floors 0 and 40": [(f"f{f}", lambda df, f=f: evm_gas(df, f, model)) for f in (0, 40)],
+    }
+    if model == "extrapolated":   # stress: extrapolated gas of the search families doubled
+        S["op, joint p10/p50/p90, gas x1 and x2"] = [
+            (f"{q} x{s}", lambda df, q=q, s=s: l2_fee(df, "op", q, model, s)) for q in ("p10", "p50", "p90") for s in (1, 2)]
+    return S
+
+
+rows = []
+for model in ("extrapolated", "measured"):
+    for name, S in scenarios(model).items():
+        for cl in CLASSES:
+            C = cand[(cand["class"] == cl) & (cand.sec_at_10x >= 100)]
+            M = pd.DataFrame({n: f(C) for n, f in S}, index=C.index)
+            reg = M / M.min() - 1
+            mx = reg.max(axis=1)
+            ref = S[0][0] if not name.startswith(("op", "arbitrum")) else [n for n, _ in S if n.startswith("p50")][0]
+            ib, im = M[ref].idxmin(), mx.idxmin()
+            rows.append(dict(gas_model=model, scenarios=name, cls=cl, n=len(S), reference=ref,
+                             median_optimum=label(C.loc[ib]), max_regret_median_optimum=round(mx[ib], 4),
+                             minimax=label(C.loc[im]), max_regret_minimax=round(mx[im], 4),
+                             minimax_extra_cost_at_reference=round(M.loc[im, ref] / M[ref].min() - 1, 4),
+                             worst_scenario=reg.loc[ib].idxmax()))
+rg = pd.DataFrame(rows)
+rg.to_csv(OUT / "regret.csv", index=False)
+print(rg[rg.gas_model == "measured"][["scenarios", "cls", "median_optimum", "max_regret_median_optimum",
+                                       "minimax", "max_regret_minimax"]].to_string(index=False))

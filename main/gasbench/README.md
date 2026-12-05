@@ -65,3 +65,41 @@ forge build && python tools/onchain.py eth_ordinary eth_high eth_extreme slh_dsa
 ```
 
 Measured with Foundry 1.5.1 and solc 0.8.28 (optimizer, 200 runs, via-IR).
+
+## W+C_P+FP verifier (WOTS+C hypertree, PORS+FP few-time layer)
+
+The search families WOTS+C, FORS+C and PORS+FP have no standard implementation, so their gas was first
+extrapolated from the SLH-DSA fit above. The PORS+FP family, which is optimal on chains that charge mainly
+for bytes, is now implemented and measured.
+
+| Path | What it is |
+|---|---|
+| `tools/porsfp_ref.py` | Reference signer and independent verifier. FIPS 205 SHA2 tweakable hashes (n = 16); WOTS+C with a 4-byte counter and target digit sum S_wn, no checksum; PORS+FP with one left-aligned tree of t = k·2^a leaves (a node without a right sibling is promoted), k distinct indices sampled from the H_msg stream, an Octopus authentication set of at most mmax nodes (unused slots must be zero) and grinding of the randomizer. The module docstring gives the exact layout |
+| `tools/gen_vectors_pfp.py` | Keys and 8 signatures per set; checks the size against the cost model, rejects tampered signatures, records the verifier's SHA-256 calls |
+| `src/PorsFpVerifierSha.sol` | Gas-optimized verifier (Yul, fixed memory, SHA-256 precompile), same hash-buffer layout as `SlhDsaVerifierSha` |
+| `test/PorsFp.t.sol` | Foundry test: all valid signatures accepted; R, a leaf secret, an authentication node, a WOTS+C counter, the last byte and the message each tampered and rejected; in-EVM gas |
+| `tools/onchain_pfp.py` | Receipt gas on a local Prague chain, same method as `tools/onchain.py` |
+| `vectors/pfp_*.json`, `results/onchain_pfp.csv`, `results/pfp_*_sha256_opt.csv` | Signatures and measurements |
+
+Sets: the PORS+FP sets on the fee-optimal frontier of `analysis/selection.py`, (h, d, a, k, w) =
+(20, 4, 9, 16, 16), (27, 3, 10, 13, 16), (24, 3, 10, 14, 32), (28, 4, 12, 10, 64), (25, 5, 13, 10, 256),
+(27, 3, 11, 13, 16), (32, 4, 11, 11, 32) and (24, 4, 13, 12, 128). Signature sizes equal those of the cost
+model; the verifier makes 0.1% to 1.7% fewer hash calls than the model's c_v, which counts mmax nodes.
+
+Measured execution gas is 0.98 to 1.09 times the extrapolation (above 1 for w = 16, where index sampling,
+sorting and the Octopus bookkeeping add a fixed cost, about 1 for w >= 64). Fit over the 64 transactions:
+
+    exec = 60,803 + 351.4 * c_v + 289.6 * chains      (max error 1.9%)
+
+Reproduce:
+
+```sh
+SPHINCS_PARAMS=../explore/third_party/SPHINCS-Parameters NSIG=8 python tools/gen_vectors_pfp.py \
+  pfp_ord:20,4,9,16,16 pfp_h16:27,3,10,13,16 pfp_h32:24,3,10,14,32 pfp_h64:28,4,12,10,64 \
+  pfp_h256:25,5,13,10,256 pfp_x16:27,3,11,13,16 pfp_x32:32,4,11,11,32 pfp_x128:24,4,13,12,128
+forge test --match-contract PorsFpTest
+anvil --hardfork prague --gas-limit 60000000 &
+forge build && python tools/onchain_pfp.py pfp_ord pfp_h16 pfp_h32 pfp_h64 pfp_h256 pfp_x16 pfp_x32 pfp_x128
+```
+
+New keys and signatures are random, so a rerun reproduces the gas within its spread, not to the unit.
