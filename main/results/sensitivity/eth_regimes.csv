@@ -11,9 +11,9 @@ ordinary,"SHA-256, Glamsterdam","SHA-256, Pectra",0.0
 ordinary,"SHA-256, Glamsterdam","Keccak, Pectra",0.0
 ordinary,"SHA-256, Glamsterdam","SHA-256, Glamsterdam",0.0
 ordinary,"SHA-256, Glamsterdam","Keccak, Glamsterdam",0.312
-ordinary,"Keccak, Glamsterdam","SHA-256, Pectra",0.484
+ordinary,"Keccak, Glamsterdam","SHA-256, Pectra",0.588
 ordinary,"Keccak, Glamsterdam","Keccak, Pectra",0.217
-ordinary,"Keccak, Glamsterdam","SHA-256, Glamsterdam",0.296
+ordinary,"Keccak, Glamsterdam","SHA-256, Glamsterdam",0.387
 ordinary,"Keccak, Glamsterdam","Keccak, Glamsterdam",0.0
 high,"SHA-256, Pectra","SHA-256, Pectra",0.0
 high,"SHA-256, Pectra","Keccak, Pectra",0.0
@@ -27,9 +27,9 @@ high,"SHA-256, Glamsterdam","SHA-256, Pectra",0.0
 high,"SHA-256, Glamsterdam","Keccak, Pectra",0.0
 high,"SHA-256, Glamsterdam","SHA-256, Glamsterdam",0.0
 high,"SHA-256, Glamsterdam","Keccak, Glamsterdam",0.354
-high,"Keccak, Glamsterdam","SHA-256, Pectra",0.439
+high,"Keccak, Glamsterdam","SHA-256, Pectra",0.551
 high,"Keccak, Glamsterdam","Keccak, Pectra",0.182
-high,"Keccak, Glamsterdam","SHA-256, Glamsterdam",0.23
+high,"Keccak, Glamsterdam","SHA-256, Glamsterdam",0.326
 high,"Keccak, Glamsterdam","Keccak, Glamsterdam",0.0
 extreme,"SHA-256, Pectra","SHA-256, Pectra",0.0
 extreme,"SHA-256, Pectra","Keccak, Pectra",0.0
@@ -43,7 +43,7 @@ extreme,"SHA-256, Glamsterdam","SHA-256, Pectra",0.0
 extreme,"SHA-256, Glamsterdam","Keccak, Pectra",0.0
 extreme,"SHA-256, Glamsterdam","SHA-256, Glamsterdam",0.0
 extreme,"SHA-256, Glamsterdam","Keccak, Glamsterdam",0.479
-extreme,"Keccak, Glamsterdam","SHA-256, Pectra",0.261
+extreme,"Keccak, Glamsterdam","SHA-256, Pectra",0.358
 extreme,"Keccak, Glamsterdam","Keccak, Pectra",0.056
-extreme,"Keccak, Glamsterdam","SHA-256, Glamsterdam",0.123
+extreme,"Keccak, Glamsterdam","SHA-256, Glamsterdam",0.208
 extreme,"Keccak, Glamsterdam","Keccak, Glamsterdam",0.0

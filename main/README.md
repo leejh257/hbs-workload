@@ -96,7 +96,11 @@ steps from the conditions of Kudinov and Nick to ours (Table B.4).
 
 ```bash
 python main/analysis/selection.py
+python main/analysis/make_fig_selection.py   # figures/fig_family_vs_ratio.png and fig_overview.png
 ```
+
+Since this revision, `sensitivity.py` (and so `model_checks.py`, which imports it) prices PORS+FP with the measured
+verifier gas; set `HBS_GAS_MODEL=extrapolated` to reproduce release v1.9.
 
 Writes `results/selection/`: the measured PORS+FP verification gas against the extrapolation
 (`pfp_gas.csv`); the fee-optimal frontier of each class, with the interval of the price ratio rho

@@ -31,10 +31,30 @@ def px(df, chain, item, q="p50"):
     return float(df[(df.chain == chain) & (df["item"] == item)][q].iloc[0])
 
 
-def gas(df, h="sha256", floor=40):
+# Measured PORS+FP verifier (gasbench/results/onchain_pfp.csv, SHA-256 precompile):
+#   exec = PFP_GAS[0] + PFP_GAS[1] * c_v + PFP_GAS[2] * chains, fitted by least squares over all transactions.
+# Set HBS_GAS_MODEL=extrapolated to reproduce release v1.9, where every family used the SLH-DSA fit.
+import json as _json, os as _os
+import numpy as _np
+_oc = pd.read_csv(ROOT / "gasbench" / "results" / "onchain_pfp.csv")
+_vec = {n: _json.load(open(ROOT / "gasbench" / "vectors" / f"{n}.json")) for n in _oc.set.unique()}
+_X = _np.c_[_np.ones(len(_oc)), [_vec[s]["model_sv"] for s in _oc.set], [_vec[s]["d"] * _vec[s]["l"] for s in _oc.set]]
+PFP_GAS = tuple(_np.linalg.lstsq(_X, _oc.exec_gas, rcond=None)[0])
+GAS_MODEL = _os.environ.get("HBS_GAS_MODEL", "measured")
+
+
+def exec_gas(df, h="sha256"):
     g0, g, c = EVM_GAS[h]
+    ex = g0 + g * df["sv"] + c * df["chains"]
+    if GAS_MODEL == "measured" and h == "sha256" and "family" in df:
+        pf = PFP_GAS[0] + PFP_GAS[1] * df["sv"] + PFP_GAS[2] * df["chains"]
+        ex = ex.where(df["family"] != "W+C_P+FP", pf)
+    return ex
+
+
+def gas(df, h="sha256", floor=40):
     d = df["size"] + PK
-    std = 16 * d + g0 + g * df["sv"] + c * df["chains"]
+    std = 16 * d + exec_gas(df, h)
     return std.where(std > floor * d, floor * d)
 
 
@@ -86,7 +106,8 @@ for cl in CLASSES:
                          "params": f"h={r.h},d={r.d},a={r.a},k={r.k},w={r.w}", "size": r["size"], "sg": r["sg"],
                          "sv": r["sv"], "fee": f50.loc[r.name, ch], "rel": round(f50.loc[r.name, ch] / b50[ch], 4),
                          "s10": r["sec_at_10x"], "s100": r["sec_at_100x"],
-                         "eth_gas": r["eth_gas_sha256"], "exec_gas": r["exec_gas_sha256"]})
+                         "eth_gas": int(round(float(gas(base.loc[[r.name]]).iloc[0]))),
+                         "exec_gas": int(round(float(exec_gas(base.loc[[r.name]]).iloc[0])))})
 pd.DataFrame(rows).to_csv(RES / "explore" / "recommended.csv", index=False)
 
 # 1. Margin and wallet-bound variants: fee of the optimum relative to the base recommendation
