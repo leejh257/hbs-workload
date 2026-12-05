@@ -100,8 +100,8 @@ python main/analysis/selection.py
 python main/analysis/make_fig_selection.py   # figures/fig_family_vs_ratio.png and fig_overview.png
 ```
 
-Since this revision, `sensitivity.py` (and so `model_checks.py`, which imports it) prices PORS+FP with the measured
-verifier gas; set `HBS_GAS_MODEL=extrapolated` to reproduce release v1.9.
+`sensitivity.py` (and so `model_checks.py`, which imports it) prices PORS+FP with the measured verifier gas;
+set `HBS_GAS_MODEL=extrapolated` to price every family with the SLH-DSA fit instead.
 
 Writes `results/selection/`: the measured PORS+FP verification gas against the extrapolation and the
 fit of `analysis/pfp_gas.py` with its leave-one-set-out errors (`pfp_gas.csv`); the fee-optimal frontier of each class, with the interval of the price ratio rho
@@ -112,4 +112,5 @@ Ethereum calldata floors and gas models (`regret.csv`). Both the extrapolated an
 PORS+FP gas models are evaluated. `rollup_mean_prices.csv` compares the optima of the rollups at
 median and transaction-weighted mean prices (Table S15); `op_minimax_gas_scale.csv` gives how much the
 extrapolated gas of the search families may rise before OP Mainnet's minimax-regret set changes; `extra_k_effect.csv`
-shows that sets with 1 to 3 extra few-time trees change neither the frontier nor any optimum.
+shows that sets with 1 to 3 extra few-time trees change neither the frontier nor any optimum;
+`size_vs_fee.csv` compares the size-optimal set of each class with the fee-optimal set on each chain.

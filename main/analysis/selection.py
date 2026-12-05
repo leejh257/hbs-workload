@@ -252,3 +252,16 @@ if _xk.exists():
     same = all((ek[ek.sets == "base"].drop(columns=["sets", "n"]).values ==
                 ek[ek.sets != "base"].drop(columns=["sets", "n"]).values).ravel())
     print(f"{len(xk)} sets with 1 to 3 extra trees; frontier and optima unchanged: {same}")
+
+
+# ---------------------------------------------------------------- size-optimal set of the same budget versus the fee-optimal set
+rows = []
+for cl in CLASSES:
+    C = feas[feas["class"] == cl]
+    s = C.loc[C["size"].idxmin()]
+    fees = {"ethereum": evm_gas(C, 40), "op_median": l2_fee(C, "op", "p50"), "op_mean": l2_fee(C, "op", "mean"),
+            "arbitrum": l2_fee(C, "arbitrum", "p50")}
+    rows.append(dict(cls=cl, size_optimal=label(s), size=int(s["size"]),
+                     **{f"{k}_ratio": round(float(v[s.name] / v.min()), 3) for k, v in fees.items()}))
+pd.DataFrame(rows).to_csv(OUT / "size_vs_fee.csv", index=False)
+print(pd.DataFrame(rows).to_string(index=False))
