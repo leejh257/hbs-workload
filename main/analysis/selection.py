@@ -203,3 +203,52 @@ for ch in ("op", "arbitrum"):
 mo = pd.DataFrame(rows)
 mo.to_csv(OUT / "rollup_mean_prices.csv", index=False)
 print(mo.to_string(index=False))
+
+
+# ---------------------------------------------------------------- OP minimax: how far the extrapolated search families may be off
+rows = []
+for qs, name in ((("p10", "p50", "p90"), "p10/p50/p90"), (("p10", "p50", "p90", "mean"), "p10/p50/p90 and mean")):
+    for cl in CLASSES:
+        C = cand[(cand["class"] == cl) & (cand.sec_at_10x >= 100)]
+        first = None
+        for s in np.round(np.arange(1.00, 1.51, 0.01), 2):
+            M = pd.DataFrame({q: l2_fee(C, "op", q, "measured", s) for q in qs}, index=C.index)
+            mx = (M / M.min() - 1).max(axis=1)
+            im = mx.idxmin()
+            if s == 1.00:
+                base = (label(C.loc[im]), round(mx[im], 4), C.loc[im, "family"])
+            if C.loc[im, "family"] not in ("W+C", "W+C_F+C"):
+                first = (s, label(C.loc[im]), round(mx[im], 4))
+                break
+        rows.append(dict(scenarios=name, cls=cl, minimax=base[0], max_regret=base[1],
+                         search_family=base[2] in ("W+C", "W+C_F+C"),
+                         flips_at_gas_scale=first[0] if first else None,
+                         minimax_after=first[1] if first else None, max_regret_after=first[2] if first else None))
+be = pd.DataFrame(rows)
+be.to_csv(OUT / "op_minimax_gas_scale.csv", index=False)
+print(be.to_string(index=False))
+
+
+# ---------------------------------------------------------------- extra few-time trees (explore/check_extra_k.py)
+_xk = RES / "checks" / "extra_k.csv.gz"
+if _xk.exists():
+    xk = pd.read_csv(_xk)
+    big = pd.concat([cand, xk], ignore_index=True)
+    rows = []
+    for nm, df in (("base", cand), ("with 1 to 3 extra trees", big)):
+        df = df[df.sec_at_10x >= 100].copy()
+        df["dd"] = df["size"] + PK
+        df["x"] = exec_gas(df, "measured")
+        for cl in CLASSES:
+            C = df[df["class"] == cl]
+            H = hull(C)
+            B = C[C.btc_ok]
+            rows.append(dict(sets=nm, cls=cl, n=len(C), hull=" ".join(label(r) for _, r in H.iterrows()),
+                             btc=label(B.loc[B["size"].idxmin()]), eth=label(C.loc[evm_gas(C, 40).idxmin()]),
+                             op_median=label(C.loc[l2_fee(C, "op", "p50").idxmin()]),
+                             op_mean=label(C.loc[l2_fee(C, "op", "mean").idxmin()])))
+    ek = pd.DataFrame(rows)
+    ek.to_csv(OUT / "extra_k_effect.csv", index=False)
+    same = all((ek[ek.sets == "base"].drop(columns=["sets", "n"]).values ==
+                ek[ek.sets != "base"].drop(columns=["sets", "n"]).values).ravel())
+    print(f"{len(xk)} sets with 1 to 3 extra trees; frontier and optima unchanged: {same}")

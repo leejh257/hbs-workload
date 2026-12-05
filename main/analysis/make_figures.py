@@ -133,11 +133,11 @@ ax = axes[1]
 cov_by = dict(zip(cov["span_class"].str.split(") ", regex=False).str[1], cov["coverage_pct"]))
 cov_vals = [cov_by.get(a.split(") ")[1]) for a in act["activity"]]
 ax.plot(xs, act["pct_keys_with_extra"], color=C["arb"], lw=1.4, marker="^", ms=4,
-        markeredgecolor="white", markeredgewidth=0.5, label="Keys with a replaced signature")
+        markeredgecolor="white", markeredgewidth=0.5, label="Keys with a replaced signature\n(classes by included transactions)")
 xc = [x for x, v in zip(xs, cov_vals) if x > 0]
 yc = [v for x, v in zip(xs, cov_vals) if x > 0]
 ax.plot(xc, yc, color=C["eth"], lw=1.4, marker="o", ms=4, markeredgecolor="white",
-        markeredgewidth=0.5, label="Used nonces seen in public mempool")
+        markeredgewidth=0.5, label="Used nonces seen in public mempool\n(classes by nonce span)")
 last = len(labels) - 1
 for x, v in zip(xs, act["pct_keys_with_extra"]):
     dy = -11 if x == last - 1 else 6
@@ -153,13 +153,14 @@ ax.set_title("(b) Replacement exposure and public visibility", loc="left")
 
 for ax in axes:
     ax.set_xticks(list(xs), labels)
-    ax.set_xlabel("Included transactions per key in 184 days")
     ax.grid(True, axis="y", color=GRID, linewidth=0.5)
     ax.set_axisbelow(True)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
+axes[0].set_xlabel("Included transactions per key in 184 days")
+axes[1].set_xlabel("Included transactions or nonce span per key in 184 days")
 axes[0].legend(frameon=False, fontsize=6.8, loc="upper left")
-axes[1].legend(frameon=False, fontsize=6.8, loc="center left", bbox_to_anchor=(0.0, 0.52))
+axes[1].legend(frameon=False, fontsize=6.2, loc="center left", bbox_to_anchor=(0.0, 0.40))
 for ax in axes:
     ax.tick_params(axis="x", labelsize=6.5)
 fig.tight_layout(w_pad=1.5)

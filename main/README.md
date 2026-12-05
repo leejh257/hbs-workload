@@ -43,6 +43,7 @@ cd main/explore
 sh setup_upstream.sh          # fetches the SPHINCS-Parameters model (pinned commit)
 python explore.py --workers 8 # writes ../results/explore/{candidates,optimum,timing}.csv
 python check_larger_k.py      # sets whose smallest k misses 100 bits at 10 mq: ../results/checks/larger_k.csv
+python check_extra_k.py       # 1 to 3 more trees for every (h, a): ../results/checks/extra_k.csv.gz
 ```
 
 `engine.py` and `paths.py` are reused from the code of the earlier systematization study cited in
@@ -109,4 +110,6 @@ fit of `analysis/pfp_gas.py` with its leave-one-set-out errors (`pfp_gas.csv`); 
 and the maximum regret of the median-optimal and the minimax-regret sets over price levels,
 Ethereum calldata floors and gas models (`regret.csv`). Both the extrapolated and the measured
 PORS+FP gas models are evaluated. `rollup_mean_prices.csv` compares the optima of the rollups at
-median and transaction-weighted mean prices (Table S15).
+median and transaction-weighted mean prices (Table S15); `op_minimax_gas_scale.csv` gives how much the
+extrapolated gas of the search families may rise before OP Mainnet's minimax-regret set changes; `extra_k_effect.csv`
+shows that sets with 1 to 3 extra few-time trees change neither the frontier nor any optimum.
