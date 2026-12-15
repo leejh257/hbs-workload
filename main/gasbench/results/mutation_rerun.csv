@@ -1,0 +1,6 @@
+verifier,kind,mutation,outcome,by
+PorsFpVerifierSha,check,WOTS+C target sum,killed,tampered signature accepted: pfp_ns_ord 0 WOTS+C digit sum not the target
+ForsCVerifierSha,check,WOTS+C target sum,killed,tampered signature accepted: fcng_ns_fc_ord 0 WOTS+C digit sum not the target
+MixedVerifierSha,check,signature length (only too short rejected),killed,tampered signature accepted: mx_ctl 0 signature one byte long
+MixedVerifierSha,check,root comparison (any non-zero node accepted),does not compile,"No memoryguard was present. Consider using memory-safe assembly only and annotating it via 'assembly (""memory-safe"") { ... }'."
+MixedVerifierSha,check,root comparison (last byte only),does not compile,"No memoryguard was present. Consider using memory-safe assembly only and annotating it via 'assembly (""memory-safe"") { ... }'."

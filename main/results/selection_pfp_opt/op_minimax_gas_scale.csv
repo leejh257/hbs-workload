@@ -1,0 +1,7 @@
+scenarios,cls,minimax,max_regret,search_family,flips_at_gas_scale,minimax_after,max_regret_after
+p10/p50/p90,ordinary,"W+C_P+FP(18,3,8,22,8; mmax=135)",0.105,False,1.0,"W+C_P+FP(18,3,8,22,8; mmax=135)",0.105
+p10/p50/p90,high,"W+C_P+FP(20,2,12,14,8; mmax=131)",0.1462,False,1.0,"W+C_P+FP(20,2,12,14,8; mmax=131)",0.1462
+p10/p50/p90,extreme,"W+C_P+FP(27,3,11,13,16; S=330)",0.0648,False,1.0,"W+C_P+FP(27,3,11,13,16; S=330)",0.0648
+p10/p50/p90 and mean,ordinary,"W+C_P+FP(18,3,8,22,8; S=195)",0.1347,False,1.0,"W+C_P+FP(18,3,8,22,8; S=195)",0.1347
+p10/p50/p90 and mean,high,"W+C_P+FP(20,2,12,14,8; S=205)",0.159,False,1.0,"W+C_P+FP(20,2,12,14,8; S=205)",0.159
+p10/p50/p90 and mean,extreme,"W+C_F+C(27,3,12,12,16; S=330)",0.1216,True,,,

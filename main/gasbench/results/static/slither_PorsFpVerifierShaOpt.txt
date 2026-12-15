@@ -1,0 +1,58 @@
+'/tmp/solcbin/solc --version' running
+'/tmp/solcbin/solc PorsFpVerifierShaOpt.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --via-ir --optimize --evm-version prague --allow-paths .,/tmp/sl' running
+Compilation warnings/errors on PorsFpVerifierShaOpt.sol:
+Warning: This declaration shadows a builtin symbol.
+  --> PorsFpVerifierShaOpt.sol:35:21:
+   |
+35 |     function verify(bytes calldata msg, bytes calldata sig, bytes32 pkSeed, bytes32 pkRoot) external view returns (bool ok) {
+   |                     ^^^^^^^^^^^^^^^^^^
+
+
+
+Detector: incorrect-shift
+PorsFpVerifierShaOpt.verify(bytes,bytes,bytes32,bytes32) (PorsFpVerifierShaOpt.sol#35-239) contains an incorrect shift operation: idx_verify_asm_0 = mload(uint256)(0xe60) >> 192 & 1 << p_h - 1 (PorsFpVerifierShaOpt.sol#97)
+PorsFpVerifierShaOpt.verify(bytes,bytes,bytes32,bytes32) (PorsFpVerifierShaOpt.sol#35-239) contains an incorrect shift operation: leaf_verify_asm_0 = idx_verify_asm_0 & 1 << p_hp - 1 (PorsFpVerifierShaOpt.sol#99)
+PorsFpVerifierShaOpt.verify(bytes,bytes,bytes32,bytes32) (PorsFpVerifierShaOpt.sol#35-239) contains an incorrect shift operation: wm1_verify_asm_0 = 1 << p_lgw - 1 (PorsFpVerifierShaOpt.sol#211)
+PorsFpVerifierShaOpt.verify(bytes,bytes,bytes32,bytes32) (PorsFpVerifierShaOpt.sol#35-239) contains an incorrect shift operation: leaf_verify_asm_0 = tree_verify_asm_0 & 1 << p_hp - 1 (PorsFpVerifierShaOpt.sol#234)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-shift-in-assembly
+
+Detector: divide-before-multiply
+PorsFpVerifierShaOpt.constructor(uint256,uint256,uint256,uint256,uint256,uint256,uint256) (PorsFpVerifierShaOpt.sol#24-33) performs a multiplication on the result of a division:
+	- SIGLEN = 16 + 16 * (k + mmax) + d * (4 + 16 * l + 16 * (h / d)) (PorsFpVerifierShaOpt.sol#32)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#divide-before-multiply
+
+Detector: shadowing-builtin
+PorsFpVerifierShaOpt.verify(bytes,bytes,bytes32,bytes32).msg (PorsFpVerifierShaOpt.sol#35) (local variable) shadows built-in symbol"
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#builtin-symbol-shadowing
+
+Detector: assembly
+PorsFpVerifierShaOpt.verify(bytes,bytes,bytes32,bytes32) (PorsFpVerifierShaOpt.sol#35-239) uses assembly
+	- INLINE ASM (PorsFpVerifierShaOpt.sol#47-238)
+PorsFpVerifierShaOpt.verify.asm_0.th() (PorsFpVerifierShaOpt.sol#48-51) uses assembly
+	- INLINE ASM (PorsFpVerifierShaOpt.sol#48-51)
+PorsFpVerifierShaOpt.verify.asm_0.chain() (PorsFpVerifierShaOpt.sol#52-60) uses assembly
+	- INLINE ASM (PorsFpVerifierShaOpt.sol#52-60)
+PorsFpVerifierShaOpt.verify.asm_0.auth() (PorsFpVerifierShaOpt.sol#61-74) uses assembly
+	- INLINE ASM (PorsFpVerifierShaOpt.sol#61-74)
+PorsFpVerifierShaOpt.verify.asm_0.bits() (PorsFpVerifierShaOpt.sol#75-77) uses assembly
+	- INLINE ASM (PorsFpVerifierShaOpt.sol#75-77)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
+
+Detector: cyclomatic-complexity
+PorsFpVerifierShaOpt.verify(bytes,bytes,bytes32,bytes32) (PorsFpVerifierShaOpt.sol#35-239) has a high cyclomatic complexity (29).
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#cyclomatic-complexity
+
+Detector: naming-convention
+Variable PorsFpVerifierShaOpt.H (PorsFpVerifierShaOpt.sol#12) is not in mixedCase
+Variable PorsFpVerifierShaOpt.D (PorsFpVerifierShaOpt.sol#13) is not in mixedCase
+Variable PorsFpVerifierShaOpt.HP (PorsFpVerifierShaOpt.sol#14) is not in mixedCase
+Variable PorsFpVerifierShaOpt.K (PorsFpVerifierShaOpt.sol#15) is not in mixedCase
+Variable PorsFpVerifierShaOpt.T (PorsFpVerifierShaOpt.sol#16) is not in mixedCase
+Variable PorsFpVerifierShaOpt.B (PorsFpVerifierShaOpt.sol#17) is not in mixedCase
+Variable PorsFpVerifierShaOpt.LGW (PorsFpVerifierShaOpt.sol#18) is not in mixedCase
+Variable PorsFpVerifierShaOpt.L (PorsFpVerifierShaOpt.sol#19) is not in mixedCase
+Variable PorsFpVerifierShaOpt.MMAX (PorsFpVerifierShaOpt.sol#20) is not in mixedCase
+Variable PorsFpVerifierShaOpt.SWN (PorsFpVerifierShaOpt.sol#21) is not in mixedCase
+Variable PorsFpVerifierShaOpt.SIGLEN (PorsFpVerifierShaOpt.sol#22) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+PorsFpVerifierShaOpt.sol analyzed (1 contracts with 102 detectors), 23 result(s) found

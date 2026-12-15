@@ -1,0 +1,30 @@
+field,rejected
+"randomizer",28
+"leaf secret (first)",28
+"Octopus node (first used)",28
+"unused Octopus slot set non-zero",22
+"counter (layer 0 WOTS+C w=16)",8
+"message-digit chain (layer 0 WOTS+C w=16)",8
+"auth node (layer 0 WOTS+C w=16)",8
+"counter (layer 1 WOTS+C w=16)",16
+"message-digit chain (layer 1 WOTS+C w=16)",16
+"auth node (layer 1 WOTS+C w=16)",16
+"counter (layer 2 WOTS+C w=16)",28
+"message-digit chain (layer 2 WOTS+C w=16)",28
+"auth node (layer 2 WOTS+C w=16)",28
+"counter (layer 3 WOTS+C w=16)",20
+"message-digit chain (layer 3 WOTS+C w=16)",20
+"auth node (layer 3 WOTS+C w=16)",20
+"last byte",28
+"message",28
+"signature one byte short",28
+"signature one byte long",28
+"message-digit chain (layer 0 WOTS+ w=4)",20
+"checksum chain (layer 0 WOTS+ w=4)",20
+"auth node (layer 0 WOTS+ w=4)",20
+"message-digit chain (layer 1 WOTS+ w=4)",12
+"checksum chain (layer 1 WOTS+ w=4)",12
+"auth node (layer 1 WOTS+ w=4)",12
+"WOTS+C digit sum not the target",4
+"Octopus set larger than m_max (runs out at an even node)",2
+"Octopus set larger than m_max (runs out at an odd node)",2

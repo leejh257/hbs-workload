@@ -1,0 +1,53 @@
+'/tmp/solcbin/solc --version' running
+'/tmp/solcbin/solc ForsCVerifierSha.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --via-ir --optimize --evm-version prague --allow-paths .,/tmp/sl' running
+Compilation warnings/errors on ForsCVerifierSha.sol:
+Warning: This declaration shadows a builtin symbol.
+  --> ForsCVerifierSha.sol:29:21:
+   |
+29 |     function verify(bytes calldata msg, bytes calldata sig, bytes32 pkSeed, bytes32 pkRoot) external view returns (bool ok) {
+   |                     ^^^^^^^^^^^^^^^^^^
+
+
+
+Detector: incorrect-shift
+ForsCVerifierSha.verify(bytes,bytes,bytes32,bytes32) (ForsCVerifierSha.sol#29-144) contains an incorrect shift operation: idx_verify_asm_0 = mload(uint256)(0xe60) >> 192 & 1 << p_h - 1 (ForsCVerifierSha.sol#91)
+ForsCVerifierSha.verify(bytes,bytes,bytes32,bytes32) (ForsCVerifierSha.sol#29-144) contains an incorrect shift operation: leaf_verify_asm_0 = idx_verify_asm_0 & 1 << p_hp - 1 (ForsCVerifierSha.sol#93)
+ForsCVerifierSha.verify(bytes,bytes,bytes32,bytes32) (ForsCVerifierSha.sol#29-144) contains an incorrect shift operation: wm1_verify_asm_0 = 1 << p_lgw - 1 (ForsCVerifierSha.sol#116)
+ForsCVerifierSha.verify(bytes,bytes,bytes32,bytes32) (ForsCVerifierSha.sol#29-144) contains an incorrect shift operation: leaf_verify_asm_0 = tree_verify_asm_0 & 1 << p_hp - 1 (ForsCVerifierSha.sol#139)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-shift-in-assembly
+
+Detector: divide-before-multiply
+ForsCVerifierSha.constructor(uint256,uint256,uint256,uint256,uint256,uint256,uint256) (ForsCVerifierSha.sol#22-27) performs a multiplication on the result of a division:
+	- SIGLEN = 16 + 16 * (k - fc) * (1 + a) + d * (4 + 16 * l + 16 * (h / d)) (ForsCVerifierSha.sol#26)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#divide-before-multiply
+
+Detector: shadowing-builtin
+ForsCVerifierSha.verify(bytes,bytes,bytes32,bytes32).msg (ForsCVerifierSha.sol#29) (local variable) shadows built-in symbol"
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#builtin-symbol-shadowing
+
+Detector: assembly
+ForsCVerifierSha.verify(bytes,bytes,bytes32,bytes32) (ForsCVerifierSha.sol#29-144) uses assembly
+	- INLINE ASM (ForsCVerifierSha.sol#40-143)
+ForsCVerifierSha.verify.asm_0.th() (ForsCVerifierSha.sol#41-44) uses assembly
+	- INLINE ASM (ForsCVerifierSha.sol#41-44)
+ForsCVerifierSha.verify.asm_0.chain() (ForsCVerifierSha.sol#45-53) uses assembly
+	- INLINE ASM (ForsCVerifierSha.sol#45-53)
+ForsCVerifierSha.verify.asm_0.auth() (ForsCVerifierSha.sol#54-67) uses assembly
+	- INLINE ASM (ForsCVerifierSha.sol#54-67)
+ForsCVerifierSha.verify.asm_0.bits() (ForsCVerifierSha.sol#68-70) uses assembly
+	- INLINE ASM (ForsCVerifierSha.sol#68-70)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
+
+Detector: naming-convention
+Variable ForsCVerifierSha.H (ForsCVerifierSha.sol#11) is not in mixedCase
+Variable ForsCVerifierSha.D (ForsCVerifierSha.sol#12) is not in mixedCase
+Variable ForsCVerifierSha.HP (ForsCVerifierSha.sol#13) is not in mixedCase
+Variable ForsCVerifierSha.A (ForsCVerifierSha.sol#14) is not in mixedCase
+Variable ForsCVerifierSha.K (ForsCVerifierSha.sol#15) is not in mixedCase
+Variable ForsCVerifierSha.FC (ForsCVerifierSha.sol#16) is not in mixedCase
+Variable ForsCVerifierSha.LGW (ForsCVerifierSha.sol#17) is not in mixedCase
+Variable ForsCVerifierSha.L (ForsCVerifierSha.sol#18) is not in mixedCase
+Variable ForsCVerifierSha.SWN (ForsCVerifierSha.sol#19) is not in mixedCase
+Variable ForsCVerifierSha.SIGLEN (ForsCVerifierSha.sol#20) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+ForsCVerifierSha.sol analyzed (1 contracts with 102 detectors), 21 result(s) found

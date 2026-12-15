@@ -1,0 +1,24 @@
+{
+ "sha_call_gas": 209.6,
+ "fors_hmsg_other": 701.0,
+ "fors_ft_other_per_hash": 298.0,
+ "pfp_ft_other_per_hash": 476.0,
+ "opt_ft_other_per_hash": 443.0,
+ "pfp_hmsg_other_per_index": 1159.0,
+ "opt_hmsg_other_per_index": 810.0,
+ "ht_other_per_hash_min": 147.0,
+ "ht_other_per_hash_max": 437.0,
+ "pfp_excess_share_min": 0.009,
+ "pfp_excess_share_max": 0.206,
+ "pfp_excess_share_median": 0.146,
+ "excess_coef": [
+  -1107.88,
+  2045.46,
+  -309.04,
+  519.83
+ ],
+ "excess_fit_max_err_of_total": 0.0072,
+ "n_pfp": 44,
+ "n_fc": 108,
+ "n_opt": 44
+}

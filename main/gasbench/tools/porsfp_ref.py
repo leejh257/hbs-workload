@@ -36,6 +36,12 @@ def adrs(layer=0, tree=0, typ=0, w1=0, w2=0, w3=0):
     return bytes([layer]) + tree.to_bytes(8, "big") + bytes([typ]) + struct.pack(">III", w1, w2, w3)
 
 
+
+# Test hooks (tools/tamper_extra.py only): NOSUM_SIGN makes the signer take the first WOTS+C counter whose
+# digit sum is NOT the target, NOSUM_VERIFY makes the verifier skip the target-sum check.
+NOSUM_SIGN = False
+NOSUM_VERIFY = False
+
 class Params:
     def __init__(self, h, d, a, k, w, mmax, swn):
         self.h, self.d, self.a, self.k, self.w, self.mmax, self.swn = h, d, a, k, w, mmax, swn
@@ -85,7 +91,7 @@ class Scheme:
         ctr = 0
         while True:
             dg = self.digits(self.thc(adrs(layer, tree, 7, kp), m + ctr.to_bytes(4, "big")))
-            if sum(dg) == P.swn:
+            if (sum(dg) != P.swn) if NOSUM_SIGN else (sum(dg) == P.swn):
                 break
             ctr += 1
         vals = [self.chain(self.prf(adrs(layer, tree, 5, kp, i, 0)), layer, tree, kp, i, 0, dg[i]) for i in range(P.l)]
@@ -269,7 +275,7 @@ def verify(P, pk_seed, root, msg, sig):
         for layer in range(P.d):
             ctr = sig[off:off + 4]
             dg = V.digits(V.thc(adrs(layer, tree, 7, leaf), node + ctr))
-            if sum(dg) != P.swn:
+            if sum(dg) != P.swn and not NOSUM_VERIFY:
                 return False, CALLS
             off += 4
             ends = []

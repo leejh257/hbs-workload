@@ -1,116 +1,89 @@
-# Main measurement (window 2026-05-01 to 2026-10-31, UTC)
+# Hash-based signatures on EVM chains: code and data
 
-## 1. Ethereum public mempool (local, Python + DuckDB)
+This repository holds everything behind the manuscript "Hash-Based Signatures on EVM Chains: A Measured Break-Even between
+Signature Bytes and Verification Gas" (Journal of Cryptographic Engineering submission) and its Online Resource 1 (ESM): EVM verifiers, reference signers, test
+vectors, gas measurements, the parameter search, the BigQuery and mempool data and every analysis script.
+
+## Layout
+
+| Folder | Content |
+|---|---|
+| `gasbench/src/` | Solidity/Yul verifiers: `SlhDsaVerifierSha.sol` (SLH-DSA construction), `ForsCVerifierSha.sol` (WOTS+C with FORS or FORS+C), `PorsFpVerifierSha.sol` (WOTS+C/PORS+FP), `MixedVerifierSha.sol` (per-layer hypertrees); `src/test/` holds the ERC-4337 account and token |
+| `gasbench/tools/` | reference signers (`forsc_ref.py`, `porsfp_ref.py`, `mixed_ref.py`), vector generators, EVM harnesses (`gas_*_evm.cjs`, `tamper_*_evm.cjs`, `handleops*.{py,cjs}`, `acvp_spx_evm.cjs`), second verifier (`indep_verify.py`), mutation test (`mutate.py`) |
+| `gasbench/vectors/`, `gasbench/results/` | test vectors and raw measurements |
+| `explore/` | parameter search on the SPHINCS-Parameters model (pinned commit) and its variants |
+| `sql/`, `results/bigquery/` | BigQuery queries and their saved outputs |
+| `scripts/` | mempool archive pipeline; `run_analysis.sh` rebuilds every analysis output |
+| `analysis/` | selection, robustness, tables and figures |
+| `results/` | all derived outputs (`selection/`, `sensitivity/`, `checks/`, `decision_map/`, `mempool/`, `explore/`) |
+
+## Environment
+
+Python 3.11 or later with numpy, pandas, scipy, matplotlib, adjustText, duckdb (mempool only) and `slhdsa` (SLH-DSA
+vectors); Node 20 or later with solc 0.8.28 (npm `solc`), `@ethereumjs/evm`, `@ethereumjs/common`, `@ethereumjs/util`,
+`ethers`, `@account-abstraction/contracts@0.7.0` and `@openzeppelin/contracts@5.0.2`. Versions used:
+`requirements.txt` and `gasbench/package.json`.
 
 ```bash
-pip install duckdb pandas
-cd main
-python scripts/mempool_fetch_reduce.py 2026-05-01 2026-10-31   # about 184 days, restartable
-python scripts/mempool_analyze.py --memory 8GB                  # writes results/mempool/*.csv
+export PYTHONPATH=analysis:explore
+export SPHINCS_PARAMS=$PWD/explore/third_party/SPHINCS-Parameters   # after sh explore/setup_upstream.sh
+export NODE_PATH=$PWD/gasbench/node_modules   # after (cd gasbench && npm install)
 ```
 
-* `mempool_fetch_reduce.py` downloads one day at a time, reduces it to `work/reduced/<day>.parquet`
-  (hash prefix, sender, nonce, landed flag, first-seen time) and deletes the raw CSV. Rerun the same
-  command to resume or to retry failed days.
-* `mempool_analyze.py` reproduces the pilot metrics for the whole window and adds a monthly view
-  and two more activity classes (1,001 to 10,000 and above 10,000).
-* `work/` is excluded from Git.
+## Reproducing the paper
 
-## 2. BigQuery (Ethereum EOAs, ERC-4337, layer 2, UTXO chains)
+1. **Search** (hours; results are included): `cd explore && sh setup_upstream.sh && python explore.py --workers 8 &&
+   python check_larger_k.py && python check_extra_k.py && python neighbourhood.py`.
+2. **Measurements** (from `gasbench/`; results are included): for each family
+   `node tools/gas_<family>_evm.cjs vectors/<set>.json > results/<family>_evm_gas.csv`; negative tests
+   `node tools/tamper_<family>_evm.cjs`; `python -I tools/indep_verify.py`; `python tools/mutate.py`;
+   `python tools/handleops.py <sets> > results/handleops.csv`; ACVP:
+   `python tools/acvp_prepare.py internalProjection.json && node tools/acvp_spx_evm.cjs vectors/acvp/slhdsa_sigver.json`
+   (`internalProjection.json` of SLH-DSA-sigVer-FIPS205 from github.com/usnistgov/ACVP-Server).
+3. **Data**: BigQuery queries in `sql/` (console; outputs saved under `results/bigquery/`, file names in each query's
+   header); mempool: `python scripts/mempool_fetch_reduce.py 2026-05-01 2026-10-31 && python scripts/mempool_analyze.py`.
+4. **Analysis**: `ESM_OUT=<esm folder> sh scripts/run_analysis.sh` (about 3 hours on two cores), then
+   `python analysis/tables_jce.py <manuscript folder>`.
 
-Run in this order in the BigQuery console; each query states its expected scan size.
+## Where each result comes from
 
-| Query | Population | Save result as |
+| Paper item | Script | Output |
 |---|---|---|
-| `sql/00_check.sql` | dataset freshness; optional column and input-type checks | not needed |
-| `sql/10_eth_eoa.sql` | Ethereum EOAs: window count, annual rate, lifetime (nonce) | `results/bigquery/10_eth_eoa.csv` |
-| `sql/20_erc4337.sql` | ERC-4337 accounts; EIP-7702 accounts with EOA transactions added | `results/bigquery/20_erc4337.csv` |
-| `sql/30_l2.sql` | Arbitrum One, Optimism, Polygon PoS EOAs | `results/bigquery/30_l2.csv` |
-| `sql/40_utxo.sql` | Bitcoin and Litecoin single-key addresses | `results/bigquery/40_utxo.csv` |
+| Table 3 (price ratios) | `analysis/selection.py` | `results/selection/chain_rho.csv` |
+| Table 4 (measured gas), ESM Fig. S1 (file Fig2.pdf) | `analysis/measured_table.py`, `analysis/spx_fit.py`, `analysis/make_figures.py` | `results/selection/measured_all.csv`, `Fig2.pdf` |
+| Gas fits (Sect. 4.4, Table S3) | `analysis/forsc_gas.py`, `analysis/pfp_gas.py`, `analysis/spx_fit.py`, `analysis/fit_bootstrap.py` | `results/selection/fit_coefficients.csv` |
+| Table 5, frontier and Fig. 2 (file Fig3.pdf) | `analysis/selection.py`, `analysis/tables_jce.py`, `analysis/make_figures.py` | `hull.csv`, `tab_chains_rows.tex`, `Fig3.pdf` |
+| Table 6 (published sets) | `analysis/baselines.py`, `analysis/tables_jce.py` | `results/selection/baselines.csv` |
+| Sect. 6.1 regret, Table S4 | `analysis/selection.py` | `results/selection/regret.csv` |
+| Fit error (Sect. 6.1, Table S15) | `analysis/fit_uncertainty.py`, `analysis/fit_bootstrap.py` | `results/selection/fit_bootstrap_summary.csv` |
+| Certificate and decision map, Fig. 3 (file Fig4.pdf), Table S8 | `analysis/decision_map.py` | `results/decision_map/` |
+| OP Mainnet per-key analysis (Sect. 6.4), Tables S17 and S18 | `sql/52_op_key_rho.sql`, `analysis/op_key_rho.py`, `analysis/op_key_regret.py` | `results/selection/op_key_*.csv` |
+| ESM Fig. S2 (OP regret) | `analysis/make_figures.py` | `Fig5.pdf` |
+| Budget classes (Table 7), Tables S9 and S10 | `sql/10` to `sql/40`, `scripts/mempool_*.py` | `results/bigquery/`, `results/mempool/` |
+| Stages, margin and wallet sensitivity (Tables S5, S6) | `analysis/sensitivity.py` | `results/sensitivity/` |
+| Per-layer hypertrees (Table S7) | `analysis/mixed_w.py` | `results/checks/mixed_w.csv` |
+| Hash-count model comparison (Table S11) | `analysis/model_vs_measured.py`, `analysis/model_checks.py` | `results/checks/` |
+| Mutation test (Table S12) | `gasbench/tools/mutate.py` | `gasbench/results/mutation*.csv` |
+| Security (Tables S13, S14) | `analysis/security_variants.py` | `results/checks/security_*.csv` |
+| ERC-4337 transactions (Sect. 4.4, Table S16) | `gasbench/tools/handleops.py` | `gasbench/results/handleops.csv`, `results/selection/erc4337.csv` |
+| Implementation and hash sensitivity (Sect. 8, Table S19) | `analysis/impl_sensitivity.py` | `results/sensitivity/impl_sensitivity.csv` |
+| Bitcoin scenario (ESM Sect. S8) | `analysis/tables_jce.py` | `tab_chains_btc_rows.tex` |
+| All ESM tables | `analysis/esm_tables.py <esm folder>` | `esm_tables.tex` |
+| Near-optimal sets measured (Sect. 6.1, ESM Sect. S6): list, then measure, then compare | `analysis/neighbours.py`, `gasbench/tools/gen_vectors_forsc.py`, `gasbench/tools/gas_forsc_evm.cjs`, `analysis/neighbours_measured.py` | `results/selection/neighbours*.csv`, `gasbench/results/neighbours_evm_gas.csv` (also appended to `forsc_evm_gas.csv`), `handleops_extreme_new.csv` |
+| Differential fuzzing (Sect. 4.3, Table S24) | `gasbench/tools/fuzz_gen.py`, `gasbench/tools/fuzz_evm.cjs`, `analysis/fuzz_table.py` | `gasbench/results/fuzz_evm.csv` |
+| Static analysis (ESM Sect. S4) | solc 0.8.28 and Slither, see the file | `gasbench/results/static/SUMMARY.md` |
+| Manual review checklist | | `gasbench/REVIEW_CHECKLIST.md` |
+| Gas by phase from the EVM step trace (Sect. 4.4, ESM Table S25) | `gasbench/tools/phase_gas.cjs`, `analysis/phase_gas.py` | `gasbench/results/phase_gas_*.csv`, `results/sensitivity/phase_gas_sets.csv`, `phase_constants.json` |
+| Break-even of PORS+FP (Sect. 5.3, ESM Table S22) | `analysis/breakeven.py` | `results/sensitivity/breakeven.csv` |
+| Ethereum choice against the gas E counted by the floor rule (Sect. 5.2, ESM Table S27) | `analysis/e_sweep.py` | `results/sensitivity/e_sweep.csv` |
+| OP Mainnet ERC-4337 accounts and ratio persistence (Sect. 6.4, ESM Tables S24, S26) | `sql/54_op_erc4337_rho.sql`, `sql/56_op_key_persistence.sql`, `analysis/op_erc4337_rho.py`, `analysis/op_key_persistence.py` | `results/selection/op_erc4337_rho.csv`, `op_key_persistence.csv` |
+| Key derivation bound to the parameter set, signature counter (Sect. 4.1, 7.2) | `gasbench/tools/keymgmt.py` (self-test: `python tools/keymgmt.py`) | |
+| A check of 41 groups of numbers quoted in the text (not every number) | `analysis/check_numbers.py MAIN.pdf ESM.pdf` (needs `pdftotext`), `analysis/extra_numbers.py` | `results/selection/extra_numbers.json` |
 
-Window prices (Table S3 of the Supporting Information) come from `sql/50_prices.sql` (Bitcoin feerate, Ethereum base,
-priority and blob fees) and `sql/51_l2_prices.sql` (layer-2 gas prices); save them as
-`results/bigquery/50_prices.csv` and `results/bigquery/51_l2_prices.csv`.
+Importing `analysis/selection.py` recomputes and rewrites the files of `results/selection/`; the outputs are
+deterministic.
 
-All four main queries return the same long table:
-`chain, population, metric, stat, bin_lo, keys, signatures`, with quantiles, a log2 histogram
-and the number of keys above 2^10, 2^16, 2^20 and 2^24.
+## Licence
 
-## 3. Parameter search (Sections 3.1 and 5.2)
-
-```bash
-cd main/explore
-sh setup_upstream.sh          # fetches the SPHINCS-Parameters model (pinned commit)
-python explore.py --workers 8 # writes ../results/explore/{candidates,optimum,timing}.csv
-python check_larger_k.py      # sets whose smallest k misses 100 bits at 10 mq: ../results/checks/larger_k.csv
-python check_extra_k.py       # 1 to 3 more trees for every (h, a): ../results/checks/extra_k.csv.gz
-```
-
-`engine.py` and `paths.py` are reused from the code of the earlier systematization study cited in
-the manuscript. Budget classes and signing bounds follow Table 2 and Table S4; the search space is
-described in Section S1 of the Supporting Information.
-
-`results/explore/timing_*.csv` hold run times of the search on one machine; they were recorded
-with an earlier feasibility filter, so their counts of feasible sets differ from the 18,753 of the
-current code, while the enumeration itself is unchanged.
-
-Sensitivity runs (Tables S6 to S9) rerun the exploration with other margins and wallet bounds, for example
-`python explore.py --margin 10 --out ../results/sensitivity/margin10` and
-`python explore.py --wallet-s 1 --classes ordinary --out ../results/sensitivity/wallet1s` and
-`python explore.py --server-s 1 --classes high,extreme --out ../results/sensitivity/server1s`.
-
-## 4. Cost model, figures and sensitivity
-
-Run from the repository root (`pip install pandas matplotlib`):
-
-```bash
-python main/analysis/make_figures.py     # Figs. 2 and 3 (workload and mempool), Tables S1 and S2
-python main/analysis/cost_model.py       # chain cost functions (main/figures/table_cost_*.csv)
-python main/analysis/rollup_optimum.py   # rollup optima per price percentile and stage
-python main/analysis/sensitivity.py      # recommended sets (Table 4), Tables S6 to S11, the EIP-8311 floor case
-python main/analysis/make_fig_tradeoff.py # supplementary trade-off figure (not in the manuscript)
-```
-
-## 5. On-chain verification gas (Section 5.1, Tables 3 and S17)
-
-`gasbench/` contains the Solidity verifiers, the signatures and the Foundry measurements that
-calibrate the EVM gas model. See `gasbench/README.md`.
-
-## 6. Additional checks (Supporting Information)
-
-```bash
-python main/explore/explore.py --hspan 16 --server-s 10 --classes high,extreme --out main/results/checks/server10s_hspan16
-python main/explore/explore.py --margin 1 --classes high --server-s 0.3185 --out main/results/checks/kn_m1
-python main/explore/explore.py --margin 2 --classes high --server-s 0.3185 --out main/results/checks/kn_m2
-python main/analysis/model_checks.py
-```
-
-`model_checks.py` writes `results/checks/`: the signing cost of SLH-DSA-SHA2-128-24 with a cached
-hypertree (Section 6.3), the check of the size model and the security engine against FIPS 205 and
-Kudinov and Nick (Table S12), other schemes priced with the same model (`baselines.csv`), the optimum
-when the extrapolated gas of the search families is scaled, Bitcoin with verification charged in
-weight (Table S16), the optima at the 10 s server bound with a wider range of h, the recommended sets
-with one more few-time tree, the signing time at the 99th percentile of the grinding searches
-(Table S10), and the steps from the conditions of Kudinov and Nick to ours (Table S13).
-
-## 7. Fee-optimal frontier and robust selection (Sections 5.2 and 6)
-
-```bash
-python main/analysis/selection.py
-python main/analysis/make_fig_selection.py   # figures/fig_family_vs_ratio.png and fig_overview.png
-```
-
-`sensitivity.py` (and so `model_checks.py`, which imports it) prices PORS+FP with the measured verifier gas;
-set `HBS_GAS_MODEL=extrapolated` to price every family with the SLH-DSA fit instead.
-
-Writes `results/selection/`: the measured PORS+FP verification gas against the extrapolation and the
-fit of `analysis/pfp_gas.py` with its leave-one-set-out errors (`pfp_gas.csv`); the fee-optimal frontier of each class, with the interval of the price ratio rho
-(price of one gas of verification over the price of one byte) in which each set is optimal
-(`hull.csv`); the rho of each chain at the 10th, 50th and 90th percentile and mean prices (`chain_rho.csv`);
-and the maximum regret of the median-optimal and the minimax-regret sets over price levels,
-Ethereum calldata floors and gas models (`regret.csv`). Both the extrapolated and the measured
-PORS+FP gas models are evaluated. `rollup_mean_prices.csv` compares the optima of the rollups at
-median and transaction-weighted mean prices (Table S15); `op_minimax_gas_scale.csv` gives how much the
-extrapolated gas of the search families may rise before OP Mainnet's minimax-regret set changes; `extra_k_effect.csv`
-shows that sets with 1 to 3 extra few-time trees change neither the frontier nor any optimum;
-`size_vs_fee.csv` compares the size-optimal set of each class with the fee-optimal set on each chain.
+Code: MIT. Data derived from public BigQuery datasets and the Flashbots Mempool Dumpster archive keep their sources'
+terms.

@@ -35,7 +35,7 @@ ETH_TX_GAS_CAP = 2 ** 24          # EIP-7825 (Fusaka)
 # to the optimized Yul verifiers in gasbench/ on a local Prague chain:
 #   execution gas = G0 + g * (verification compressions) + c * (WOTS chains)
 #   sha256: SHA-256 precompile 0x02 (FIPS 205 SLH-DSA-SHA2); keccak: KECCAK256 (non-standard)
-EVM_GAS = {"sha256_precompile": (37_906, 363.2, 70.1), "keccak_opcode": (38_081, 165.7, 116.7)}
+EVM_GAS = {"sha256_precompile": __import__("spx_fit").COEF, "keccak_opcode": (38_081, 165.7, 116.7)}
 GAS_PER_HASH = EVM_GAS
 
 # OP Mainnet L1 data fee (Fjord/Jovian formula, OP docs fee-parameters page)

@@ -1,0 +1,51 @@
+table_name,column_name,data_type
+blocks,block_hash,STRING
+blocks,block_number,INT64
+blocks,block_timestamp,TIMESTAMP
+blocks,parent_hash,STRING
+blocks,size,INT64
+blocks,extra_data,STRING
+blocks,gas_limit,INT64
+blocks,gas_used,INT64
+blocks,base_fee_per_gas,INT64
+blocks,mix_hash,STRING
+blocks,nonce,BIGNUMERIC
+blocks,difficulty,"STRUCT<string_value STRING, bignumeric_value BIGNUMERIC>"
+blocks,total_difficulty,"STRUCT<string_value STRING, bignumeric_value BIGNUMERIC>"
+blocks,miner,STRING
+blocks,uncles_sha3,STRING
+blocks,uncles,ARRAY<STRING>
+blocks,transactions_root,STRING
+blocks,receipts_root,STRING
+blocks,state_root,STRING
+blocks,logs_bloom,STRING
+receipts,block_hash,STRING
+receipts,block_timestamp,TIMESTAMP
+receipts,transaction_hash,STRING
+receipts,transaction_index,INT64
+receipts,from_address,STRING
+receipts,to_address,STRING
+receipts,contract_address,STRING
+receipts,cumulative_gas_used,INT64
+receipts,gas_used,INT64
+receipts,effective_gas_price,INT64
+receipts,root,STRING
+receipts,status,INT64
+transactions,block_hash,STRING
+transactions,block_timestamp,TIMESTAMP
+transactions,transaction_hash,STRING
+transactions,transaction_index,INT64
+transactions,nonce,BIGNUMERIC
+transactions,from_address,STRING
+transactions,to_address,STRING
+transactions,value,"STRUCT<string_value STRING, bignumeric_value BIGNUMERIC>"
+transactions,input,STRING
+transactions,gas,INT64
+transactions,gas_price,"STRUCT<string_value STRING, bignumeric_value BIGNUMERIC>"
+transactions,max_fee_per_gas,INT64
+transactions,max_priority_fee_per_gas,INT64
+transactions,transaction_type,INT64
+transactions,access_list,"ARRAY<STRUCT<address STRING, storage_keys ARRAY<STRING>>>"
+transactions,r,"STRUCT<string_value STRING, bignumeric_value BIGNUMERIC>"
+transactions,s,"STRUCT<string_value STRING, bignumeric_value BIGNUMERIC>"
+transactions,v,"STRUCT<string_value STRING, bignumeric_value BIGNUMERIC>"

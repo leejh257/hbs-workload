@@ -23,19 +23,21 @@ p2 = pd.read_csv(RES / "bigquery" / "51_l2_prices.csv")
 OPB, OPBLOB, OPC = 5227e-6, 1_014_213e-6, 0.8365
 PK = 32
 # Measured EVM verification gas (gasbench/): G0 + g * compressions + c * WOTS chains
-EVM_GAS = {"sha256": (37_906, 363.2, 70.1), "keccak": (38_081, 165.7, 116.7)}
-BASE_128S = {"size": 7856, "sv": 2193, "chains": 245}
+EVM_GAS = {"sha256": __import__("spx_fit").COEF, "keccak": (38_081, 165.7, 116.7)}
+BASE_128S = {"size": 7856, "sv": 2193, "chains": 245, "family": "SPX", "h": 63, "d": 7, "a": 12, "k": 14, "w": 16}
 
 
 def px(df, chain, item, q="p50"):
     return float(df[(df.chain == chain) & (df["item"] == item)][q].iloc[0])
 
 
-# Measured PORS+FP verifier (SHA-256 precompile): fit of analysis/pfp_gas.py over every measured
-# signature, exec = c0 + c1 * c_v + c2 * chains + c3 * mmax.
+# Measured verifiers (SHA-256 precompile): PORS+FP from analysis/pfp_gas.py, W+C and W+C_F+C from
+# analysis/forsc_gas.py (measured mean for measured sets, family fit otherwise).
 # Set HBS_GAS_MODEL=extrapolated to reproduce release v1.9, where every family used the SLH-DSA fit.
 import os as _os
 import pfp_gas as _pfp
+import forsc_gas as _fg
+import spx_gas as _sg
 PFP_GAS = _pfp.COEF
 GAS_MODEL = _os.environ.get("HBS_GAS_MODEL", "measured")
 
@@ -45,13 +47,24 @@ def exec_gas(df, h="sha256"):
     ex = g0 + g * df["sv"] + c * df["chains"]
     if GAS_MODEL == "measured" and h == "sha256" and "family" in df:
         ex = ex.where(df["family"] != "W+C_P+FP", _pfp.exec_gas(df))
+        ex = ex.where(~df["family"].isin(["W+C", "W+C_F+C"]), _fg.exec_gas(df))
+        ex = _sg.apply(df, ex)
     return ex
+
+
+UNUSED_SLOTS = 1.7      # mean unused Octopus slots of the measured PORS+FP sets (selection.py prices them per set)
+
+
+def zero_bytes(df):
+    return (df["size"] + PK) / 256 + (df["family"] == "W+C_P+FP") * 16 * UNUSED_SLOTS
 
 
 def gas(df, h="sha256", floor=40):
     d = df["size"] + PK
-    std = 16 * d + exec_gas(df, h)
-    return std.where(std > floor * d, floor * d)
+    z = zero_bytes(df)
+    std = 16 * (d - z) + 4 * z + exec_gas(df, h)
+    fl = 0 * d if floor == 0 else (40 * (d - z) + 10 * z if floor == 40 else floor * d)
+    return std.where(std > fl, fl)
 
 
 def fees(df, q="p50", arb_l1_scale=1.0, pol_floor=False, eth_h="sha256", eth_floor=40):
@@ -86,9 +99,28 @@ def pick(cand, chain, cls, fee):
 
 CHAINS = ["btc", "eth", "op", "arb", "pol"]
 CLASSES = ["ordinary", "high", "extreme"]
+import sys as _sys
+_sys.path.insert(0, str(ROOT / "explore"))
+import explore as _X                                     # noqa: E402
+import neighbourhood as _NB                              # noqa: E402
+T_EMB = (368_575_228 / 106_793) / 168e6
+
+
+def with_variants(df, wallet_s=2.0, server_s=0.05):
+    """The main-search sets with w >= 4 (deployable) plus their target-sum, forced-tree and m_max variants, as
+    in selection.py, for the given signing bounds."""
+    df = df[df.w >= 4].copy()
+    df["variant"] = "main search"
+    cs = {"ordinary": int(wallet_s / T_EMB), "high": int(server_s / 47.5e-9), "extreme": int(server_s / 47.5e-9)}
+    adm = df[(df.sec_at_10x >= 100) & df.family.isin(["W+C", "W+C_F+C", "W+C_P+FP"])]
+    V = _NB.make_variants(adm.rename(columns={"class": "cls"}), lambda c: cs[c])
+    return pd.concat([df, V], ignore_index=True)
+
+
 base = pd.read_csv(RES / "explore" / "candidates.csv")
 if (RES / "checks" / "larger_k.csv").exists():   # sets whose smallest k misses 100 bits at 10 mq (explore/check_larger_k.py)
     base = pd.concat([base, pd.read_csv(RES / "checks" / "larger_k.csv")], ignore_index=True)
+base = with_variants(base)
 f50 = fees(base)
 b50 = baseline()
 rec = {(ch, cl): pick(base, ch, cl, f50) for ch in CHAINS for cl in CLASSES}
@@ -115,9 +147,11 @@ variants = {"margin 2 (base)": (base, CLASSES), "margin 4": (None, CLASSES), "ma
             "server 1 s": (None, ["high", "extreme"]), "server 10 s": (None, ["high", "extreme"])}
 paths = {"margin 4": "margin4", "margin 10": "margin10", "wallet 1 s": "wallet1s", "wallet 10 s": "wallet10s",
          "server 1 s": "server1s", "server 10 s": "server10s"}
+bounds = {"wallet 1 s": dict(wallet_s=1.0), "wallet 10 s": dict(wallet_s=10.0), "server 1 s": dict(server_s=1.0),
+          "server 10 s": dict(server_s=10.0)}
 for name, (df, classes) in variants.items():
     if df is None:
-        df = pd.read_csv(OUT / paths[name] / "candidates.csv")
+        df = with_variants(pd.read_csv(OUT / paths[name] / "candidates.csv"), **bounds.get(name, {}))
     f = fees(df)
     for cl in classes:
         for ch in CHAINS:
@@ -201,10 +235,13 @@ t4.to_csv(OUT / "approximations.csv", index=False)
 #    (h=22, d=1, a=24, k=6, w=4: 3,856 bytes, 298 compressions to verify, 68 WOTS chains), all relative
 #    to SLH-DSA-SHA2-128s. The 128-24 set needs about 1.5e9 compressions to sign, far above every
 #    signing bound, so it is reported for comparison only.
-SP800230 = pd.DataFrame([{"size": 3856, "sv": 298, "chains": 68}])
+SP800230 = pd.DataFrame([{"size": 3856, "sv": 298, "chains": 68, "family": "SPX", "h": 22, "d": 1, "a": 24, "k": 6, "w": 4}])
 f24 = fees(SP800230).iloc[0]
-stages = {"S1": (base.family == "SPX") & (base.w == 16), "S2": base.family == "SPX",
-          "S3": base.family.isin(["SPX", "W+C"]), "S4": base.family.isin(["SPX", "W+C", "W+C_F+C"]),
+main = base.variant == "main search"
+tuned_s = main | (base.variant == "S")
+stages = {"S1": main & (base.family == "SPX") & (base.w == 16), "S2": main & (base.family == "SPX"),
+          "S3": main & base.family.isin(["SPX", "W+C"]), "S3b": tuned_s & base.family.isin(["SPX", "W+C"]),
+          "S4": tuned_s & base.family.isin(["SPX", "W+C", "W+C_F+C"]) | (base.variant == "forced"),
           "S5": base.family.notna()}
 rows = []
 for ch in CHAINS:

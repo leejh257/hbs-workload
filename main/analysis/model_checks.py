@@ -24,6 +24,7 @@ Output: results/checks/{gas_scale,btc_weight,baselines,sp800230_signing,tool_che
 import pathlib
 import sys
 
+import numpy as np
 import pandas as pd
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -106,6 +107,7 @@ pd.DataFrame(rows).to_csv(OUT / "btc_weight.csv", index=False)
 # ---------------------------------------------------------------- 3. other schemes
 import paths  # noqa: F401,E402
 import engine as E  # noqa: E402
+import explore as X  # noqa: E402  (WOTS+C target sums for every w)
 M = E.M
 xm = M.xmssmt_metrics("TW", 20, 2, 16)     # stateful XMSS^MT, n = 16, 2^20 signatures
 lms_sig, lms_pk = 4 + (4 + 24 + 51 * 24) + 4 + 20 * 24, 4 + 4 + 16 + 24   # LMS M24 H20, LM-OTS N24 W4
@@ -141,7 +143,7 @@ for name, d, ex, note in other:
                  "btc_sat": round(fr * d / 4, 1), "eth_gas": gas, "gas_source": src,
                  "eth_gwei": round(gas * (eb + et) / 1e9, 0),
                  "op_gwei": round((S.OPC * d * (S.OPB * 16 * eb + S.OPBLOB * blob) + (16 * d + ex) * opg) / 1e9, 1)})
-pd.DataFrame(rows).to_csv(OUT / "baselines.csv", index=False)
+pd.DataFrame(rows).to_csv(OUT / "baselines_model_check.csv", index=False)
 
 # ---------------------------------------------------------------- 4. SP 800-230 signing
 h, d_, k, a, w = 22, 1, 6, 24, 4
@@ -197,10 +199,13 @@ for cl in CLASSES:
             m1 = M.spx_metrics(h_, d_, k_ + 1, a_, w_)
             s1 = E.sec_fors(h_, a_, k_ + 1, CLS_Q[cl] + 1.0)
         else:
-            m1 = M.scheme_metrics(r["family"], h_, d_, k_ + 1, a_, w_, E.SWN.get(w_, 0))
+            sw_ = int(r["swn"]) if "swn" in r and r["swn"] == r["swn"] else X.swn(w_)
+            m1 = M.scheme_metrics(r["family"], h_, d_, k_ + 1, a_, w_, sw_)
             s1 = E.sec_pors(h_, a_, k_ + 1, CLS_Q[cl] + 1.0)
-        new = pd.DataFrame([{"size": m1["size"], "sv": m1["sv"], "chains": r["chains"]}])
-        old = pd.DataFrame([{"size": r["size"], "sv": r["sv"], "chains": r["chains"]}])
+        base_ = {"family": r["family"], "h": h_, "d": d_, "a": a_, "w": w_, "chains": r["chains"],
+                 **{c: r[c] for c in ("swn", "forced", "variant") if c in r.index}}
+        new = pd.DataFrame([{**base_, "k": k_ + 1, "size": m1["size"], "sv": m1["sv"]}])
+        old = pd.DataFrame([{**base_, "k": k_, "size": r["size"], "sv": r["sv"]}])
         fo, fn = S.fees(old).iloc[0][ch], S.fees(new).iloc[0][ch]
         rows.append({"class": cl, "chain": ch, "family": r["family"], "params": (h_, d_, a_, k_, w_),
                      "size": int(r["size"]), "size_k1": m1["size"], "sign_k1": m1["sg"],
@@ -212,21 +217,23 @@ import math  # noqa: E402
 Z99 = -math.log(0.01)          # a geometric number of attempts exceeds Z99 times its mean with prob. < 1%
 
 
-def sign_split(fam, h, d, k, a, w):
+def sign_split(fam, h, d, k, a, w, swn=None, forced=1, mmax=None):
     """Deterministic signing compressions and the 99th-percentile bound of the grinding work.
     The bound adds the 99th percentiles of the independent geometric searches, which is an
     upper bound on the 99th percentile of their sum."""
     if fam == "SPX":
         sg = M.spx_metrics(h, d, k, a, w)["sg"]
         return sg, sg
-    swn = E.SWN.get(w, 0)
-    m = M.scheme_metrics(fam, h, d, k, a, w, swn)
+    swn = X.swn(w) if swn is None or swn != swn else int(swn)
+    if forced != forced:
+        forced = 1
+    m = NB.metrics(fam, h, d, a, k, w, swn, forced=int(forced), mmax=None if mmax is None or mmax != mmax or mmax == 0 else int(mmax))
     l = M.wots_len(w, wc=True)
     nu = M._nu(l, swn, w)
     g_w = d * (-(-(w ** l) // nu)) * M.C_TH1C            # WOTS+C counter search, d layers
     c_msg = M.C_HMSG + M.C_PRFMSG
     if fam == "W+C_F+C":
-        g_f = 2 ** a * c_msg
+        g_f = 2 ** (a * int(forced)) * c_msg
     elif fam == "W+C_P+FP":
         t_, _, _ = M._pors_geometry(k, a)
         g_f = math.ceil(2.0 ** M._log2_exp_work(t_, k, m["mmax"])) * c_msg
@@ -238,7 +245,11 @@ def sign_split(fam, h, d, k, a, w):
 
 t_emb = (368_575_228 / 106_793) / 168e6
 BOUND = {"ordinary": int(2.0 / t_emb), "high": int(0.05 / 47.5e-9), "extreme": int(0.05 / 47.5e-9)}
-tail = base.apply(lambda r: sign_split(r.family, int(r.h), int(r.d), int(r.k), int(r.a), int(r.w))[1], axis=1)
+import neighbourhood as NB  # noqa: E402
+adm = base[base.sec_at_10x >= 100]
+tail = pd.Series(np.nan, index=base.index)
+tail[adm.index] = [sign_split(r.family, int(r.h), int(r.d), int(r.k), int(r.a), int(r.w), r.get("swn"), r.get("forced", 1),
+                              r.get("mmax") if r.get("variant") == "mmax" else None)[1] for _, r in adm.iterrows()]
 ok = tail <= base["class"].map(BOUND)
 f50 = S.f50
 rows = []

@@ -1,0 +1,57 @@
+'/tmp/solcbin/solc --version' running
+'/tmp/solcbin/solc SlhDsaVerifierSha.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --via-ir --optimize --evm-version prague --allow-paths .,/tmp/sl' running
+Compilation warnings/errors on SlhDsaVerifierSha.sol:
+Warning: This declaration shadows a builtin symbol.
+  --> SlhDsaVerifierSha.sol:34:21:
+   |
+34 |     function verify(bytes calldata msg, bytes calldata sig, bytes32 pkSeed, bytes32 pkRoot) external view returns (bool ok) {
+   |                     ^^^^^^^^^^^^^^^^^^
+
+
+
+Detector: incorrect-shift
+SlhDsaVerifierSha.verify(bytes,bytes,bytes32,bytes32) (SlhDsaVerifierSha.sol#34-151) contains an incorrect shift operation: tree_verify_asm_0 = bits(mdB_verify_asm_0 << 3,tB_verify_asm_0 << 3) & 1 << p_h - p_hp - 1 (SlhDsaVerifierSha.sol#124)
+SlhDsaVerifierSha.verify(bytes,bytes,bytes32,bytes32) (SlhDsaVerifierSha.sol#34-151) contains an incorrect shift operation: leaf_verify_asm_0 = bits(mdB_verify_asm_0 + tB_verify_asm_0 << 3,p_hp + 7 >> 3 << 3) & 1 << p_hp - 1 (SlhDsaVerifierSha.sol#125)
+SlhDsaVerifierSha.verify(bytes,bytes,bytes32,bytes32) (SlhDsaVerifierSha.sol#34-151) contains an incorrect shift operation: leaf_verify_asm_0 = tree_verify_asm_0 & 1 << p_hp - 1 (SlhDsaVerifierSha.sol#146)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-shift-in-assembly
+
+Detector: divide-before-multiply
+SlhDsaVerifierSha.constructor(uint256,uint256,uint256,uint256,uint256) (SlhDsaVerifierSha.sol#20-32) performs a multiplication on the result of a division:
+	- len1 = (128 + lgw - 1) / lgw (SlhDsaVerifierSha.sol#22)
+	- x = len1 * ((1 << lgw) - 1) (SlhDsaVerifierSha.sol#23)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#divide-before-multiply
+
+Detector: shadowing-builtin
+SlhDsaVerifierSha.verify(bytes,bytes,bytes32,bytes32).msg (SlhDsaVerifierSha.sol#34) (local variable) shadows built-in symbol"
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#builtin-symbol-shadowing
+
+Detector: assembly
+SlhDsaVerifierSha.verify(bytes,bytes,bytes32,bytes32) (SlhDsaVerifierSha.sol#34-151) uses assembly
+	- INLINE ASM (SlhDsaVerifierSha.sol#45-150)
+SlhDsaVerifierSha.verify.asm_0.th() (SlhDsaVerifierSha.sol#46-49) uses assembly
+	- INLINE ASM (SlhDsaVerifierSha.sol#46-49)
+SlhDsaVerifierSha.verify.asm_0.bits() (SlhDsaVerifierSha.sol#50-52) uses assembly
+	- INLINE ASM (SlhDsaVerifierSha.sol#50-52)
+SlhDsaVerifierSha.verify.asm_0.chain() (SlhDsaVerifierSha.sol#53-61) uses assembly
+	- INLINE ASM (SlhDsaVerifierSha.sol#53-61)
+SlhDsaVerifierSha.verify.asm_0.auth() (SlhDsaVerifierSha.sol#62-75) uses assembly
+	- INLINE ASM (SlhDsaVerifierSha.sol#62-75)
+SlhDsaVerifierSha.verify.asm_0.tl() (SlhDsaVerifierSha.sol#76-80) uses assembly
+	- INLINE ASM (SlhDsaVerifierSha.sol#76-80)
+SlhDsaVerifierSha.verify.asm_0.wots() (SlhDsaVerifierSha.sol#81-97) uses assembly
+	- INLINE ASM (SlhDsaVerifierSha.sol#81-97)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
+
+Detector: naming-convention
+Variable SlhDsaVerifierSha.H (SlhDsaVerifierSha.sol#9) is not in mixedCase
+Variable SlhDsaVerifierSha.D (SlhDsaVerifierSha.sol#10) is not in mixedCase
+Variable SlhDsaVerifierSha.HP (SlhDsaVerifierSha.sol#11) is not in mixedCase
+Variable SlhDsaVerifierSha.A (SlhDsaVerifierSha.sol#12) is not in mixedCase
+Variable SlhDsaVerifierSha.K (SlhDsaVerifierSha.sol#13) is not in mixedCase
+Variable SlhDsaVerifierSha.LGW (SlhDsaVerifierSha.sol#14) is not in mixedCase
+Variable SlhDsaVerifierSha.LEN1 (SlhDsaVerifierSha.sol#15) is not in mixedCase
+Variable SlhDsaVerifierSha.LEN2 (SlhDsaVerifierSha.sol#16) is not in mixedCase
+Variable SlhDsaVerifierSha.M (SlhDsaVerifierSha.sol#17) is not in mixedCase
+Variable SlhDsaVerifierSha.SIGLEN (SlhDsaVerifierSha.sol#18) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+SlhDsaVerifierSha.sol analyzed (1 contracts with 102 detectors), 22 result(s) found

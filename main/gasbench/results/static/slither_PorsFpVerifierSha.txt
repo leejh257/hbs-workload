@@ -1,0 +1,58 @@
+'/tmp/solcbin/solc --version' running
+'/tmp/solcbin/solc PorsFpVerifierSha.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --via-ir --optimize --evm-version prague --allow-paths .,/tmp/sl' running
+Compilation warnings/errors on PorsFpVerifierSha.sol:
+Warning: This declaration shadows a builtin symbol.
+  --> PorsFpVerifierSha.sol:32:21:
+   |
+32 |     function verify(bytes calldata msg, bytes calldata sig, bytes32 pkSeed, bytes32 pkRoot) external view returns (bool ok) {
+   |                     ^^^^^^^^^^^^^^^^^^
+
+
+
+Detector: incorrect-shift
+PorsFpVerifierSha.verify(bytes,bytes,bytes32,bytes32) (PorsFpVerifierSha.sol#32-221) contains an incorrect shift operation: idx_verify_asm_0 = mload(uint256)(0xe60) >> 192 & 1 << p_h - 1 (PorsFpVerifierSha.sol#94)
+PorsFpVerifierSha.verify(bytes,bytes,bytes32,bytes32) (PorsFpVerifierSha.sol#32-221) contains an incorrect shift operation: leaf_verify_asm_0 = idx_verify_asm_0 & 1 << p_hp - 1 (PorsFpVerifierSha.sol#96)
+PorsFpVerifierSha.verify(bytes,bytes,bytes32,bytes32) (PorsFpVerifierSha.sol#32-221) contains an incorrect shift operation: wm1_verify_asm_0 = 1 << p_lgw - 1 (PorsFpVerifierSha.sol#193)
+PorsFpVerifierSha.verify(bytes,bytes,bytes32,bytes32) (PorsFpVerifierSha.sol#32-221) contains an incorrect shift operation: leaf_verify_asm_0 = tree_verify_asm_0 & 1 << p_hp - 1 (PorsFpVerifierSha.sol#216)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-shift-in-assembly
+
+Detector: divide-before-multiply
+PorsFpVerifierSha.constructor(uint256,uint256,uint256,uint256,uint256,uint256,uint256) (PorsFpVerifierSha.sol#21-30) performs a multiplication on the result of a division:
+	- SIGLEN = 16 + 16 * (k + mmax) + d * (4 + 16 * l + 16 * (h / d)) (PorsFpVerifierSha.sol#29)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#divide-before-multiply
+
+Detector: shadowing-builtin
+PorsFpVerifierSha.verify(bytes,bytes,bytes32,bytes32).msg (PorsFpVerifierSha.sol#32) (local variable) shadows built-in symbol"
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#builtin-symbol-shadowing
+
+Detector: assembly
+PorsFpVerifierSha.verify(bytes,bytes,bytes32,bytes32) (PorsFpVerifierSha.sol#32-221) uses assembly
+	- INLINE ASM (PorsFpVerifierSha.sol#44-220)
+PorsFpVerifierSha.verify.asm_0.th() (PorsFpVerifierSha.sol#45-48) uses assembly
+	- INLINE ASM (PorsFpVerifierSha.sol#45-48)
+PorsFpVerifierSha.verify.asm_0.chain() (PorsFpVerifierSha.sol#49-57) uses assembly
+	- INLINE ASM (PorsFpVerifierSha.sol#49-57)
+PorsFpVerifierSha.verify.asm_0.auth() (PorsFpVerifierSha.sol#58-71) uses assembly
+	- INLINE ASM (PorsFpVerifierSha.sol#58-71)
+PorsFpVerifierSha.verify.asm_0.bits() (PorsFpVerifierSha.sol#72-74) uses assembly
+	- INLINE ASM (PorsFpVerifierSha.sol#72-74)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
+
+Detector: cyclomatic-complexity
+PorsFpVerifierSha.verify(bytes,bytes,bytes32,bytes32) (PorsFpVerifierSha.sol#32-221) has a high cyclomatic complexity (26).
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#cyclomatic-complexity
+
+Detector: naming-convention
+Variable PorsFpVerifierSha.H (PorsFpVerifierSha.sol#9) is not in mixedCase
+Variable PorsFpVerifierSha.D (PorsFpVerifierSha.sol#10) is not in mixedCase
+Variable PorsFpVerifierSha.HP (PorsFpVerifierSha.sol#11) is not in mixedCase
+Variable PorsFpVerifierSha.K (PorsFpVerifierSha.sol#12) is not in mixedCase
+Variable PorsFpVerifierSha.T (PorsFpVerifierSha.sol#13) is not in mixedCase
+Variable PorsFpVerifierSha.B (PorsFpVerifierSha.sol#14) is not in mixedCase
+Variable PorsFpVerifierSha.LGW (PorsFpVerifierSha.sol#15) is not in mixedCase
+Variable PorsFpVerifierSha.L (PorsFpVerifierSha.sol#16) is not in mixedCase
+Variable PorsFpVerifierSha.MMAX (PorsFpVerifierSha.sol#17) is not in mixedCase
+Variable PorsFpVerifierSha.SWN (PorsFpVerifierSha.sol#18) is not in mixedCase
+Variable PorsFpVerifierSha.SIGLEN (PorsFpVerifierSha.sol#19) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+PorsFpVerifierSha.sol analyzed (1 contracts with 102 detectors), 23 result(s) found

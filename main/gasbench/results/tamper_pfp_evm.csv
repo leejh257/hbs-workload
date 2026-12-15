@@ -1,17 +1,20 @@
 field,rejected
-"randomizer",80
-"leaf secret (first)",80
-"leaf secret (last)",80
-"auth node (first used)",80
-"auth node (last used)",80
-"unused auth slot set non-zero",47
-"WOTS+C counter (first layer)",80
-"chain value (first layer)",80
-"hypertree auth node (first layer)",80
-"WOTS+C counter (last layer)",80
-"chain value (last layer)",80
-"hypertree auth node (last layer)",80
-"last byte",80
-"message",80
-"signature one byte short",80
-"signature one byte long",80
+"randomizer",148
+"leaf secret (first)",148
+"leaf secret (last)",148
+"auth node (first used)",148
+"auth node (last used)",148
+"unused auth slot set non-zero",93
+"WOTS+C counter (first layer)",148
+"chain value (first layer)",148
+"hypertree auth node (first layer)",148
+"WOTS+C counter (last layer)",148
+"chain value (last layer)",148
+"hypertree auth node (last layer)",148
+"last byte",148
+"message",148
+"signature one byte short",148
+"signature one byte long",148
+"WOTS+C digit sum not the target",4
+"Octopus set larger than m_max (runs out at an even node)",2
+"Octopus set larger than m_max (runs out at an odd node)",2

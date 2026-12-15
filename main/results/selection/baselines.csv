@@ -1,0 +1,37 @@
+cls,name,family,h,d,a,k,w,size,sv,sg,chains,variant,swn,forced,mmax,label,sec_at_mq,sec_at_10mq,meets_signing_bound,admissible,measured,eth_vs_selected,op_p50_vs_selected,bytes_vs_selected
+ordinary,selected for Ethereum,W+C,18,3,9,18,8,5260,609,96957,129,S,180.0,0.0,0.0,"W+C(18,3,9,18,8; S=180)",128.0,101.9,True,True,True,1.0,1.109,1.0
+ordinary,selected for OP Mainnet (median),W+C_P+FP,20,4,9,16,16,4464,937,96998,128,S,294.0,0.0,113.0,"W+C_P+FP(20,4,9,16,16; S=294)",128.0,109.8,True,True,True,1.38,1.0,0.849
+ordinary,smallest admissible set,W+C_P+FP,20,4,9,16,16,4448,1152,96908,128,mmax,240.0,0.0,112.0,"W+C_P+FP(20,4,9,16,16; mmax=112)",128.0,109.8,True,True,True,1.575,1.019,0.846
+ordinary,cheapest SLH-DSA construction,SPX,18,3,8,22,8,5680,752,90036,138,main search,,,,"SPX(18,3,8,22,8)",128.0,100.4,True,True,False,1.139,1.205,1.08
+ordinary,SLH-DSA-SHA2-128s,SPX,63,7,12,14,16,7856,2193,2218486,245,main search,,,,"SPX(63,7,12,14,16)",128.0,128.0,False,False,True,2.603,1.781,1.494
+ordinary,SLH-DSA-SHA2-128-24 (SP 800-230),SPX,22,1,24,6,4,3856,298,1522532354,68,main search,,,,"SPX(22,1,24,6,4)",128.0,128.0,False,False,False,0.756,0.801,0.733
+ordinary,Kudinov-Nick W+C (2^20),W+C,24,2,16,8,16,3608,667,5849220,64,main search,,,,"W+C(24,2,16,8,16)",128.0,127.5,False,False,True,0.932,0.787,0.686
+ordinary,Kudinov-Nick W+C F+C (2^20),W+C_F+C,24,2,16,8,16,3336,650,6111358,64,main search,,,,"W+C_F+C(24,2,16,8,16)",128.0,127.5,False,False,True,0.899,0.732,0.634
+ordinary,Kudinov-Nick W+C P+FP (2^20),W+C_P+FP,24,2,16,8,16,3112,633,6702888,64,main search,,,,"W+C_P+FP(24,2,16,8,16)",128.0,128.0,False,False,True,0.948,0.695,0.592
+ordinary,Kudinov-Nick W+C F+C w=256 (2^20),W+C_F+C,20,2,15,10,256,3160,4263,9516498,32,main search,,,,"W+C_F+C(20,2,15,10,256)",128.0,128.0,False,False,True,4.171,1.061,0.601
+ordinary,SPHINCS- C13,W+C_F+C,24,2,16,8,8,3688,478,4759622,86,main search,,,,"W+C_F+C(24,2,16,8,8)",128.0,127.5,False,False,True,0.768,0.785,0.701
+ordinary,SPHINCS- C12,SPX,20,5,7,20,8,6576,1066,38148,230,main search,,,,"SPX(20,5,7,20,8)",114.7,92.7,True,False,False,1.49,1.414,1.25
+high,selected for Ethereum,W+C_P+FP,20,2,12,14,8,4088,390,994936,86,S,205.0,0.0,134.0,"W+C_P+FP(20,2,12,14,8; S=205)",128.0,102.9,True,True,True,1.0,1.053,1.0
+high,selected for OP Mainnet (median),W+C_P+FP,24,3,10,14,32,3612,903,835356,78,S,563.0,0.0,108.0,"W+C_P+FP(24,3,10,14,32; S=563)",128.0,111.7,True,True,True,1.497,1.0,0.884
+high,smallest admissible set,W+C_P+FP,25,5,11,12,256,3460,10368,1016314,80,mmax,2040.0,0.0,97.0,"W+C_P+FP(25,5,11,12,256; mmax=97)",128.0,115.1,True,True,True,11.63,2.119,0.846
+high,cheapest SLH-DSA construction,SPX,20,2,12,14,8,4720,560,952315,92,main search,,,,"SPX(20,2,12,14,8)",128.0,102.7,True,True,False,1.073,1.207,1.155
+high,SLH-DSA-SHA2-128s,SPX,63,7,12,14,16,7856,2193,2218486,245,main search,,,,"SPX(63,7,12,14,16)",128.0,128.0,False,False,True,3.067,2.156,1.922
+high,SLH-DSA-SHA2-128-24 (SP 800-230),SPX,22,1,24,6,4,3856,298,1522532354,68,main search,,,,"SPX(22,1,24,6,4)",128.0,127.2,False,False,False,0.891,0.97,0.943
+high,Kudinov-Nick W+C (2^20),W+C,24,2,16,8,16,3608,667,5849220,64,main search,,,,"W+C(24,2,16,8,16)",125.8,114.6,False,False,True,1.098,0.954,0.883
+high,Kudinov-Nick W+C F+C (2^20),W+C_F+C,24,2,16,8,16,3336,650,6111358,64,main search,,,,"W+C_F+C(24,2,16,8,16)",125.8,114.6,False,False,True,1.059,0.887,0.816
+high,Kudinov-Nick W+C P+FP (2^20),W+C_P+FP,24,2,16,8,16,3112,633,6702888,64,main search,,,,"W+C_P+FP(24,2,16,8,16)",128.0,115.6,False,False,True,1.117,0.842,0.761
+high,Kudinov-Nick W+C F+C w=256 (2^20),W+C_F+C,20,2,15,10,256,3160,4263,9516498,32,main search,,,,"W+C_F+C(20,2,15,10,256)",127.9,104.2,False,False,True,4.915,1.285,0.773
+high,SPHINCS- C13,W+C_F+C,24,2,16,8,8,3688,478,4759622,86,main search,,,,"W+C_F+C(24,2,16,8,8)",125.8,114.6,False,False,True,0.906,0.95,0.902
+high,SPHINCS- C12,SPX,20,5,7,20,8,6576,1066,38148,230,main search,,,,"SPX(20,5,7,20,8)",86.8,48.1,True,False,False,1.757,1.712,1.609
+extreme,selected for Ethereum,W+C_F+C,27,3,13,11,8,4764,531,860836,129,S,195.0,1.0,0.0,"W+C_F+C(27,3,13,11,8; S=195)",128.0,116.0,True,True,True,1.0,1.156,1.0
+extreme,selected for OP Mainnet (median),W+C_P+FP,27,3,11,13,16,3964,634,1012173,96,S,330.0,0.0,110.0,"W+C_P+FP(27,3,11,13,16; S=330)",128.0,110.5,True,True,True,1.156,1.0,0.832
+extreme,smallest admissible set,W+C_P+FP,28,4,10,14,64,3760,2949,958115,88,mmax,693.0,0.0,103.0,"W+C_P+FP(28,4,10,14,64; mmax=103)",128.0,111.7,True,True,True,3.471,1.223,0.789
+extreme,cheapest SLH-DSA construction,SPX,27,3,13,11,8,5120,715,855549,138,main search,,,,"SPX(27,3,13,11,8)",128.0,116.0,True,True,False,1.194,1.258,1.075
+extreme,SLH-DSA-SHA2-128s,SPX,63,7,12,14,16,7856,2193,2218486,245,main search,,,,"SPX(63,7,12,14,16)",128.0,128.0,False,False,True,2.871,2.051,1.649
+extreme,SLH-DSA-SHA2-128-24 (SP 800-230),SPX,22,1,24,6,4,3856,298,1522532354,68,main search,,,,"SPX(22,1,24,6,4)",124.0,105.8,False,False,False,0.834,0.922,0.809
+extreme,Kudinov-Nick W+C (2^20),W+C,24,2,16,8,16,3608,667,5849220,64,main search,,,,"W+C(24,2,16,8,16)",111.5,91.7,False,False,True,1.028,0.907,0.757
+extreme,Kudinov-Nick W+C F+C (2^20),W+C_F+C,24,2,16,8,16,3336,650,6111358,64,main search,,,,"W+C_F+C(24,2,16,8,16)",111.5,91.7,False,False,True,0.991,0.843,0.7
+extreme,Kudinov-Nick W+C P+FP (2^20),W+C_P+FP,24,2,16,8,16,3112,633,6702888,64,main search,,,,"W+C_P+FP(24,2,16,8,16)",112.4,91.9,False,False,True,1.045,0.801,0.653
+extreme,Kudinov-Nick W+C F+C w=256 (2^20),W+C_F+C,20,2,15,10,256,3160,4263,9516498,32,main search,,,,"W+C_F+C(20,2,15,10,256)",98.3,66.7,False,False,True,4.601,1.223,0.663
+extreme,SPHINCS- C13,W+C_F+C,24,2,16,8,8,3688,478,4759622,86,main search,,,,"W+C_F+C(24,2,16,8,8)",111.5,91.7,False,False,True,0.848,0.904,0.774
+extreme,SPHINCS- C12,SPX,20,5,7,20,8,6576,1066,38148,230,main search,,,,"SPX(20,5,7,20,8)",38.6,2.4,True,False,False,1.644,1.629,1.38

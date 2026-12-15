@@ -15,7 +15,9 @@ engine.py and paths.py are reused from the code of the earlier systematization s
 """
 import argparse
 import csv
+import json
 import math
+import pathlib
 import os
 import time
 from multiprocessing import Pool
@@ -33,25 +35,35 @@ CLASSES = {
     "high":     {"q": 20, "m": 2.0, "cs_max": 1_052_631},  # 50 ms on a server core
     "extreme":  {"q": 24, "m": 2.0, "cs_max": 1_052_631},
 }
-FAMILIES = {                               # family -> allowed w
-    "SPX": [4, 16, 256],
-    "W+C": [16, 32, 64, 128, 256],
-    "W+C_F+C": [16, 32, 64, 128, 256],
-    "W+C_P+FP": [16, 32, 64, 128, 256],
+W_ALL = [2, 4, 8, 16, 32, 64, 128, 256]
+FAMILIES = {                               # family -> allowed w (every power of two from 2 to 256)
+    "SPX": W_ALL,
+    "W+C": W_ALL,
+    "W+C_F+C": W_ALL,
+    "W+C_P+FP": W_ALL,
 }
+
+
+def swn(w):
+    """WOTS+C target digit sum: the SPHINCS-Parameters value where it has one, else the mode l(w-1)/2."""
+    return E.SWN[w] if w in E.SWN else round(M.wots_len1(w) * (w - 1) / 2)
 STAGES = [("S1 FIPS 205 structure, w=16", {"SPX": [16]}),
-          ("S2 + choice of w", {"SPX": [4, 16, 256]}),
-          ("S3 + WOTS+C", {"SPX": [4, 16, 256], "W+C": FAMILIES["W+C"]}),
-          ("S4 + FORS+C", {"SPX": [4, 16, 256], "W+C": FAMILIES["W+C"],
+          ("S2 + choice of w", {"SPX": W_ALL}),
+          ("S3 + WOTS+C", {"SPX": W_ALL, "W+C": FAMILIES["W+C"]}),
+          ("S4 + FORS+C", {"SPX": W_ALL, "W+C": FAMILIES["W+C"],
                            "W+C_F+C": FAMILIES["W+C_F+C"]}),
           ("S5 + PORS+FP", FAMILIES)]
 
 # Chain cost functions, in resource units.
-# EVM verification gas is calibrated on measured transactions (gasbench/, local Prague chain):
-#   execution gas = G0 + g * (verification compressions) + c * (WOTS chains)
-# fitted on the three recommended SLH-DSA sets, SLH-DSA-128s and -128f (max error 1.2% for SHA-256).
-EVM_GAS = {"sha256": (37_906, 363.2, 70.1), "keccak": (38_081, 165.7, 116.7)}
+# EVM verification gas of the SLH-DSA verifier: execution gas = G0 + g * (verification compressions) + c * (WOTS
+# chains), fitted by analysis/spx_fit.py on the measured SLH-DSA-construction sets (results/checks/spx_fit.json).
+# The search only uses it for the coarse gas-cap filter below and for the eth_gas_* columns; the selection
+# scripts price every family with its own measured verifier (analysis/selection.py).
+_FIT = pathlib.Path(__file__).resolve().parents[1] / "results" / "checks" / "spx_fit.json"
+EVM_GAS = {"sha256": tuple(json.load(open(_FIT))["sha256"]) if _FIT.exists() else (37_298, 361.4, 86.4),
+           "keccak": (38_081, 165.7, 116.7)}
 GAS_CAP = 2 ** 24
+CAP_FILTER = 2 * GAS_CAP                   # loose pre-filter; analysis/selection.py applies GAS_CAP to measured gas
 BTC_CPB_MAX = 5.26                         # 1 s per full block at 47.5 ns per compression
 
 
@@ -113,13 +125,13 @@ def task(args):
             tried += 1
             try:
                 m = (M.spx_metrics(h, d, k, a, w) if fam == "SPX"
-                     else M.scheme_metrics(fam, h, d, k, a, w, E.SWN.get(w, 0)))
+                     else M.scheme_metrics(fam, h, d, k, a, w, swn(w)))
             except Exception:
                 continue
             if m["sg"] > c["cs_max"]:
                 continue
             u = chain_units(m["size"], m["sv"], wots_chains(fam, d, w))
-            if u["eth_gas_sha256"] > GAS_CAP:
+            if u["eth_gas_sha256"] > CAP_FILTER:
                 continue
             row = {"class": cls, "family": fam, "h": h, "d": d, "a": a, "k": k, "w": w,
                    "size": m["size"], "sg": m["sg"], "sv": m["sv"],

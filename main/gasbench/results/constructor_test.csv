@@ -1,0 +1,30 @@
+verifier,description,expected_deploy,deployed,pass
+SlhDsaVerifierSha,"k = 0 (no FORS tree; forgeable)",0,0,1
+SlhDsaVerifierSha,"a = 0",0,0,1
+SlhDsaVerifierSha,"w = 8 (not a FIPS 205 digit width)",0,0,1
+SlhDsaVerifierSha,"layer height 40",0,0,1
+SlhDsaVerifierSha,"h = 0 (one WOTS key on every layer)",0,0,1
+SlhDsaVerifierSha,"measured set (20,2,12,14,4)",1,1,1
+SlhDsaVerifierSha,"SLH-DSA-SHA2-128s",1,1,1
+ForsCVerifierSha,"k = 1 with one forced tree (no signed tree)",0,0,1
+ForsCVerifierSha,"k = 0",0,0,1
+ForsCVerifierSha,"a = 0",0,0,1
+ForsCVerifierSha,"target sum above l(w-1)",0,0,1
+ForsCVerifierSha,"layer height 64",0,0,1
+ForsCVerifierSha,"h = 0 (one WOTS+C key on every layer)",0,0,1
+ForsCVerifierSha,"d = 300 (layer field wraps)",0,0,1
+ForsCVerifierSha,"Ethereum high-volume set",1,1,1
+PorsFpVerifierSha,"k = 0",0,0,1
+PorsFpVerifierSha,"a = 256 (t wraps to 0)",0,0,1
+PorsFpVerifierSha,"a = 0",0,0,1
+PorsFpVerifierSha,"target sum above l(w-1)",0,0,1
+PorsFpVerifierSha,"h = 0",0,0,1
+PorsFpVerifierSha,"OP median ordinary set",1,1,1
+PorsFpVerifierShaOpt,"k = 0",0,0,1
+PorsFpVerifierShaOpt,"a = 256",0,0,1
+PorsFpVerifierShaOpt,"OP median ordinary set",1,1,1
+MixedVerifierSha,"k = 0",0,0,1
+MixedVerifierSha,"target sum >= 2^16",0,0,1
+MixedVerifierSha,"nonzero target sum for a WOTS+ layer",0,0,1
+MixedVerifierSha,"uniform WOTS+C configuration",1,1,1
+all,"183 measured vector files",1,1,1

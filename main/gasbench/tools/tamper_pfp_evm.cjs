@@ -12,7 +12,8 @@ const { Common, Mainnet, Hardfork } = require("@ethereumjs/common");
 const { createAddressFromString, hexToBytes, bytesToHex } = require("@ethereumjs/util");
 const { AbiCoder, Interface } = require("ethers");
 
-const src = fs.readFileSync("src/PorsFpVerifierSha.sol", "utf8");
+const IMPL = process.env.PFP_IMPL || "PorsFpVerifierSha";   // PFP_IMPL=PorsFpVerifierShaOpt for the optimized verifier
+const src = fs.readFileSync(`src/${IMPL}.sol`, "utf8");
 const input = {
   language: "Solidity",
   sources: { "PorsFpVerifierSha.sol": { content: src } },
@@ -22,7 +23,7 @@ const input = {
 const res = JSON.parse(solc.compile(JSON.stringify(input)));
 const errs = (res.errors || []).filter((e) => e.severity === "error");
 if (errs.length) { console.error(errs); process.exit(1); }
-const art = res.contracts["PorsFpVerifierSha.sol"]["PorsFpVerifierSha"];
+const art = res.contracts["PorsFpVerifierSha.sol"][IMPL];
 const iface = new Interface(art.abi);
 const coder = AbiCoder.defaultAbiCoder();
 const b32 = (h) => "0x" + h.padEnd(64, "0");   // bytes32(bytes16) is left-aligned, as in the Foundry test
@@ -52,12 +53,14 @@ const caller = createAddressFromString("0x" + "11".repeat(20));
       valid++;
     }
   const cases = JSON.parse(fs.readFileSync("vectors/tamper_pfp.json"));
+  if (fs.existsSync("vectors/tamper_extra_pfp.json"))   // tools/tamper_extra.py
+    cases.push(...JSON.parse(fs.readFileSync("vectors/tamper_extra_pfp.json")));
   const byField = {};
   for (const c of cases) {
     if (await call(vecs[c.set], c.msg, c.sig)) throw new Error(`tampered signature accepted: ${c.set} ${c.i} ${c.field}`);
     byField[c.field] = (byField[c.field] || 0) + 1;
   }
   const lines = ["field,rejected"].concat(Object.entries(byField).map(([f, n]) => `"${f}",${n}`));
-  fs.writeFileSync("results/tamper_pfp_evm.csv", lines.join("\n") + "\n");
+  if (!process.env.MUTANT) fs.writeFileSync(IMPL === "PorsFpVerifierSha" ? "results/tamper_pfp_evm.csv" : `results/tamper_${IMPL}.csv`, lines.join("\n") + "\n");
   console.log(`${valid} valid signatures verified; ${cases.length} tampered signatures rejected on chain`);
 })().catch((e) => { console.error(e); process.exit(1); });

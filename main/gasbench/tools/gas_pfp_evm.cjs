@@ -9,12 +9,13 @@ const { createEVM } = require("@ethereumjs/evm");
 const { Common, Mainnet, Hardfork } = require("@ethereumjs/common");
 const { createAddressFromString, hexToBytes, bytesToHex } = require("@ethereumjs/util");
 const { AbiCoder, Interface } = require("ethers");
-const src = fs.readFileSync("src/PorsFpVerifierSha.sol", "utf8");
+const IMPL = process.env.PFP_IMPL || "PorsFpVerifierSha";   // PFP_IMPL=PorsFpVerifierShaOpt for the optimized verifier
+const src = fs.readFileSync(`src/${IMPL}.sol`, "utf8");
 const res = JSON.parse(solc.compile(JSON.stringify({ language: "Solidity",
   sources: { "V.sol": { content: src } },
   settings: { viaIR: true, optimizer: { enabled: true, runs: 200 }, evmVersion: "prague",
               outputSelection: { "*": { "*": ["abi", "evm.bytecode.object"] } } } })));
-const art = res.contracts["V.sol"]["PorsFpVerifierSha"];
+const art = res.contracts["V.sol"][IMPL];
 const iface = new Interface(art.abi), coder = AbiCoder.defaultAbiCoder();
 const b32 = (h) => "0x" + h.padEnd(64, "0");
 const caller = createAddressFromString("0x" + "11".repeat(20));

@@ -1,0 +1,94 @@
+gas_model,scenarios,cls,n,reference,median_optimum,max_regret_median_optimum,minimax,max_regret_minimax,minimax_extra_cost_at_reference,worst_scenario
+extrapolated,"ethereum ERC-4337 operation, floors 64, 40 and 96",ordinary,3,f64,"W+C_P+FP(18,3,8,22,8; S=185)",0.1167,"W+C_P+FP(18,3,8,22,8; S=185)",0.1167,0.0,f96
+extrapolated,"ethereum ERC-4337 operation, floors 64, 40 and 96",high,3,f64,"W+C_P+FP(20,2,12,14,8; S=170)",0.1503,"W+C_P+FP(20,2,12,14,8; S=200)",0.0705,0.0,f40
+extrapolated,"ethereum ERC-4337 operation, floors 64, 40 and 96",extreme,3,f64,"W+C_P+FP(27,3,13,11,8; S=200)",0.1095,"W+C_P+FP(27,3,13,11,8; S=190)",0.1095,0.0197,f96
+extrapolated,"ethereum ERC-4337 operation, floors 64 and 40",ordinary,2,f64,"W+C_P+FP(18,3,8,22,8; S=185)",0.108,"W+C_P+FP(18,3,8,22,8; S=195)",0.0752,0.0,f40
+extrapolated,"ethereum ERC-4337 operation, floors 64 and 40",high,2,f64,"W+C_P+FP(20,2,12,14,8; S=170)",0.1503,"W+C_P+FP(20,2,12,14,8; S=205)",0.0549,0.0,f40
+extrapolated,"ethereum ERC-4337 operation, floors 64 and 40",extreme,2,f64,"W+C_P+FP(27,3,13,11,8; S=200)",0.0633,"W+C_P+FP(27,3,11,13,8; S=210)",0.0293,0.0031,f40
+extrapolated,"ethereum ERC-4337 operation, floors 40 and 64",ordinary,2,f40,"W+C_P+FP(18,3,9,18,4; S=123)",0.1218,"W+C_P+FP(18,3,8,22,8; S=195)",0.0752,0.0752,f64
+extrapolated,"ethereum ERC-4337 operation, floors 40 and 64",high,2,f40,"W+C_P+FP(20,2,13,12,4; S=129)",0.0933,"W+C_P+FP(20,2,12,14,8; S=205)",0.0549,0.0549,f64
+extrapolated,"ethereum ERC-4337 operation, floors 40 and 64",extreme,2,f40,"W+C_P+FP(30,3,10,13,4; S=129)",0.1696,"W+C_P+FP(27,3,11,13,8; S=210)",0.0293,0.0293,f64
+extrapolated,"ethereum ERC-4337 operation, floors 40, 64 and 96",ordinary,3,f40,"W+C_P+FP(18,3,9,18,4; S=123)",0.2527,"W+C_P+FP(18,3,8,22,8; S=185)",0.1167,0.108,f96
+extrapolated,"ethereum ERC-4337 operation, floors 40, 64 and 96",high,3,f40,"W+C_P+FP(20,2,13,12,4; S=129)",0.1703,"W+C_P+FP(20,2,12,14,8; S=200)",0.0705,0.0686,f96
+extrapolated,"ethereum ERC-4337 operation, floors 40, 64 and 96",extreme,3,f40,"W+C_P+FP(30,3,10,13,4; S=129)",0.2976,"W+C_P+FP(27,3,13,11,8; S=190)",0.1095,0.0985,f96
+extrapolated,"ethereum SHA-256, floors 64 and 40",ordinary,2,f64,"W+C_P+FP(18,3,8,22,8; S=195)",0.0823,"W+C_P+FP(18,3,8,22,8; S=195)",0.0823,0.0,f40
+extrapolated,"ethereum SHA-256, floors 64 and 40",high,2,f64,"W+C_P+FP(20,2,12,14,8; S=190)",0.1074,"W+C_P+FP(20,2,12,14,8; S=205)",0.0616,0.0,f40
+extrapolated,"ethereum SHA-256, floors 64 and 40",extreme,2,f64,"W+C_P+FP(27,3,11,13,8; S=210)",0.0323,"W+C_P+FP(27,3,11,13,8; S=210)",0.0323,0.0,f40
+extrapolated,"ethereum SHA-256, floors 40 and 64",ordinary,2,f40,"W+C_P+FP(18,3,9,18,4; S=123)",0.1366,"W+C_P+FP(18,3,8,22,8; S=195)",0.0823,0.0823,f64
+extrapolated,"ethereum SHA-256, floors 40 and 64",high,2,f40,"W+C_P+FP(20,2,13,12,4; S=129)",0.1087,"W+C_P+FP(20,2,12,14,8; S=205)",0.0616,0.0616,f64
+extrapolated,"ethereum SHA-256, floors 40 and 64",extreme,2,f40,"W+C_P+FP(30,3,10,13,4; S=129)",0.191,"W+C_P+FP(27,3,11,13,8; S=210)",0.0323,0.0323,f64
+extrapolated,"ethereum SHA-256, floors 40, 64 and 96",ordinary,3,f40,"W+C_P+FP(18,3,9,18,4; S=123)",0.2381,"W+C_P+FP(18,3,8,22,8; S=195)",0.0879,0.0823,f96
+extrapolated,"ethereum SHA-256, floors 40, 64 and 96",high,3,f40,"W+C_P+FP(20,2,13,12,4; S=129)",0.2008,"W+C_P+FP(20,2,12,14,8; S=200)",0.0831,0.0768,f96
+extrapolated,"ethereum SHA-256, floors 40, 64 and 96",extreme,3,f40,"W+C_P+FP(30,3,10,13,4; S=129)",0.3483,"W+C_P+FP(27,3,13,11,8; S=185)",0.1281,0.1279,f96
+extrapolated,"ethereum ERC-4337 transaction, floors 40 and 64",ordinary,2,f40,"W+C_P+FP(18,3,9,18,4; S=123)",0.0616,"W+C_P+FP(18,3,9,18,4; S=102)",0.0616,0.0612,f64
+extrapolated,"ethereum ERC-4337 transaction, floors 40 and 64",high,2,f40,"W+C_P+FP(20,2,13,12,4; S=129)",0.0651,"W+C_P+FP(20,2,12,14,8; S=205)",0.0475,0.0475,f64
+extrapolated,"ethereum ERC-4337 transaction, floors 40 and 64",extreme,2,f40,"W+C_P+FP(30,3,10,13,4; S=129)",0.1,"W+C_P+FP(27,3,11,13,8; S=210)",0.0258,0.0258,f64
+extrapolated,"ethereum ERC-4337 transaction, floors 40, 64 and 96",ordinary,3,f40,"W+C_P+FP(18,3,9,18,4; S=123)",0.2041,"W+C_P+FP(18,3,8,22,8; S=195)",0.0753,0.0667,f96
+extrapolated,"ethereum ERC-4337 transaction, floors 40, 64 and 96",high,3,f40,"W+C_P+FP(20,2,13,12,4; S=129)",0.1666,"W+C_P+FP(20,2,12,14,8; S=200)",0.0689,0.0593,f96
+extrapolated,"ethereum ERC-4337 transaction, floors 40, 64 and 96",extreme,3,f40,"W+C_P+FP(30,3,10,13,4; S=129)",0.2914,"W+C_P+FP(27,3,13,11,8; S=185)",0.1072,0.1023,f96
+extrapolated,"ethereum Keccak, floors 40 and 64",ordinary,2,f40,"W+C_P+FP(18,3,8,22,8; S=195)",0.1343,"W+C_P+FP(18,3,8,22,8; mmax=135)",0.0952,0.079,f64
+extrapolated,"ethereum Keccak, floors 40 and 64",high,2,f40,"W+C_P+FP(20,2,12,14,8; S=205)",0.0831,"W+C_P+FP(20,2,12,14,8; S=165)",0.0831,0.0743,f64
+extrapolated,"ethereum Keccak, floors 40 and 64",extreme,2,f40,"W+C_P+FP(27,3,11,13,8; S=210)",0.1321,"W+C_P+FP(27,3,11,13,16; S=330)",0.0772,0.0772,f64
+extrapolated,"op, joint p10/p50/p90",ordinary,3,p50,"W+C_P+FP(20,4,9,16,16; S=294)",0.2145,"W+C_P+FP(18,3,8,22,8; mmax=135)",0.096,0.0565,p90
+extrapolated,"op, joint p10/p50/p90",high,3,p50,"W+C_P+FP(24,3,10,14,32; S=563)",0.3987,"W+C_P+FP(20,2,12,14,8; mmax=131)",0.1457,0.051,p90
+extrapolated,"op, joint p10/p50/p90",extreme,3,p50,"W+C_P+FP(27,3,11,13,16; S=330)",0.0672,"W+C_P+FP(27,3,11,13,16; S=330)",0.0672,0.0,p90
+extrapolated,"op, joint p10/p50/p90 and mean",ordinary,4,p50,"W+C_P+FP(20,4,9,16,16; S=294)",0.3988,"W+C_P+FP(18,3,8,22,8; S=195)",0.1343,0.0782,mean
+extrapolated,"op, joint p10/p50/p90 and mean",high,4,p50,"W+C_P+FP(24,3,10,14,32; S=563)",0.6464,"W+C_P+FP(20,2,12,14,8; S=205)",0.1584,0.0488,mean
+extrapolated,"op, joint p10/p50/p90 and mean",extreme,4,p50,"W+C_P+FP(27,3,11,13,16; S=330)",0.1343,"W+C_P+FP(27,3,11,13,16; S=330)",0.1343,0.0,mean
+extrapolated,"arbitrum, joint p10/p50/p90 and mean",ordinary,4,p50,"W+C_P+FP(18,3,9,18,4; S=123)",0.0,"W+C_P+FP(18,3,9,18,4; S=123)",0.0,0.0,p10
+extrapolated,"arbitrum, joint p10/p50/p90 and mean",high,4,p50,"W+C_P+FP(20,2,13,12,4; S=129)",0.0,"W+C_P+FP(20,2,13,12,4; S=129)",0.0,0.0,p10
+extrapolated,"arbitrum, joint p10/p50/p90 and mean",extreme,4,p50,"W+C_P+FP(30,3,10,13,4; S=129)",0.0,"W+C_P+FP(30,3,10,13,4; S=129)",0.0,0.0,p10
+extrapolated,"arbitrum, joint p10/p50/p90",ordinary,3,p50,"W+C_P+FP(18,3,9,18,4; S=123)",0.0,"W+C_P+FP(18,3,9,18,4; S=123)",0.0,0.0,p10
+extrapolated,"arbitrum, joint p10/p50/p90",high,3,p50,"W+C_P+FP(20,2,13,12,4; S=129)",0.0,"W+C_P+FP(20,2,13,12,4; S=129)",0.0,0.0,p10
+extrapolated,"arbitrum, joint p10/p50/p90",extreme,3,p50,"W+C_P+FP(30,3,10,13,4; S=129)",0.0,"W+C_P+FP(30,3,10,13,4; S=129)",0.0,0.0,p10
+extrapolated,"polygon, floors 0 and 40",ordinary,2,f0,"W+C_P+FP(18,3,9,18,4; S=123)",0.0,"W+C_P+FP(18,3,9,18,4; S=123)",0.0,0.0,f0
+extrapolated,"polygon, floors 0 and 40",high,2,f0,"W+C_P+FP(20,2,13,12,4; S=129)",0.0,"W+C_P+FP(20,2,13,12,4; S=129)",0.0,0.0,f0
+extrapolated,"polygon, floors 0 and 40",extreme,2,f0,"W+C_P+FP(30,3,10,13,4; S=129)",0.0,"W+C_P+FP(30,3,10,13,4; S=129)",0.0,0.0,f0
+extrapolated,"op, joint p10/p50/p90, gas x1 and x2",ordinary,6,p50 x1,"W+C_P+FP(20,4,9,16,16; S=294)",0.6855,"W+C_P+FP(18,3,8,22,8; S=195)",0.2666,0.0782,p90 x2
+extrapolated,"op, joint p10/p50/p90, gas x1 and x2",high,6,p50 x1,"W+C_P+FP(24,3,10,14,32; S=563)",0.8781,"W+C_P+FP(20,2,12,14,8; S=205)",0.1829,0.0488,p90 x2
+extrapolated,"op, joint p10/p50/p90, gas x1 and x2",extreme,6,p50 x1,"W+C_P+FP(27,3,11,13,16; S=330)",0.3342,"W+C_P+FP(27,3,11,13,8; S=210)",0.1788,0.1006,p90 x2
+measured,"ethereum ERC-4337 operation, floors 64, 40 and 96",ordinary,3,f64,"W+C(18,3,9,18,8; S=180)",0.1125,"W+C(18,3,9,18,8; S=165)",0.1125,0.0337,f96
+measured,"ethereum ERC-4337 operation, floors 64, 40 and 96",high,3,f64,"W+C_P+FP(20,2,12,14,8; S=205)",0.0874,"W+C_P+FP(20,2,12,14,8; S=205)",0.0874,0.0,f40
+measured,"ethereum ERC-4337 operation, floors 64, 40 and 96",extreme,3,f64,"W+C_F+C(27,3,13,11,8; S=195)",0.1711,"W+C_P+FP(27,3,13,11,8; S=195)",0.1095,0.0419,f96
+measured,"ethereum ERC-4337 operation, floors 64 and 40",ordinary,2,f64,"W+C(18,3,9,18,8; S=180)",0.0756,"W+C_F+C(18,3,8,22,8; S=195)",0.0521,0.0123,f40
+measured,"ethereum ERC-4337 operation, floors 64 and 40",high,2,f64,"W+C_P+FP(20,2,12,14,8; S=205)",0.0874,"W+C_F+C(20,2,12,14,8; S=195)",0.0352,0.0352,f40
+measured,"ethereum ERC-4337 operation, floors 64 and 40",extreme,2,f64,"W+C_F+C(27,3,13,11,8; S=195)",0.0422,"W+C_F+C(27,3,13,11,8; S=205)",0.0102,0.0,f40
+measured,"ethereum ERC-4337 operation, floors 40 and 64",ordinary,2,f40,"W+C_F+C(18,3,9,18,4; S=123)",0.1288,"W+C_F+C(18,3,8,22,8; S=195)",0.0521,0.0521,f64
+measured,"ethereum ERC-4337 operation, floors 40 and 64",high,2,f40,"W+C_F+C(20,2,12,14,4; S=132)",0.1706,"W+C_F+C(20,2,12,14,8; S=195)",0.0352,0.0301,f64
+measured,"ethereum ERC-4337 operation, floors 40 and 64",extreme,2,f40,"W+C_F+C(27,3,14,10,4; S=129)",0.1694,"W+C_F+C(27,3,13,11,8; S=205)",0.0102,0.0102,f64
+measured,"ethereum ERC-4337 operation, floors 40, 64 and 96",ordinary,3,f40,"W+C_F+C(18,3,9,18,4; S=123)",0.2704,"W+C(18,3,9,18,8; S=165)",0.1125,0.1119,f96
+measured,"ethereum ERC-4337 operation, floors 40, 64 and 96",high,3,f40,"W+C_F+C(20,2,12,14,4; S=132)",0.2952,"W+C_P+FP(20,2,12,14,8; S=205)",0.0874,0.0874,f96
+measured,"ethereum ERC-4337 operation, floors 40, 64 and 96",extreme,3,f40,"W+C_F+C(27,3,14,10,4; S=129)",0.3695,"W+C_P+FP(27,3,13,11,8; S=195)",0.1095,0.0986,f96
+measured,"ethereum SHA-256, floors 64 and 40",ordinary,2,f64,"W+C_F+C(18,3,8,22,8; S=195)",0.0566,"W+C_F+C(18,3,8,22,8; S=195)",0.0566,0.0,f40
+measured,"ethereum SHA-256, floors 64 and 40",high,2,f64,"W+C_F+C(20,2,12,14,8; S=180)",0.074,"W+C_F+C(20,2,12,14,8; S=205)",0.007,0.0,f40
+measured,"ethereum SHA-256, floors 64 and 40",extreme,2,f64,"W+C_F+C(27,3,13,11,8; S=205)",0.0111,"W+C_F+C(27,3,13,11,8; S=205)",0.0111,0.0,f40
+measured,"ethereum SHA-256, floors 40 and 64",ordinary,2,f40,"W+C_F+C(18,3,9,18,4; S=123)",0.1237,"W+C_F+C(18,3,8,22,8; S=195)",0.0566,0.0566,f64
+measured,"ethereum SHA-256, floors 40 and 64",high,2,f40,"W+C_F+C(20,2,12,14,4; S=132)",0.1508,"W+C_F+C(20,2,12,14,8; S=205)",0.007,0.007,f64
+measured,"ethereum SHA-256, floors 40 and 64",extreme,2,f40,"W+C_F+C(27,3,14,10,4; S=129)",0.1923,"W+C_F+C(27,3,13,11,8; S=205)",0.0111,0.0111,f64
+measured,"ethereum SHA-256, floors 40, 64 and 96",ordinary,3,f40,"W+C_F+C(18,3,9,18,4; S=123)",0.247,"W+C(18,3,9,18,8; S=180)",0.0821,0.0821,f96
+measured,"ethereum SHA-256, floors 40, 64 and 96",high,3,f40,"W+C_F+C(20,2,12,14,4; S=132)",0.3481,"W+C_P+FP(20,2,12,14,8; S=205)",0.0968,0.0968,f96
+measured,"ethereum SHA-256, floors 40, 64 and 96",extreme,3,f40,"W+C_F+C(27,3,14,10,4; S=129)",0.4324,"W+C_P+FP(27,3,13,11,8; S=190)",0.1281,0.1233,f96
+measured,"ethereum ERC-4337 transaction, floors 40 and 64",ordinary,2,f40,"W+C_F+C(18,3,9,18,4; S=123)",0.0549,"W+C_F+C(18,3,8,22,8; S=195)",0.0467,0.0467,f64
+measured,"ethereum ERC-4337 transaction, floors 40 and 64",high,2,f40,"W+C_F+C(20,2,12,14,4; S=132)",0.1271,"W+C_F+C(20,2,12,14,8; S=205)",0.0055,0.0055,f64
+measured,"ethereum ERC-4337 transaction, floors 40 and 64",extreme,2,f40,"W+C_F+C(27,3,14,10,4; S=129)",0.1085,"W+C_F+C(27,3,11,13,8; S=210)",0.0041,0.0041,f64
+measured,"ethereum ERC-4337 transaction, floors 40, 64 and 96",ordinary,3,f40,"W+C_F+C(18,3,9,18,4; S=123)",0.2132,"W+C(18,3,9,18,8; S=180)",0.0678,0.0678,f96
+measured,"ethereum ERC-4337 transaction, floors 40, 64 and 96",high,3,f40,"W+C_F+C(20,2,12,14,4; S=132)",0.2888,"W+C_P+FP(20,2,12,14,8; S=205)",0.0765,0.0765,f96
+measured,"ethereum ERC-4337 transaction, floors 40, 64 and 96",extreme,3,f40,"W+C_F+C(27,3,14,10,4; S=129)",0.3617,"W+C_P+FP(27,3,13,11,8; S=190)",0.1072,0.1002,f96
+measured,"ethereum Keccak, floors 40 and 64",ordinary,2,f40,"W+C_P+FP(18,3,8,22,8; S=195)",0.1343,"W+C_P+FP(18,3,8,22,8; mmax=135)",0.0952,0.079,f64
+measured,"ethereum Keccak, floors 40 and 64",high,2,f40,"W+C_P+FP(20,2,12,14,8; S=205)",0.0831,"W+C_P+FP(20,2,12,14,8; S=165)",0.0831,0.0743,f64
+measured,"ethereum Keccak, floors 40 and 64",extreme,2,f40,"W+C_P+FP(27,3,11,13,8; S=210)",0.1321,"W+C_P+FP(27,3,11,13,16; S=330)",0.0772,0.0772,f64
+measured,"op, joint p10/p50/p90",ordinary,3,p50,"W+C_P+FP(20,4,9,16,16; S=294)",0.2006,"W+C_P+FP(18,3,8,22,8; mmax=135)",0.105,0.0622,p90
+measured,"op, joint p10/p50/p90",high,3,p50,"W+C_P+FP(24,3,10,14,32; S=563)",0.3705,"W+C_P+FP(20,2,12,14,8; mmax=131)",0.1462,0.0542,p90
+measured,"op, joint p10/p50/p90",extreme,3,p50,"W+C_P+FP(27,3,11,13,16; S=330)",0.0648,"W+C_P+FP(27,3,11,13,16; S=330)",0.0648,0.0,p90
+measured,"op, joint p10/p50/p90 and mean",ordinary,4,p50,"W+C_P+FP(20,4,9,16,16; S=294)",0.3726,"W+C_P+FP(18,3,8,22,8; S=195)",0.1347,0.0854,mean
+measured,"op, joint p10/p50/p90 and mean",high,4,p50,"W+C_P+FP(24,3,10,14,32; S=563)",0.5795,"W+C_P+FP(20,2,12,14,8; S=205)",0.159,0.053,mean
+measured,"op, joint p10/p50/p90 and mean",extreme,4,p50,"W+C_P+FP(27,3,11,13,16; S=330)",0.1511,"W+C_F+C(27,3,12,12,16; S=330)",0.1216,0.064,mean
+measured,"arbitrum, joint p10/p50/p90 and mean",ordinary,4,p50,"W+C_F+C(18,3,9,18,4; S=123)",0.0,"W+C_F+C(18,3,9,18,4; S=123)",0.0,0.0,p10
+measured,"arbitrum, joint p10/p50/p90 and mean",high,4,p50,"W+C_F+C(20,2,12,14,4; S=132)",0.0,"W+C_F+C(20,2,12,14,4; S=132)",0.0,0.0,p10
+measured,"arbitrum, joint p10/p50/p90 and mean",extreme,4,p50,"W+C_F+C(27,3,14,10,4; S=129)",0.0,"W+C_F+C(27,3,14,10,4; S=129)",0.0,0.0,p10
+measured,"arbitrum, joint p10/p50/p90",ordinary,3,p50,"W+C_F+C(18,3,9,18,4; S=123)",0.0,"W+C_F+C(18,3,9,18,4; S=123)",0.0,0.0,p10
+measured,"arbitrum, joint p10/p50/p90",high,3,p50,"W+C_F+C(20,2,12,14,4; S=132)",0.0,"W+C_F+C(20,2,12,14,4; S=132)",0.0,0.0,p10
+measured,"arbitrum, joint p10/p50/p90",extreme,3,p50,"W+C_F+C(27,3,14,10,4; S=129)",0.0,"W+C_F+C(27,3,14,10,4; S=129)",0.0,0.0,p10
+measured,"polygon, floors 0 and 40",ordinary,2,f0,"W+C_F+C(18,3,9,18,4; S=123)",0.0,"W+C_F+C(18,3,9,18,4; S=123)",0.0,0.0,f0
+measured,"polygon, floors 0 and 40",high,2,f0,"W+C_F+C(20,2,12,14,4; S=132)",0.0,"W+C_F+C(20,2,12,14,4; S=132)",0.0,0.0,f0
+measured,"polygon, floors 0 and 40",extreme,2,f0,"W+C_F+C(27,3,14,10,4; S=129)",0.0,"W+C_F+C(27,3,14,10,4; S=129)",0.0,0.0,f0

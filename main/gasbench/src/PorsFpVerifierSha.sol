@@ -19,9 +19,13 @@ contract PorsFpVerifierSha {
     uint256 public immutable SIGLEN;
 
     constructor(uint256 h, uint256 d, uint256 a, uint256 k, uint256 lgw, uint256 mmax, uint256 swn) {
-        require(h % d == 0 && lgw >= 4 && lgw <= 8 && k <= 32 && h <= 64, "params");
+        require(h % d == 0 && lgw >= 2 && lgw <= 8 && k <= 32 && h <= 64, "params");
+        // at least one revealed index, a >= 1 and a <= 20 before the shift (so t cannot wrap), t >= 2k,
+        // an ADRS-sized layer height and a reachable target sum
+        require(k >= 1 && a >= 1 && a <= 20 && h / d >= 1 && h / d <= 32 && d <= 255, "insecure");
         uint256 t = k << a;
-        require(t <= (1 << 20), "t");
+        require(t <= (1 << 20) && t >= 2 * k, "t");
+        require(swn <= ((128 + lgw - 1) / lgw) * ((1 << lgw) - 1), "swn");
         uint256 b;
         while ((1 << b) < t) b++;
         uint256 l = (128 + lgw - 1) / lgw;
@@ -103,6 +107,7 @@ contract PorsFpVerifierSha {
                     mstore(0xe40, shl(224, have))
                     if iszero(staticcall(gas(), 0x02, 0xe00, 68, add(0xe60, shl(5, have)), 0x20)) { revert(0, 0) }
                     have := add(have, 1)
+                    if gt(have, 100) { revert(0, 0) }   // hard cap on the H_msg stream (buffer below 0x2000)
                 }
                 let v := bits(pos, p_b)
                 pos := add(pos, p_b)

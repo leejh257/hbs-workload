@@ -9,7 +9,7 @@ Output (CSV in --out):
   activity_multiplier.csv   multiplier and share of keys with replacements by activity class
   coverage_by_activity.csv  share of used nonces visible in the public mempool (nonce-gap method)
   extra_tail.csv            keys with at least 1, 10, 100, 1000 extra signatures
-  top_extra_keys.csv        100 keys with the most extra signatures
+  top_extra_keys.csv        100 keys with the most extra signatures (ranks, no addresses)
 
 Definitions follow the pilot (pilot/scripts). Replacements are distinct hashes that share
 (sender, nonce). Pairs first seen on the first or last day are dropped from the multiplier
@@ -142,8 +142,9 @@ SELECT count(*) FILTER (WHERE extra_signatures >= 1)    AS keys_extra_ge1,
 FROM per_key""", "extra_tail.csv")
 
 save("""
-SELECT * FROM per_key WHERE extra_signatures > 0
-ORDER BY extra_signatures DESC LIMIT 100""", "top_extra_keys.csv", show=False)
+SELECT row_number() OVER (ORDER BY extra_signatures DESC) AS rank, landed_tx, signatures, extra_signatures
+FROM per_key WHERE extra_signatures > 0
+ORDER BY extra_signatures DESC LIMIT 100""", "top_extra_keys.csv", show=False)   # no addresses: aggregate data only
 
 step("coverage (nonce-gap method, all days)")
 con.execute("""

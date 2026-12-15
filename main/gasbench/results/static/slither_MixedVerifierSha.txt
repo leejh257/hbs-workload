@@ -1,0 +1,67 @@
+'/tmp/solcbin/solc --version' running
+'/tmp/solcbin/solc MixedVerifierSha.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --via-ir --optimize --evm-version prague --allow-paths .,/tmp/sl' running
+Compilation warnings/errors on MixedVerifierSha.sol:
+Warning: This declaration shadows a builtin symbol.
+  --> MixedVerifierSha.sol:51:21:
+   |
+51 |     function verify(bytes calldata msg, bytes calldata sig, bytes32 pkSeed, bytes32 pkRoot) external view returns (bool ok) {
+   |                     ^^^^^^^^^^^^^^^^^^
+
+
+
+Detector: incorrect-shift
+MixedVerifierSha.verify(bytes,bytes,bytes32,bytes32) (MixedVerifierSha.sol#51-265) contains an incorrect shift operation: idx_verify_asm_0 = mload(uint256)(0xe60) >> 192 & 1 << p_h - 1 (MixedVerifierSha.sol#111)
+MixedVerifierSha.verify(bytes,bytes,bytes32,bytes32) (MixedVerifierSha.sol#51-265) contains an incorrect shift operation: leaf_verify_asm_0 = idx_verify_asm_0 & 1 << p_hp - 1 (MixedVerifierSha.sol#113)
+MixedVerifierSha.verify(bytes,bytes,bytes32,bytes32) (MixedVerifierSha.sol#51-265) contains an incorrect shift operation: wm1_verify_asm_0 = 1 << lgw_verify_asm_0 - 1 (MixedVerifierSha.sol#213)
+MixedVerifierSha.verify(bytes,bytes,bytes32,bytes32) (MixedVerifierSha.sol#51-265) contains an incorrect shift operation: leaf_verify_asm_0 = tree_verify_asm_0 & 1 << p_hp - 1 (MixedVerifierSha.sol#260)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-shift-in-assembly
+
+Detector: divide-before-multiply
+MixedVerifierSha.constructor(uint256,uint256,uint256,uint256,uint256[],uint256,uint256[],uint256) (MixedVerifierSha.sol#23-49) performs a multiplication on the result of a division:
+	- len += 0 + 16 * (l1 + l2) + 16 * (h / d) (MixedVerifierSha.sol#45)
+MixedVerifierSha.constructor(uint256,uint256,uint256,uint256,uint256[],uint256,uint256[],uint256) (MixedVerifierSha.sol#23-49) performs a multiplication on the result of a division:
+	- len += 4 + 16 * (l1 + l2) + 16 * (h / d) (MixedVerifierSha.sol#45)
+MixedVerifierSha.constructor(uint256,uint256,uint256,uint256,uint256[],uint256,uint256[],uint256) (MixedVerifierSha.sol#23-49) performs a multiplication on the result of a division:
+	- l1 = 128 / lg (MixedVerifierSha.sol#36)
+	- x = l1 * ((1 << lg) - 1) (MixedVerifierSha.sol#39)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#divide-before-multiply
+
+Detector: uninitialized-local
+MixedVerifierSha.constructor(uint256,uint256,uint256,uint256,uint256[],uint256,uint256[],uint256).l2 (MixedVerifierSha.sol#37) is a local variable never initialized
+MixedVerifierSha.constructor(uint256,uint256,uint256,uint256,uint256[],uint256,uint256[],uint256).cfg (MixedVerifierSha.sol#30) is a local variable never initialized
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#uninitialized-local-variables
+
+Detector: shadowing-builtin
+MixedVerifierSha.verify(bytes,bytes,bytes32,bytes32).msg (MixedVerifierSha.sol#51) (local variable) shadows built-in symbol"
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#builtin-symbol-shadowing
+
+Detector: assembly
+MixedVerifierSha.verify(bytes,bytes,bytes32,bytes32) (MixedVerifierSha.sol#51-265) uses assembly
+	- INLINE ASM (MixedVerifierSha.sol#61-264)
+MixedVerifierSha.verify.asm_0.th() (MixedVerifierSha.sol#62-65) uses assembly
+	- INLINE ASM (MixedVerifierSha.sol#62-65)
+MixedVerifierSha.verify.asm_0.chain() (MixedVerifierSha.sol#66-74) uses assembly
+	- INLINE ASM (MixedVerifierSha.sol#66-74)
+MixedVerifierSha.verify.asm_0.auth() (MixedVerifierSha.sol#75-88) uses assembly
+	- INLINE ASM (MixedVerifierSha.sol#75-88)
+MixedVerifierSha.verify.asm_0.bits() (MixedVerifierSha.sol#89-91) uses assembly
+	- INLINE ASM (MixedVerifierSha.sol#89-91)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
+
+Detector: cyclomatic-complexity
+MixedVerifierSha.verify(bytes,bytes,bytes32,bytes32) (MixedVerifierSha.sol#51-265) has a high cyclomatic complexity (30).
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#cyclomatic-complexity
+
+Detector: naming-convention
+Variable MixedVerifierSha.H (MixedVerifierSha.sol#11) is not in mixedCase
+Variable MixedVerifierSha.D (MixedVerifierSha.sol#12) is not in mixedCase
+Variable MixedVerifierSha.HP (MixedVerifierSha.sol#13) is not in mixedCase
+Variable MixedVerifierSha.K (MixedVerifierSha.sol#14) is not in mixedCase
+Variable MixedVerifierSha.T (MixedVerifierSha.sol#15) is not in mixedCase
+Variable MixedVerifierSha.B (MixedVerifierSha.sol#16) is not in mixedCase
+Variable MixedVerifierSha.LCFG (MixedVerifierSha.sol#17) is not in mixedCase
+Variable MixedVerifierSha.MMAX (MixedVerifierSha.sol#18) is not in mixedCase
+Variable MixedVerifierSha.SWN (MixedVerifierSha.sol#19) is not in mixedCase
+Variable MixedVerifierSha.SIGLEN (MixedVerifierSha.sol#20) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+MixedVerifierSha.sol analyzed (1 contracts with 102 detectors), 26 result(s) found

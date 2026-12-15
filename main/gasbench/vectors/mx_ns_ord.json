@@ -1,0 +1,1 @@
+{"h": 20, "d": 4, "a": 9, "k": 16, "siglen": 5608, "mmax": 113, "family": "W+C_P+FP mixed", "base_w": 16, "layers": [["WOTS+", 4], ["WOTS+", 4], ["WOTS+C", 16], ["WOTS+C", 16]], "lgws": [2, 2, 4, 4], "kinds": 12, "swns": [0, 0, 240, 240], "name": "mx_ns_ord", "pk_seed": "a71b525146e90a21aec9c8f786585605", "pk_root": "bfc97e1c035ffe4580463c1f73da439a", "msgs": [], "sigs": []}

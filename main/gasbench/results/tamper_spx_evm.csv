@@ -1,0 +1,11 @@
+field,rejected
+"randomizer",32
+"FORS leaf secret",32
+"FORS authentication node",32
+"WOTS chain value",32
+"hypertree authentication node",32
+"signature shortened",16
+"signature lengthened",16
+"message",16
+"PK.seed",16
+"PK.root",16

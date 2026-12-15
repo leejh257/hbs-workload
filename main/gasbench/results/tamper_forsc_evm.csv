@@ -1,0 +1,18 @@
+field,rejected
+"randomizer",160
+"FORS leaf secret (first tree)",160
+"FORS auth node (first tree)",160
+"FORS leaf secret (last tree)",160
+"FORS auth node (last tree)",160
+"WOTS+C counter (first layer)",160
+"chain value (first layer)",160
+"hypertree auth node (first layer)",160
+"WOTS+C counter (last layer)",160
+"chain value (last layer)",160
+"hypertree auth node (last layer)",160
+"last byte",160
+"message",160
+"signature one byte short",160
+"signature one byte long",160
+"FORS+C randomizer not ground",48
+"WOTS+C digit sum not the target",16

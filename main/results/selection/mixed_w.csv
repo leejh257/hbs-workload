@@ -1,0 +1,22 @@
+cls,test,scenario,best_uniform,best_mixed,mixed_gain,best_uniform_set,best_mixed_set
+ordinary,single price,bitcoin,4480.0,5248.0,0.0,,
+ordinary,single price,op p50,5134.302360151284,6100.7884082833925,0.0,,
+ordinary,single price,op p90,10476.016559564338,10555.158006808124,0.0,,
+ordinary,single price,op mean,15133.056854403483,14909.06393196695,0.0148,,
+ordinary,single price,ethereum,20704.2578125,20267.16118905457,0.02111,,
+ordinary,minimax regret,op p10-p90,0.1348,0.1348,0.0,"W+C_P+FP(18,3,8,22,8; S=195)","W+C_P+FP(18,3,8,22,8; S=195)"
+ordinary,minimax regret,op p10-mean,0.1749,0.1749,0.0,"W+C_P+FP(18,3,8,22,8; S=195)","W+C_P+FP(18,3,8,22,8; S=195)"
+high,single price,bitcoin,3492.0,3936.0,0.0,,
+high,single price,op p50,4239.901892997622,4524.177549144167,0.0,,
+high,single price,op p90,8179.160018285773,8576.91616847771,0.0,,
+high,single price,op mean,11953.244333282903,12029.823212268166,0.0,,
+high,single price,ethereum,16484.4453125,16268.334393997342,0.01311,,
+high,minimax regret,op p10-p90,0.1463,0.1463,0.0,"W+C_P+FP(20,2,12,14,8; mmax=131)","W+C_P+FP(20,2,12,14,8; mmax=131)"
+high,minimax regret,op p10-mean,0.1591,0.1591,0.0,"W+C_P+FP(20,2,12,14,8; S=205)","W+C_P+FP(20,2,12,14,8; S=205)"
+extreme,single price,bitcoin,3792.0,4184.0,0.0,,
+extreme,single price,op p50,4456.6289514120845,4748.4972970592435,0.0,,
+extreme,single price,op p90,9218.292373199274,9755.496014384269,0.0,,
+extreme,single price,op mean,13653.74768464311,13720.492330298286,0.0,,
+extreme,single price,ethereum,19009.203125,18599.981287994684,0.02153,,
+extreme,minimax regret,op p10-p90,0.0842,0.0842,0.0,"W+C_P+FP(27,3,11,13,16; S=330)","W+C_P+FP(27,3,11,13,16; S=330)"
+extreme,minimax regret,op p10-mean,0.1214,0.1214,0.0,"W+C_F+C(27,3,12,12,16; S=330)","W+C_F+C(27,3,12,12,16; S=330)"

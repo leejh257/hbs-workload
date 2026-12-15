@@ -54,4 +54,7 @@ contract GasTest {
     function test_eth_extreme() public { _run("eth_extreme", false); _run("eth_extreme", true); }
     function test_slh_dsa_128f() public { _run("slh_dsa_128f", false); _run("slh_dsa_128f", true); }
     function test_slh_dsa_128s() public { _run("slh_dsa_128s", false); _run("slh_dsa_128s", true); }
+    function test_spx_h_best() public { _run2("spx_h_best", false, true); }
+    function test_spx_ord_alt() public { _run2("spx_ord_alt", false, true); }
+    function test_spx_x_alt() public { _run2("spx_x_alt", false, true); }
 }
