@@ -3,11 +3,11 @@ Arbitrum L1 price x1,ordinary,True,0.0,W+C_F+C,18,3,9,18,4
 Arbitrum L1 price x1,high,True,0.0,W+C_F+C,20,2,12,14,4
 Arbitrum L1 price x1,extreme,True,0.0,W+C_F+C,27,3,14,10,4
 Arbitrum L1 price x10,ordinary,True,0.0,W+C_F+C,18,3,9,18,4
-Arbitrum L1 price x10,high,False,0.0012,W+C_F+C,20,2,12,14,8
-Arbitrum L1 price x10,extreme,False,0.004,W+C_F+C,27,3,11,13,8
-Arbitrum L1 price x100,ordinary,False,0.0076,W+C_F+C,18,3,8,22,8
-Arbitrum L1 price x100,high,False,0.0485,W+C_F+C,20,2,12,14,8
-Arbitrum L1 price x100,extreme,False,0.0575,W+C_F+C,27,3,13,11,8
+Arbitrum L1 price x10,high,True,0.0,W+C_F+C,20,2,12,14,4
+Arbitrum L1 price x10,extreme,False,0.0004,W+C_F+C,27,3,11,13,8
+Arbitrum L1 price x100,ordinary,False,0.0054,W+C_F+C,18,3,8,22,8
+Arbitrum L1 price x100,high,False,0.0465,W+C_F+C,20,2,12,14,8
+Arbitrum L1 price x100,extreme,False,0.055,W+C_F+C,27,3,13,11,8
 Polygon with EIP-7623 floor,ordinary,True,0.0,W+C_F+C,18,3,9,18,4
 Polygon with EIP-7623 floor,high,True,0.0,W+C_F+C,20,2,12,14,4
 Polygon with EIP-7623 floor,extreme,True,0.0,W+C_F+C,27,3,14,10,4

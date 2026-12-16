@@ -1,0 +1,4 @@
+set,valid_gas,reject_gas_before,ratio_before,reject_gas,ratio
+nb2_fc_27_3_13_11_8_S195,241666,277690,1.151,186790,0.773
+s_fc_ord4,232205,253847,1.089,185832,0.8
+s_wc_ord8,274034,304903,1.114,215387,0.786

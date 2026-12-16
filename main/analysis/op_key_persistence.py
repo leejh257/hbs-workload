@@ -30,7 +30,9 @@ for cls, rp in RHO_P.items():
     for col in ("keys", "txs2"):
         n = d[col].sum()
         rows.append(dict(cls=cls, rho_P=rp, weight=col, same_side=d[col][a1 == a2].sum() / n,
-                         above_both=d[col][a1 & a2].sum() / n, above_w1=d[col][a1].sum() / n, above_w2=d[col][a2].sum() / n))
+                         above_both=d[col][a1 & a2].sum() / n, above_w1=d[col][a1].sum() / n, above_w2=d[col][a2].sum() / n,
+                         same_side_indep=(d[col][a1].sum() / n) * (d[col][a2].sum() / n)
+                         + (1 - d[col][a1].sum() / n) * (1 - d[col][a2].sum() / n)))
 out = pd.DataFrame(rows)
 # Spearman over keys from the binned data: expand by key counts (bins as ranks)
 rep = np.repeat(np.arange(len(d)), d["keys"].values)

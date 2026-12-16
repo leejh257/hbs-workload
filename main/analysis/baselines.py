@@ -52,6 +52,7 @@ def from_cand(name, r):
     return dict(name=name, **{c: r[c] for c in keep if c in r.index})
 
 
+REC = pd.read_csv(S.ROOT / "results" / "sensitivity" / "recommended.csv").set_index("cls")   # analysis/robustness.py
 rows = []
 for cl in S.CLASSES:
     C = S.cand[(S.cand["class"] == cl) & (S.cand.sec_at_10x >= 100)]
@@ -60,7 +61,12 @@ for cl in S.CLASSES:
     so = C.sort_values(["size", "sv"]).iloc[0]
     fips = C[C.family == "SPX"]
     fips = fips.loc[S.best(S.eth_ref(fips), fips)]
-    df = pd.DataFrame([from_cand("selected for Ethereum", sel), from_cand("selected for OP Mainnet (median)", selop),
+    k_ = REC.loc[cl]
+    rec = C[(C.family == k_.family) & (C.h == k_.h) & (C.d == k_.d) & (C.a == k_.a) & (C.k == k_.k) & (C.w == k_.w)
+            & (C.swn == k_.swn)]
+    assert len(rec) == 1 and S.label(rec.iloc[0]) == k_.label, (cl, len(rec))
+    rec = rec.iloc[0]
+    df = pd.DataFrame([from_cand("recommended for Ethereum", rec), from_cand("selected for Ethereum", sel), from_cand("selected for OP Mainnet (median)", selop),
                        from_cand("smallest admissible set", so), from_cand("cheapest SLH-DSA construction", fips)]
                       + [row(n, f, h, d, a, k, w) for n, f, h, d, a, k, w, _ in PUB])
     df["label"] = [S.label(r) for _, r in df.iterrows()]
@@ -72,8 +78,8 @@ for cl in S.CLASSES:
     df["admissible"] = (df.sec_at_mq >= 128) & (df.sec_at_10mq >= 100) & df.meets_signing_bound
     df["measured"] = S.is_measured(df).values
     eth, op = S.eth_ref(df), S.l2_fee(df, "op", "p50")
-    df["eth_vs_selected"] = (eth / eth.iloc[0]).round(3)           # relative to the Ethereum choice
-    df["op_p50_vs_selected"] = (op / op.iloc[1]).round(3)          # relative to the OP Mainnet (median) choice
+    df["eth_vs_selected"] = (eth / eth.iloc[0]).round(3)           # relative to the recommended Ethereum set
+    df["op_p50_vs_selected"] = (op / op.iloc[2]).round(3)          # relative to the OP Mainnet (median) choice
     df["bytes_vs_selected"] = ((df["size"]) / df["size"].iloc[0]).round(3)
     df.insert(0, "cls", cl)
     rows.append(df)

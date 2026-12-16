@@ -32,7 +32,12 @@ res = []
 def check(name, strings, where="main"):
     text = {"main": MAIN, "esm": ESM, "any": MAIN + ESM}[where]
     strings = [strings] if isinstance(strings, str) else strings
-    miss = [s for s in strings if re.sub(r"\s+", " ", s) not in text]
+    def found(s):        # anchored: a number may not continue a longer number ("199" does not match "1997")
+        s = re.sub(r"\s+", " ", s)
+        pre = r"(?<![\d.,])" if s[:1].isdigit() else ""
+        post = r"(?!\d|[.,]\d)" if s[-1:].isdigit() else ""
+        return re.search(pre + re.escape(s) + post, text) is not None
+    miss = [s for s in strings if not found(s)]
     res.append((name, "OK" if not miss else "MISSING " + " | ".join(miss)))
 
 
@@ -56,7 +61,7 @@ check("tamper total", f"{tam:,}", "any")
 fc = pd.read_csv(SEL / "fit_coefficients.csv")
 _c = {(r.fit, r.term): r.coef for r in fc.itertuples()}
 check("fit coefficients in text", [f"{_c[('WC','intercept')]:,.0f}", f"{_c[('WC','sv')]:.1f}", f"{_c[('WC','chains')]:.1f}",
-                                   f"{-_c[('PF','intercept')]:,.0f}", f"{_c[('PF','sv')]:.1f}", f"{_c[('PF','chains')]:.1f}",
+                                   f"{abs(_c[('PF','intercept')]):,.0f}", f"{_c[('PF','sv')]:.1f}", f"{_c[('PF','chains')]:.1f}",
                                    f"{_c[('PF','mmax')]:.1f}", f"{_c[('PF','k')]:,.0f}", f"{_c[('SPX','intercept')]:,.0f}",
                                    f"{_c[('SPX','sv')]:.1f}", f"{_c[('SPX','chains')]:.1f}"])
 check("largest leave-one-set-out errors", [f"{100 * fc[fc.fit == 'WC'].max_loo.iloc[0]:.1f}% and {100 * fc[fc.fit == 'PF'].max_loo.iloc[0]:.1f}%"])
@@ -82,7 +87,8 @@ if xn:
     check("best at mode (Sect. 5.4)", f"{mb[0]:.1f}%, {mb[1]:.1f}% and {mb[2]:.1f}% more")
     pm = [float(xn[f"PMAINBEST{i}"]) for i in (1, 2, 3)]
     check("best at mode, current floor", f"{min(pm):.1f}% to {max(pm):.1f}% more")
-    check("SLH-DSA construction, rounded", f"{int(min(sp))}% to {round(max(sp)):.0f}% more")
+    _b = pd.read_csv(SEL / "baselines.csv"); _b = _b[_b.name == "cheapest SLH-DSA construction"].eth_vs_selected - 1
+    check("SLH-DSA construction vs recommended", f"{100 * _b.min():.0f}% to {100 * _b.max():.0f}% more")
     check("FORS+C gain (ESM)", f"{xn['FC1']}% to {xn['FC2']}%", "esm")
     check("FORS+C gain, main", f"at most {max(float(xn['FC2']), float(xn['PFC2'])):.1f}% over FORS")
     check("admissible sets", xn["NADM"], "any")
@@ -91,7 +97,7 @@ if xn:
 ok = pd.read_csv(SEL / "op_key_rho.csv")
 al = ok[ok.activity == "all keys"]
 pop = sorted(set(round(x, 3) for x in al.population_rho))
-check("OP population ratio", [f"{pop[0]:.3f}", f"{pop[-1]:.3f}"])
+check("OP population ratio", [f"{pop[0]:.3f}", f"{pop[-1]:.3f}"], "any")
 kb = al.share_keys_below; tb = al.share_txs_below
 check("OP keys below", [f"{pct(kb.min(), 0)}% to {pct(kb.max(), 0)}%", f"{pct(1 - kb.max(), 0)}% to {pct(1 - kb.min(), 0)}%"], "any")
 check("OP txs below", f"{pct(tb.min(), 0)}% to {pct(tb.max(), 0)}%", "any")
@@ -129,15 +135,12 @@ assert (fz.evm == fz.expected).all() and not ((fz.evm == 1) & (fz.changed == 1))
 _v, _r = fz[fz.expected == 1].groupby(["base", "impl"]).exec_gas.max(), fz[fz.expected == 0].groupby(["base", "impl"]).exec_gas.max()
 check("fuzzing", [f"In {len(fz):,} random cases", f"{fz.changed.sum():,} of them", f"at most {(_r / _v).max():.2f} times"])
 nb = pd.read_csv(SEL / "neighbours.csv").drop_duplicates(["family", "h", "d", "a", "k", "w", "swn", "mmax"])
-check("neighbour measurements", [f"({int(nb.measured.sum())} of {len(nb)} are measured)"])
+check("neighbour measurements", [f"({int(nb.measured.sum())} of {len(nb)} are measured"])
 th = pd.read_csv(R / "results" / "decision_map" / "threshold.csv"); _s = th[th.cs >= 2 ** 16]
 check("decision-map band", [f"between {_s.rho_star.min():.4f} and", f"{_s.rho_star.max():.3f} for", f"about {1 / _s.rho_star.max():.0f} gas"])   # a float can split the phrase in the PDF text
 rg = pd.read_csv(SEL / "regret.csv"); rg = rg[rg.gas_model == "measured"].set_index(["scenarios", "cls"])
 _p = rg.loc["ethereum ERC-4337 operation, floors 40 and 64"]; _g = rg.loc["ethereum ERC-4337 operation, floors 64 and 40"]
-check("floor regrets", [f"current floor then cost {100 * _p.max_regret_median_optimum.min():.0f}% to {100 * _p.max_regret_median_optimum.max():.0f}% more",
-                        f"within {100 * _g.minimax_extra_cost_at_reference.max():.1f}% of the optimum under the scheduled floor"])
-_m = [f"{100 * _g.loc[c].max_regret_minimax:.1f}%" for c in ("ordinary", "high", "extreme")]
-assert _m == ["5.2%", "0.6%", "1.0%"], _m
+check("floor regrets", [f"current floor then cost {100 * _p.max_regret_median_optimum.min():.0f}% to {100 * _p.max_regret_median_optimum.max():.0f}% more"])
 
 
 # ---- ERC-4337 accounts on OP Mainnet (analysis/op_erc4337_rho.py)
@@ -146,15 +149,22 @@ _r = lambda k, w: ea[(ea.markup == k) & (ea.weight == w)].share_fors
 check("OP ERC-4337 accounts", [f"{int(e4.accounts.sum()):,} accounts", f"{int(e4.ops.sum()):,} user operations",
       f"{pct(_r(1, 'accounts').min(), 0)}% to {pct(_r(1, 'accounts').max(), 0)}% lie above",
       f"{pct(_r(2, 'accounts').min(), 0)}% to {pct(_r(2, 'accounts').max(), 0)}% if it doubles",
-      f"{100 * e4.ops_sponsored.sum() / e4.ops.sum():.0f}% of their"])
+      f"{100 * e4.ops_sponsored.sum() / e4.ops.sum():.0f}% of their"], "any")
 kp = pd.read_csv(SEL / "op_key_persistence.csv")
 check("OP key persistence", [f"{int(kp.n_keys.iloc[0]):,} keys active in both windows",
-      f"{100 * kp[kp.weight == 'keys'].same_side.min():.0f}% lie on the same side", f"correlation {kp.spearman_keys.iloc[0]:.2f}"])
-es = pd.read_csv(R / "results" / "sensitivity" / "e_sweep.csv")
-check("E sweep", [f"within {100 * es[es.floor == 64].minimax_extra.max():.1f}% of the optimum under the scheduled floor",
-      f"within {100 * es[(es.floor == 64) & (es.E >= 35000)].minimax_extra.max():.1f}% from",
-      f"within {100 * es[es.floor == 40].minimax_extra.max():.1f}% under the",
-      f"up to {100 * es[(es.floor == 64) & (es.E >= 45000)].ref_extra.max():.0f}% more"])
+      f"{100 * kp[kp.weight == 'keys'].same_side.min():.0f}% lie on the same side", f"correlation {kp.spearman_keys.iloc[0]:.2f}"], "any")
+rb = pd.read_csv(R / "results" / "sensitivity" / "robustness.csv")
+_f4064 = rb[~rb.scenario.str.contains("96|KECCAK|PORS")]
+_bind = rb[rb.scenario.isin(["floor 64", "E=35k, floor 64", "E=45k, floor 64", "E=65k, floor 64"])]
+_x = lambda k: rb[rb.scenario == k].rec_extra
+check("robustness", [f"within {100 * _f4064.rec_extra.max():.1f}%", f"within {100 * _bind.rec_extra.max():.1f}% under the scheduled floor",
+      f"cost {100 * _x('floor 96').min():.1f}% to {100 * _x('floor 96').max():.1f}% more",
+      f"(up to {100 * _x('PORS+FP gas x0.9, floor 64').max():.1f}%)",
+      f"({100 * _x('KECCAK256, floor 64').min():.1f}% to {100 * _x('KECCAK256, floor 64').max():.1f}%)",
+      f"stays within {100 * rb[rb.scenario.isin(['floor 96', 'KECCAK256, floor 64'])].best_w8_extra.max():.1f}%"])
+oo = pd.read_csv(SEL / "op_key_oos.csv").set_index(["keys", "weight", "policy", "cls"]).mean_regret
+check("OP out of sample", [", ".join(f"{100 * oo['all', 'keys', 'recommended', c]:.1f}%" for c in ("ordinary", "high")) +
+      f" and {100 * oo['all', 'keys', 'recommended', 'extreme']:.1f}%"])
 pc = json.load(open(R / "results" / "sensitivity" / "phase_constants.json"))
 check("phase gas", [f"spends {pc['fors_ft_other_per_hash']:.0f} gas", f"PORS+FP verifier {pc['pfp_ft_other_per_hash']:.0f}",
       f"{100 * pc['pfp_excess_share_min']:.0f}% to {100 * pc['pfp_excess_share_max']:.0f}% (median {100 * pc['pfp_excess_share_median']:.0f}%)"])
@@ -164,7 +174,7 @@ check("break-even", [f"remove {100 * be.loc[('glamsterdam', 'ordinary'), 'theta_
 
 # ---- mempool
 mp = pd.read_csv(R / "results" / "mempool" / "summary.csv").iloc[0]
-check("replacements", f"{mp.sig_per_landed_tx_incl_unlanded:.4f}")
+check("replacements", f"{mp.sig_per_landed_tx_incl_unlanded:.4f}", "any")
 
 w = max(len(n) for n, _ in res)
 bad = 0

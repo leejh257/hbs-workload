@@ -1,7 +1,7 @@
 rule,cls,pfp_wins_now,best_pfp_over_best_other,gamma_star,theta_star,fors_like_ratio,hash_only_bound_ratio,leaner_factor,leaner_ratio
-glamsterdam,ordinary,False,1.0732,0.8445,0.781,0.963,0.9554,0.9699,1.0732
-glamsterdam,high,True,0.998,1.0028,0.0,0.9346,0.9252,0.9699,0.9766
-glamsterdam,extreme,False,1.0318,0.9573,0.29,0.9474,0.9474,0.9699,1.0094
-prague,ordinary,False,1.1244,0.8424,0.832,0.9749,0.8716,0.9699,1.1007
-prague,high,False,1.0672,0.9067,0.508,0.9349,0.8231,0.9699,1.0456
-prague,extreme,False,1.0775,0.8944,0.711,0.9685,0.8762,0.9699,1.0555
+glamsterdam,ordinary,False,1.0719,0.8476,0.771,0.9618,0.9537,0.9686,1.0719
+glamsterdam,high,True,0.9991,1.0013,0.0,0.9346,0.9252,0.9686,0.9768
+glamsterdam,extreme,False,1.0305,0.959,0.281,0.9474,0.9474,0.9686,1.0071
+prague,ordinary,False,1.1218,0.845,0.821,0.9735,0.8694,0.9686,1.0971
+prague,high,False,1.0646,0.91,0.493,0.9336,0.8218,0.9686,1.0421
+prague,extreme,False,1.0748,0.8976,0.693,0.9668,0.8745,0.9686,1.0519

@@ -214,6 +214,14 @@ contract PorsFpVerifierShaOpt {
 
             // WOTS+C hypertree
             let wm1 := sub(shl(p_lgw, 1), 1)
+            // masks for the digit sum: at step j, keep the low lgw*2^j bits of every field of width lgw*2^(j+1);
+            // six steps sum up to 64 digits, and l <= 64 because lgw >= 2
+            for { let j := 0 } lt(j, 6) { j := add(j, 1) } {
+                let wd := shl(j, p_lgw)
+                let pat := sub(shl(wd, 1), 1)
+                for { let s := shl(1, wd) } lt(s, 256) { s := shl(1, s) } { pat := or(pat, shl(s, pat)) }
+                mstore(add(0x100, shl(5, j)), pat)
+            }
             for { let layer := 0 } lt(layer, p_d) { layer := add(layer, 1) } {
                 let hi := or(or(shl(168, layer), shl(104, tree)), shl(64, leaf))
                 // digest = SHA-256(seed | pad | ADRS(type 7) | node | ctr), untruncated
@@ -223,13 +231,28 @@ contract PorsFpVerifierShaOpt {
                 if iszero(staticcall(gas(), 0x02, 0x400, 106, 0x00, 0x20)) { revert(0, 0) }
                 let dig := mload(0x00)
                 off := add(off, 4)
-                let s := 0
+                // target-sum check before any chain work (a rejected signature costs no chain hashes):
+                // SWAR sum of the l digits with the masks at 0x100..0x1a0
+                {
+                    let x := shr(sub(256, mul(p_l, p_lgw)), dig)
+                    let mk := mload(0x100)
+                    x := add(and(x, mk), and(shr(p_lgw, x), mk))
+                    mk := mload(0x120)
+                    x := add(and(x, mk), and(shr(shl(1, p_lgw), x), mk))
+                    mk := mload(0x140)
+                    x := add(and(x, mk), and(shr(shl(2, p_lgw), x), mk))
+                    mk := mload(0x160)
+                    x := add(and(x, mk), and(shr(shl(3, p_lgw), x), mk))
+                    mk := mload(0x180)
+                    x := add(and(x, mk), and(shr(shl(4, p_lgw), x), mk))
+                    mk := mload(0x1a0)
+                    x := add(and(x, mk), and(shr(shl(5, p_lgw), x), mk))
+                    if iszero(eq(x, p_swn)) { revert(0, 0) }
+                }
                 for { let i := 0 } lt(i, p_l) { i := add(i, 1) } {
                     let dg := and(shr(sub(256, mul(add(i, 1), p_lgw)), dig), wm1)
-                    s := add(s, dg)
                     mstore(add(0x900, shl(4, i)), chain(and(calldataload(add(off, shl(4, i))), TOP), or(hi, shl(32, i)), dg, wm1))
                 }
-                if iszero(eq(s, p_swn)) { revert(0, 0) }
                 off := add(off, shl(4, p_l))
                 mstore(0x440, shl(80, or(hi, shl(96, 1))))
                 mcopy(0x456, 0x900, shl(4, p_l))

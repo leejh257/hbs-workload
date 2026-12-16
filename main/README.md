@@ -50,10 +50,10 @@ export NODE_PATH=$PWD/gasbench/node_modules   # after (cd gasbench && npm instal
 | Paper item | Script | Output |
 |---|---|---|
 | Table 3 (price ratios) | `analysis/selection.py` | `results/selection/chain_rho.csv` |
-| Table 4 (measured gas), ESM Fig. S1 (file Fig2.pdf) | `analysis/measured_table.py`, `analysis/spx_fit.py`, `analysis/make_figures.py` | `results/selection/measured_all.csv`, `Fig2.pdf` |
+| ESM Table S1 (measured gas), ESM Fig. S1 (file Fig2.pdf) | `analysis/measured_table.py`, `analysis/spx_fit.py`, `analysis/make_figures.py` | `results/selection/measured_all.csv`, `Fig2.pdf` |
 | Gas fits (Sect. 4.4, Table S3) | `analysis/forsc_gas.py`, `analysis/pfp_gas.py`, `analysis/spx_fit.py`, `analysis/fit_bootstrap.py` | `results/selection/fit_coefficients.csv` |
-| Table 5, frontier and Fig. 2 (file Fig3.pdf) | `analysis/selection.py`, `analysis/tables_jce.py`, `analysis/make_figures.py` | `hull.csv`, `tab_chains_rows.tex`, `Fig3.pdf` |
-| Table 6 (published sets) | `analysis/baselines.py`, `analysis/tables_jce.py` | `results/selection/baselines.csv` |
+| Table 4 (recommended and selected sets), frontier and Fig. 2 (file Fig3.pdf) | `analysis/selection.py`, `analysis/tables_jce.py`, `analysis/make_figures.py` | `hull.csv`, `tab_chains_rows.tex`, `Fig3.pdf` |
+| Table 6 (published sets, against the recommended set) | `analysis/baselines.py`, `analysis/tables_jce.py` | `results/selection/baselines.csv` |
 | Sect. 6.1 regret, Table S4 | `analysis/selection.py` | `results/selection/regret.csv` |
 | Fit error (Sect. 6.1, Table S15) | `analysis/fit_uncertainty.py`, `analysis/fit_bootstrap.py` | `results/selection/fit_bootstrap_summary.csv` |
 | Certificate and decision map, Fig. 3 (file Fig4.pdf), Table S8 | `analysis/decision_map.py` | `results/decision_map/` |
@@ -70,15 +70,19 @@ export NODE_PATH=$PWD/gasbench/node_modules   # after (cd gasbench && npm instal
 | Bitcoin scenario (ESM Sect. S8) | `analysis/tables_jce.py` | `tab_chains_btc_rows.tex` |
 | All ESM tables | `analysis/esm_tables.py <esm folder>` | `esm_tables.tex` |
 | Near-optimal sets measured (Sect. 6.1, ESM Sect. S6): list, then measure, then compare | `analysis/neighbours.py`, `gasbench/tools/gen_vectors_forsc.py`, `gasbench/tools/gas_forsc_evm.cjs`, `analysis/neighbours_measured.py` | `results/selection/neighbours*.csv`, `gasbench/results/neighbours_evm_gas.csv` (also appended to `forsc_evm_gas.csv`), `handleops_extreme_new.csv` |
-| Differential fuzzing (Sect. 4.3, Table S24) | `gasbench/tools/fuzz_gen.py`, `gasbench/tools/fuzz_evm.cjs`, `analysis/fuzz_table.py` | `gasbench/results/fuzz_evm.csv` |
+| Differential fuzzing (Sect. 4.3, Table S33) | `gasbench/tools/fuzz_gen.py`, `gasbench/tools/fuzz_evm.cjs`, `analysis/fuzz_table.py` | `gasbench/results/fuzz_evm.csv` |
 | Static analysis (ESM Sect. S4) | solc 0.8.28 and Slither, see the file | `gasbench/results/static/SUMMARY.md` |
 | Manual review checklist | | `gasbench/REVIEW_CHECKLIST.md` |
 | Gas by phase from the EVM step trace (Sect. 4.4, ESM Table S25) | `gasbench/tools/phase_gas.cjs`, `analysis/phase_gas.py` | `gasbench/results/phase_gas_*.csv`, `results/sensitivity/phase_gas_sets.csv`, `phase_constants.json` |
 | Break-even of PORS+FP (Sect. 5.3, ESM Table S22) | `analysis/breakeven.py` | `results/sensitivity/breakeven.csv` |
-| Ethereum choice against the gas E counted by the floor rule (Sect. 5.2, ESM Table S27) | `analysis/e_sweep.py` | `results/sensitivity/e_sweep.csv` |
+| Ethereum choice against the gas E counted by the floor rule (Sect. 5.2, ESM Table S28) | `analysis/e_sweep.py` | `results/sensitivity/e_sweep.csv` |
+| Recommended sets and their robustness (Sect. 6.1, Table 5, ESM Table S29) | `analysis/robustness.py` | `results/sensitivity/robustness*.csv`, `recommended.csv` |
+| Adversarial rejection gas (Sect. 4.2, ESM Table S30) | `gasbench/tools/adv_reject_vectors.py`, `gasbench/tools/gas_forsc_evm.cjs` | `gasbench/results/adv_reject.csv` |
+| OP Mainnet out of sample (Sect. 6.4, ESM Table S27) | `analysis/op_key_oos.py` | `results/selection/op_key_oos.csv` |
+| Cost of a WOTS+C counter fault (Sect. 7.2, ESM Sect. S3) | `analysis/counter_fault.py` | `results/sensitivity/counter_fault.csv` |
 | OP Mainnet ERC-4337 accounts and ratio persistence (Sect. 6.4, ESM Tables S24, S26) | `sql/54_op_erc4337_rho.sql`, `sql/56_op_key_persistence.sql`, `analysis/op_erc4337_rho.py`, `analysis/op_key_persistence.py` | `results/selection/op_erc4337_rho.csv`, `op_key_persistence.csv` |
-| Key derivation bound to the parameter set, signature counter (Sect. 4.1, 7.2) | `gasbench/tools/keymgmt.py` (self-test: `python tools/keymgmt.py`) | |
-| A check of 41 groups of numbers quoted in the text (not every number) | `analysis/check_numbers.py MAIN.pdf ESM.pdf` (needs `pdftotext`), `analysis/extra_numbers.py` | `results/selection/extra_numbers.json` |
+| Key derivation bound to the parameter set, signature counter, release check (least WOTS+C counter), gas-limit rule, state bound to key, device and chain (Sect. 4.1, 4.2, 7.2) | `gasbench/tools/keymgmt.py` (self-test: `python tools/keymgmt.py`) | |
+| A check of 42 groups of numbers quoted in the text (not every number) | `analysis/check_numbers.py MAIN.pdf ESM.pdf` (needs `pdftotext`), `analysis/extra_numbers.py` | `results/selection/extra_numbers.json` |
 
 Importing `analysis/selection.py` recomputes and rewrites the files of `results/selection/`; the outputs are
 deterministic.

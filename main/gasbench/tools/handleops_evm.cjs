@@ -59,6 +59,8 @@ const epI = new Interface(EP.abi), accI = new Interface(ACC.abi), tokI = new Int
     return r;
   };
   await call(ep, epI.encodeFunctionData("depositTo", [acc.toString()]), 10n ** 18n);
+  // the beneficiary is an existing account (a bundler's), so paying it is not a new-account transfer (EIP-2929/161)
+  await evm.stateManager.putAccount(createAddressFromString(beneficiary), new Account(0n, 1n));
   const inner = tokI.encodeFunctionData("transfer", [recipient, 10n ** 18n]);
   const callData = accI.encodeFunctionData("execute", [tok.toString(), 0, inner]);
   const vgl = BigInt(j.verification_gas_limit || 3_000_000), cgl = 100_000n, pvg = 100_000n;

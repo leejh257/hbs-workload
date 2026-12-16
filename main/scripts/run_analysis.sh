@@ -7,10 +7,10 @@
 # one at a time.
 set -e
 export PYTHONPATH=analysis:explore
-for s in spx_fit selection sensitivity model_checks decision_map fit_uncertainty "fit_bootstrap 200" baselines \
+for s in spx_fit selection sensitivity robustness model_checks decision_map fit_uncertainty "fit_bootstrap 200" baselines \
          measured_table model_vs_measured mixed_w security_variants op_key_rho op_erc4337_rho op_key_regret impl_sensitivity phase_gas \
-         breakeven e_sweep op_fastlz_check op_key_persistence extra_numbers neighbours fuzz_table tables_jce make_figures \
-         security_uncapped; do
+         breakeven e_sweep op_fastlz_check op_key_persistence op_key_oos extra_numbers neighbours fuzz_table tables_jce make_figures \
+         security_uncapped counter_fault; do
   echo "== $s"; set -- $s; f=$1; shift
   if [ "$f" = fuzz_table ]; then python3 analysis/fuzz_table.py > "${ESM_OUT:-.}/tab_fuzz_rows.tex"; continue; fi
   python3 analysis/$f.py "$@"

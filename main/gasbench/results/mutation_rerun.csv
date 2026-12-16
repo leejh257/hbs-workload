@@ -1,6 +1,14 @@
 verifier,kind,mutation,outcome,by
 PorsFpVerifierSha,check,WOTS+C target sum,killed,tampered signature accepted: pfp_ns_ord 0 WOTS+C digit sum not the target
 ForsCVerifierSha,check,WOTS+C target sum,killed,tampered signature accepted: fcng_ns_fc_ord 0 WOTS+C digit sum not the target
-MixedVerifierSha,check,signature length (only too short rejected),killed,tampered signature accepted: mx_ctl 0 signature one byte long
-MixedVerifierSha,check,root comparison (any non-zero node accepted),does not compile,"No memoryguard was present. Consider using memory-safe assembly only and annotating it via 'assembly (""memory-safe"") { ... }'."
-MixedVerifierSha,check,root comparison (last byte only),does not compile,"No memoryguard was present. Consider using memory-safe assembly only and annotating it via 'assembly (""memory-safe"") { ... }'."
+ForsCVerifierSha,check,WOTS+C digit-sum mask step,killed,valid signature rejected: fc_h16 0
+PorsFpVerifierShaOpt,check,signature length,killed,tampered signature accepted: pfp_dup_ord 0 signature one byte long
+PorsFpVerifierShaOpt,check,index range (v < t),killed,valid signature rejected: pfp_h16 0
+PorsFpVerifierShaOpt,check,Octopus slots exhausted (sibling of a pair),survived,
+PorsFpVerifierShaOpt,check,Octopus slots exhausted (single node),survived,
+PorsFpVerifierShaOpt,check,unused Octopus slots zero,killed,tampered signature accepted: pfp_dup_ord 0 unused auth slot set non-zero
+PorsFpVerifierShaOpt,check,root comparison,killed,tampered signature accepted: pfp_dup_ord 0 chain value (last layer)
+PorsFpVerifierShaOpt,check,WOTS+C target sum,killed,tampered signature accepted: pfp_ns_ord 0 WOTS+C digit sum not the target
+PorsFpVerifierShaOpt,computation,Merkle child order (left child always from signature),killed,valid signature rejected: pfp_dup_ord 0
+PorsFpVerifierShaOpt,computation,hypertree node ADRS type 2 -> 0,killed,valid signature rejected: pfp_dup_ord 0
+PorsFpVerifierShaOpt,computation,WOTS+C digest ADRS type 7 -> 0,killed,valid signature rejected: pfp_dup_ord 0

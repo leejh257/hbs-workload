@@ -41,6 +41,11 @@ def adrs(layer=0, tree=0, typ=0, w1=0, w2=0, w3=0):
 # digit sum is NOT the target, NOSUM_VERIFY makes the verifier skip the target-sum check.
 NOSUM_SIGN = False
 NOSUM_VERIFY = False
+# CHECK_LEAST = True makes verify() also reject a WOTS+C counter that is not the least 32-bit big-endian counter
+# with digit sum S (hypothesis H5, ESM S3). A signer runs this before release: it catches a counter search that
+# skipped a valid counter, which full verification alone does not (the signature is valid but gives a second,
+# incomparable digit vector for the node). Verifiers on chain do not need it.
+CHECK_LEAST = False
 
 class Params:
     def __init__(self, h, d, a, k, w, mmax, swn):
@@ -276,6 +281,9 @@ def verify(P, pk_seed, root, msg, sig):
             ctr = sig[off:off + 4]
             dg = V.digits(V.thc(adrs(layer, tree, 7, leaf), node + ctr))
             if sum(dg) != P.swn and not NOSUM_VERIFY:
+                return False, CALLS
+            if CHECK_LEAST and any(sum(V.digits(V.thc(adrs(layer, tree, 7, leaf), node + c.to_bytes(4, "big")))) == P.swn
+                                   for c in range(int.from_bytes(ctr, "big"))):
                 return False, CALLS
             off += 4
             ends = []

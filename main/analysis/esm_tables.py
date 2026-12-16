@@ -282,7 +282,7 @@ parts.append(table(
 # ---------------------------------------------------------------- S12 mutation
 mu = pd.read_csv(G / "results" / "mutation.csv")
 rr = pd.read_csv(G / "results" / "mutation_rerun.csv")
-VER = {"SlhDsaVerifierSha": "SLH-DSA constr.", "ForsCVerifierSha": "WOTS+C/FORS(+C)", "PorsFpVerifierSha": "WOTS+C/PORS+FP",
+VER = {"SlhDsaVerifierSha": "SLH-DSA constr.", "ForsCVerifierSha": "WOTS+C/FORS(+C)", "PorsFpVerifierSha": "WOTS+C/PORS+FP", "PorsFpVerifierShaOpt": "WOTS+C/PORS+FP, leaner",
        "MixedVerifierSha": "per-layer"}
 rows = []
 for r in mu.itertuples():
@@ -535,7 +535,8 @@ for nm in _show:
     r = g.iloc[0]
     v = json.load(open(G / "vectors" / f"{nm}.json"))
     fam = {"W+C_P+FP": "PORS+FP", "W+C_F+C": "FORS+C"}.get(r.family, "FORS")
-    rows.append(f"{fam} ({v['h']},{v['d']},{v['a']},{v['k']},{v['w']}) & {num(r.total)} & {num(r.other_gas_setup)} & "
+    ext = f"; $S={v['swn']}$" + (f", $m_{{\\max}}={v['mmax']}$" if r.family == "W+C_P+FP" else "")
+    rows.append(f"{fam} ({v['h']},{v['d']},{v['a']},{v['k']},{v['w']}{ext}) & {num(r.total)} & {num(r.other_gas_setup)} & "
                 f"{int(round(r.calls_hmsg))} / {num(r.other_gas_hmsg)} & {int(round(r.calls_ft))} / {num(r.other_gas_ft)} & "
                 f"{num(r.other_gas_ft_tail)} & {int(round(r.calls_ht))} / {num(r.other_gas_ht)} \\\\")
 parts.append(table(
@@ -558,7 +559,8 @@ rows = []
 for c in ("ordinary", "high", "extreme"):
     g = _kp[_kp.cls == c].set_index("weight")
     rows.append(f"{c} & {g.loc['keys', 'rho_P']:.4f} & {100 * g.loc['keys', 'same_side']:.0f} & {100 * g.loc['keys', 'above_both']:.0f} & "
-                f"{100 * g.loc['keys', 'above_w1']:.0f} & {100 * g.loc['keys', 'above_w2']:.0f} & {100 * g.loc['txs2', 'same_side']:.0f} \\\\")
+                f"{100 * g.loc['keys', 'above_w1']:.0f} & {100 * g.loc['keys', 'above_w2']:.0f} & {100 * g.loc['keys', 'same_side_indep']:.0f} & "
+                f"{100 * g.loc['txs2', 'same_side']:.0f} \\\\")
 parts.append(table(
     f"Persistence of per-key price ratios on OP Mainnet: the {int(_kp.n_keys.iloc[0]):,} keys active in both windows (W1 November 2025 "
     "to April 2026, W2 May to October 2026; \\texttt{sql/56\\_op\\_key\\_persistence.sql}, \\texttt{analysis/op\\_key\\_persistence.py}). "
@@ -566,8 +568,24 @@ parts.append(table(
     f"weights keys by their W2 transactions. Rank correlation of $\\rho_{{\\mathrm{{eff}}}}$ between the windows: {_kp.spearman_keys.iloc[0]:.2f}. "
     "A wallet that pays only the layer-2 base fee has a pooled ratio of "
     + " and ".join(f"{r.rho_min_tip_pooled:.1e}" for r in _mt.itertuples()) + " in W1 and W2 (median block "
-    + " and ".join(f"{r.p50:.1e}" for r in _mt.itertuples()) + ").", "tab:s-oppersist", "@{}lrrrrrr@{}",
-    "Class & $\\rho_P$ & Same side & Above both & Above W1 & Above W2 & Same side (txs)", rows))
+    + " and ".join(f"{r.p50:.1e}" for r in _mt.itertuples()) + "). Independent: the same-side share if the two windows were "
+    "independent given the shares above $\\rho_P$ in each.", "tab:s-oppersist", "@{}lrrrrrrr@{}",
+    "Class & $\\rho_P$ & Same side & Above both & Above W1 & Above W2 & Independent & Same side (txs)", rows))
+
+# out of sample: choose in W1, pay in W2 (analysis/op_key_oos.py)
+_oo = pd.read_csv(R / "results" / "selection" / "op_key_oos.csv")
+rows = []
+PN = {"recommended": "Recommended Ethereum set", "pfp_median": "Set optimal at median prices", "switch_w1": "Optimum at the W1 ratio"}
+for grp, gname in (("all", "All keys"), ("below_rho_P_in_W1", "Keys below $\\rho_P$ in W1")):
+    for wt, wname in (("keys", "per key"), ("txs2", "per transaction")):
+        for pol in ("recommended", "pfp_median", "switch_w1"):
+            g = _oo[(_oo["keys"] == grp) & (_oo.weight == wt) & (_oo.policy == pol)].set_index("cls")
+            rows.append(f"{gname}, {wname} & {PN[pol]} & " + " & ".join(f"{100 * g.loc[c, 'mean_regret']:.1f}" for c in ("ordinary", "high", "extreme")) + " \\\\")
+parts.append(table(
+    "Out of sample on OP Mainnet: keys active in both windows choose a set from their W1 ratio, or not at all, and pay "
+    "W2's fee (\\texttt{analysis/op\\_key\\_oos.py}; bins of 0.05 in $\\log_{10}\\rho_{\\mathrm{eff}}$, measured frontier). "
+    "Mean regret (\\%) against the W2 optimum, with each key counted once or weighted by its W2 transactions.",
+    "tab:s-opoos", "@{}llrrr@{}", "Keys, weight & Policy & Ordinary & High-volume & Extreme", rows))
 
 # dependence of the Ethereum choice on the gas E that the floor rule counts (analysis/e_sweep.py)
 _es = pd.read_csv(R / "results" / "sensitivity" / "e_sweep.csv")
@@ -587,6 +605,36 @@ parts.append(table(
     "with $w=8$ recommended in Sect.~5.2.", "tab:s-esweep", "@{}llp{3.2cm}rrp{3.2cm}rrp{3.2cm}rr@{}",
     "Case & Floor & Optimum, ordinary & Ref. & Minimax & Optimum, high-volume & Ref. & Minimax & Optimum, extreme & Ref. & Minimax",
     rows, size="\\scriptsize", star=True))
+
+# robustness of the recommended sets (analysis/robustness.py)
+_rb = pd.read_csv(R / "results" / "sensitivity" / "robustness.csv")
+_rec = pd.read_csv(R / "results" / "sensitivity" / "recommended.csv").set_index("cls")
+rows = []
+for sc, g in _rb.groupby("scenario", sort=False):
+    g = g.set_index("cls")
+    rows.append(f"{tex(sc)} & " + " & ".join(f"{100 * g.loc[c, 'rec_extra']:.1f} & {fmt(g.loc[c, 'optimum'])} & {100 * g.loc[c, 'best_w8_extra']:.1f}"
+                                          for c in ("ordinary", "high", "extreme")) + " \\\\")
+parts.append(table(
+    "Robustness of the recommended Ethereum sets (" + ", ".join(fmt(_rec.loc[c, "label"]) for c in ("ordinary", "high", "extreme"))
+    + "; \\texttt{analysis/robustness.py}), one ERC-4337 user operation. For each scenario and class: the extra fee (\\%) of the "
+    "recommended set over the scenario's optimum, the optimum, and the extra fee of the best $w=8$ WOTS+C set with any few-time "
+    "scheme. Floor 96: draft EIP-8311. $E$: gas that the floor rule counts beside the verification (reference 25,000); whole "
+    "transaction: the steady-state transaction's other gas and calldata. PORS+FP gas $\\times\\gamma$: every PORS+FP set's gas "
+    "scaled. KECCAK256: the estimate of Sect.~8 of the main text.",
+    "tab:s-robust", "@{}lrlrrlrrlr@{}",
+    "Scenario & \\multicolumn{3}{c}{Ordinary} & \\multicolumn{3}{c}{High-volume} & \\multicolumn{3}{c}{Extreme}", rows,
+    size="\\scriptsize"))
+
+# adversarial rejection (gasbench/tools/adv_reject_vectors.py)
+_ar = pd.read_csv(R / "gasbench" / "results" / "adv_reject.csv")
+rows = [f"{tex(r.set)} & {r.valid_gas:,} & {r.reject_gas_before:,} & {r.ratio_before:.3f} & {r.reject_gas:,} & {r.ratio:.3f} \\\\"
+        for r in _ar.itertuples()]
+parts.append(table(
+    "Adversarial rejection: a valid signature whose top-layer WOTS+C counter is replaced by the one of $2^{22}$ tried "
+    "with the smallest digit sum (\\texttt{tools/adv\\_reject\\_vectors.py}), so that every lower layer is valid. "
+    "Gas of the valid signature, and of the rejected one with the sum checked after the chains (first implementation) and "
+    "before them (current).", "tab:s-advreject", "@{}lrrrrr@{}",
+    "Set & Valid & Rejected, before & Ratio & Rejected, now & Ratio", rows))
 (OUTDIR / "esm_tables.tex").write_text("".join(parts))
 
 # ---------------------------------------------------------------- Table 6 rows (main text)
@@ -597,14 +645,17 @@ for cl in ("high",):                                    # main text: the high-vo
     for r in b[(b.cls == cl) & (b.name != "selected for OP Mainnet (median)")].itertuples():
         mark = "" if r.admissible else "$^{\\dagger}$"
         meas = "" if r.measured else "$^{f}$"
-        NM = {"selected for Ethereum": "Selected (Ethereum)", "smallest admissible set": "Size-optimal",
+        NM = {"recommended for Ethereum": "Recommended", "selected for Ethereum": "Selected, reference $E$", "smallest admissible set": "Size-optimal",
               "cheapest SLH-DSA construction": "Cheapest SLH-DSA constr.", "SLH-DSA-SHA2-128s": "SLH-DSA-SHA2-128s",
               "SLH-DSA-SHA2-128-24 (SP 800-230)": "SLH-DSA-SHA2-128-24", "Kudinov-Nick W+C (2^20)": "KN WOTS+C/FORS",
               "Kudinov-Nick W+C F+C (2^20)": "KN WOTS+C/FORS+C", "Kudinov-Nick W+C P+FP (2^20)": "KN WOTS+C/PORS+FP",
-              "Kudinov-Nick W+C F+C w=256 (2^20)": "KN WOTS+C/FORS+C", "SPHINCS- C13": "SPHINCS$^-$ C13 (WOTS+C/FORS+C)",
+              "Kudinov-Nick W+C F+C w=256 (2^20)": "KN WOTS+C/FORS+C, $w=256$", "SPHINCS- C13": "SPHINCS$^-$ C13 (WOTS+C/FORS+C)",
               "SPHINCS- C12": "SPHINCS$^-$ C12 (SLH-DSA constr.)"}
         pr = "(" + fmt(r.label).split(" \\mbox{(", 1)[1][:-1]
-        rows.append(f"{NM.get(r.name, tex(r.name))}{mark} & {pr}{meas} & {r.size:,} & {r.sg / 1e6:,.2f} & "
+        nm = NM.get(r.name, tex(r.name))
+        if r.name in ("recommended for Ethereum", "selected for Ethereum", "smallest admissible set"):
+            nm += f" ({FAM.get(r.family, r.family)})"
+        rows.append(f"{nm}{mark} & {pr}{meas} & {r.size:,} & {r.sg / 1e6:,.2f} & "
                     f"{r.sec_at_mq:.1f} / {r.sec_at_10mq:.1f} & {r.eth_vs_selected:.3f} & {r.op_p50_vs_selected:.3f} \\\\")
         first = False
     rows.append("\\midrule")

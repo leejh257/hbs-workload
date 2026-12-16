@@ -13,11 +13,9 @@ MixedVerifierSha,check,Octopus slots exhausted (sibling of a pair),survived,
 MixedVerifierSha,check,Octopus slots exhausted (single node),survived,
 MixedVerifierSha,check,unused Octopus slots zero,killed,tampered signature accepted: mx_ctl 0 unused Octopus slot set non-zero
 MixedVerifierSha,check,root comparison,does not compile,"No memoryguard was present. Consider using memory-safe assembly only and annotating it via 'assembly (""memory-safe"") { ... }'."
-PorsFpVerifierSha,check,WOTS+C target sum,error, 6: 0x40ee577  [node]
 MixedVerifierSha,check,WOTS+C target sum,killed,tampered signature accepted: mx_ns_ord 0 WOTS+C digit sum not the target
 ForsCVerifierSha,check,signature length,killed,tampered signature accepted: fc_h16 0 signature one byte long
 ForsCVerifierSha,check,FORS+C forced zero chunk,killed,tampered signature accepted: fcng_h16 0 FORS+C randomizer not ground
-ForsCVerifierSha,check,WOTS+C target sum,error, 6: 0x40ee577  [node]
 ForsCVerifierSha,check,root comparison,killed,tampered signature accepted: fc_h16 0 chain value (last layer)
 SlhDsaVerifierSha,check,signature length,killed,tampered signature accepted: eth_ordinary 0 signature lengthened
 SlhDsaVerifierSha,check,root comparison,killed,tampered signature accepted: eth_ordinary 0 randomizer
@@ -35,3 +33,16 @@ MixedVerifierSha,computation,WOTS+C digest ADRS type 7 -> 0,killed,valid signatu
 SlhDsaVerifierSha,computation,FORS roots ADRS type 4 -> 3,killed,valid signature rejected: eth_ordinary 0
 ForsCVerifierSha,computation,FORS roots ADRS type 4 -> 3,killed,valid signature rejected: fc_h16 0
 SlhDsaVerifierSha,computation,WOTS checksum alignment shift removed,killed,valid signature rejected: slh_dsa_128s 0
+PorsFpVerifierSha,check,WOTS+C target sum,killed,tampered signature accepted: pfp_ns_ord 0 WOTS+C digit sum not the target
+ForsCVerifierSha,check,WOTS+C target sum,killed,tampered signature accepted: fcng_ns_fc_ord 0 WOTS+C digit sum not the target
+ForsCVerifierSha,check,WOTS+C digit-sum mask step,killed,valid signature rejected: fc_h16 0
+PorsFpVerifierShaOpt,check,signature length,killed,tampered signature accepted: pfp_dup_ord 0 signature one byte long
+PorsFpVerifierShaOpt,check,index range (v < t),killed,valid signature rejected: pfp_h16 0
+PorsFpVerifierShaOpt,check,Octopus slots exhausted (sibling of a pair),survived,
+PorsFpVerifierShaOpt,check,Octopus slots exhausted (single node),survived,
+PorsFpVerifierShaOpt,check,unused Octopus slots zero,killed,tampered signature accepted: pfp_dup_ord 0 unused auth slot set non-zero
+PorsFpVerifierShaOpt,check,root comparison,killed,tampered signature accepted: pfp_dup_ord 0 chain value (last layer)
+PorsFpVerifierShaOpt,check,WOTS+C target sum,killed,tampered signature accepted: pfp_ns_ord 0 WOTS+C digit sum not the target
+PorsFpVerifierShaOpt,computation,Merkle child order (left child always from signature),killed,valid signature rejected: pfp_dup_ord 0
+PorsFpVerifierShaOpt,computation,hypertree node ADRS type 2 -> 0,killed,valid signature rejected: pfp_dup_ord 0
+PorsFpVerifierShaOpt,computation,WOTS+C digest ADRS type 7 -> 0,killed,valid signature rejected: pfp_dup_ord 0

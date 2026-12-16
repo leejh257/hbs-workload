@@ -103,9 +103,36 @@ def row(cl, ch):
     return S.label(m), int(m["size"]), sig, float(f[i] / fee[ch](b128).iloc[0]), float(m.sec_at_10x), bool(S.is_measured(C.loc[[i]]).iloc[0]), i, gas, tie
 
 
+REC = pd.read_csv(S.ROOT / "results" / "sensitivity" / "recommended.csv").set_index("cls")
+RB = pd.read_csv(S.ROOT / "results" / "sensitivity" / "robustness.csv")
+
+
+def row_rec(cl):
+    """The recommended Ethereum set (minimax over the floors 64 and 40, analysis/robustness.py), priced as 'eth'."""
+    C = cand[cand["class"] == cl]
+    k_ = REC.loc[cl]
+    i = C[(C.family == k_.family) & (C.h == k_.h) & (C.d == k_.d) & (C.a == k_.a) & (C.k == k_.k) & (C.w == k_.w)
+          & (C.swn == k_.swn)].index[0]
+    m = C.loc[i]
+    f = fee["eth"](C)
+    t = m.sg * (T_EMB if cl == "ordinary" else T_SRV)
+    sig = f"{t:.2f}\\,s" if t >= 1 else f"{t * 1000:.0f}\\,ms"
+    gas = float(S.exec_gas(C.loc[[i]], "measured").iloc[0])
+    rr = RB[(RB.cls == cl) & RB.scenario.isin(["floor 40", "floor 64", "floor 96"])].rec_extra.max()
+    return S.label(m), int(m["size"]), sig, float(f[i] / fee["eth"](b128).iloc[0]), float(m.sec_at_10x), \
+        bool(S.is_measured(C.loc[[i]]).iloc[0]), gas, rr
+
+
 FAMC = {"SPX": "SLH-DSA constr.", "W+C": "WOTS+C/FORS", "W+C_F+C": "WOTS+C/FORS+C", "W+C_P+FP": "WOTS+C/PORS+FP"}
 out = []
-for ch, label in (("eth", "Ethereum, Glamsterdam"), ("ethp", "Ethereum (Prague), Arbitrum, Polygon"), ("opm", "OP Mainnet, mean prices"), ("op", "OP Mainnet, median prices"),
+first = True
+for cl in S.CLASSES:
+    lab, by, sig, rel, bits, meas, gas, rr = row_rec(cl)
+    out.append(f"{'Ethereum, recommended' if first else ''} & {CLS[cl]} & {FAMC[lab.split('(')[0]]} {par(lab)}{'' if meas else '$^{f}$'} & "
+               f"{by:,} & {gas / 1000:.1f} & {sig} & {rel:.3f} & {bits:.1f} & {100 * rr:.1f} \\\\")
+    first = False
+out.append("\\midrule")
+for ch, label in (("eth", "Ethereum, Glamsterdam, reference $E$"), ("ethp", "Ethereum (Prague), Arbitrum, Polygon"), ("opm", "OP Mainnet, mean prices"), ("op", "OP Mainnet, median prices"),
                   ("btc", "Bitcoin (scenario)")):
     first = True
     for cl in S.CLASSES:
@@ -134,3 +161,23 @@ cut = out.index("\\midrule", len(out) - 5)
 (OUT / "tab_chains_rows.tex").write_text("\n".join(out[:cut]) + "\n")
 (OUT / "tab_chains_btc_rows.tex").write_text("\n".join(r.replace("Bitcoin (scenario)", "Bitcoin") for r in out[cut + 1:-1]) + "\n")
 print("\n".join(out))
+
+# ---- robustness table of the recommended sets (main text): extra fee over the scenario's optimum, and its family
+SC = [("floor 40", "Floor 40 (current)"), ("floor 64", "Floor 64 (scheduled)"), ("floor 96", "Floor 96 (draft)"),
+      ("E=45k, floor 64", "$E=45$k"), ("E=100k, floor 64", "$E=100$k"), ("E=200k, floor 64", "$E=200$k"),
+      ("E=400k, floor 64", "$E=400$k"), ("whole transaction, floor 64", "Whole transaction"),
+      ("E=100k, floor 96", "$E=100$k, floor 96"),
+      ("PORS+FP gas x0.95, floor 64", "PORS+FP gas $\\times0.95$"), ("PORS+FP gas x0.9, floor 64", "PORS+FP gas $\\times0.90$"),
+      ("PORS+FP gas x0.95, floor 40", "PORS+FP gas $\\times0.95$, floor 40"),
+      ("KECCAK256, floor 64", "KECCAK256 (estimate)"), ("KECCAK256, floor 40", "KECCAK256, floor 40")]
+FC = {"W+C": "F", "W+C_F+C": "F+C", "W+C_P+FP": "P", "SPX": "SPX"}
+rr = []
+for key, name in SC:
+    cells = []
+    for cl in S.CLASSES:
+        x = RB[(RB.scenario == key) & (RB.cls == cl)].iloc[0]
+        w = x.optimum.split("(")[1].split(";")[0].split(")")[0].split(",")[4]
+        cells.append(f"{100 * x.rec_extra:.1f} & {FC[x.optimum_family]}{w} & {100 * x.best_w8_extra:.1f}")
+    rr.append(f"{name} & " + " & ".join(cells) + " \\\\")
+(OUT / "tab_robust_rows.tex").write_text("\n".join(rr) + "\n")
+print("\n".join(rr))

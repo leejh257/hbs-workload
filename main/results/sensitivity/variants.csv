@@ -1,76 +1,76 @@
 variant,class,chain,fee_vs_128s,fee_vs_base_rec,same_set,family,h,d,a,k,w,size,sg,sv,sec_at_10x
 margin 2 (base),ordinary,btc,0.568,0.0,True,W+C_P+FP,20,4,9,16,16,4448,96908,1152,109.76
 margin 2 (base),ordinary,eth,0.338,0.0,True,W+C_F+C,18,3,9,18,4,6108,88883,458,101.91
-margin 2 (base),ordinary,op,0.562,0.0,True,W+C_P+FP,20,4,9,16,16,4464,96998,937,109.76
-margin 2 (base),ordinary,arb,0.34,0.0,True,W+C_F+C,18,3,9,18,4,6108,88883,458,101.91
+margin 2 (base),ordinary,op,0.561,0.0,True,W+C_P+FP,20,4,9,16,16,4464,96998,937,109.76
+margin 2 (base),ordinary,arb,0.339,0.0,True,W+C_F+C,18,3,9,18,4,6108,88883,458,101.91
 margin 2 (base),ordinary,pol,0.338,0.0,True,W+C_F+C,18,3,9,18,4,6108,88883,458,101.91
 margin 2 (base),high,btc,0.443,0.0,True,W+C_P+FP,25,5,11,12,256,3460,1016314,10368,115.11
-margin 2 (base),high,eth,0.269,0.0,True,W+C_F+C,20,2,12,14,4,5096,922665,353,102.71
+margin 2 (base),high,eth,0.27,0.0,True,W+C_F+C,20,2,12,14,4,5096,922665,353,102.71
 margin 2 (base),high,op,0.464,0.0,True,W+C_P+FP,24,3,10,14,32,3612,835356,903,111.71
-margin 2 (base),high,arb,0.27,0.0,True,W+C_F+C,20,2,12,14,4,5096,922665,353,102.71
-margin 2 (base),high,pol,0.269,0.0,True,W+C_F+C,20,2,12,14,4,5096,922665,353,102.71
+margin 2 (base),high,arb,0.271,0.0,True,W+C_F+C,20,2,12,14,4,5096,922665,353,102.71
+margin 2 (base),high,pol,0.27,0.0,True,W+C_F+C,20,2,12,14,4,5096,922665,353,102.71
 margin 2 (base),extreme,btc,0.481,0.0,True,W+C_P+FP,28,4,10,14,64,3760,958115,2949,111.71
-margin 2 (base),extreme,eth,0.311,0.0,True,W+C_F+C,27,3,14,10,4,5692,1045030,412,116.06
+margin 2 (base),extreme,eth,0.31,0.0,True,W+C_F+C,27,3,14,10,4,5692,1045030,412,116.06
 margin 2 (base),extreme,op,0.487,0.0,True,W+C_P+FP,27,3,11,13,16,3964,1012173,634,110.55
-margin 2 (base),extreme,arb,0.312,0.0,True,W+C_F+C,27,3,14,10,4,5692,1045030,412,116.06
-margin 2 (base),extreme,pol,0.311,0.0,True,W+C_F+C,27,3,14,10,4,5692,1045030,412,116.06
+margin 2 (base),extreme,arb,0.311,0.0,True,W+C_F+C,27,3,14,10,4,5692,1045030,412,116.06
+margin 2 (base),extreme,pol,0.31,0.0,True,W+C_F+C,27,3,14,10,4,5692,1045030,412,116.06
 margin 4,ordinary,btc,0.588,0.036,False,W+C_P+FP,20,4,9,17,16,4608,96183,1162,107.15
-margin 4,ordinary,eth,0.386,0.141,False,W+C_F+C,24,4,8,17,4,6816,93001,525,115.83
-margin 4,ordinary,op,0.581,0.035,False,W+C_P+FP,20,4,9,17,16,4624,97127,947,107.15
-margin 4,ordinary,arb,0.388,0.141,False,W+C_F+C,24,4,8,17,4,6816,93001,525,115.83
-margin 4,ordinary,pol,0.386,0.141,False,W+C_F+C,24,4,8,17,4,6816,93001,525,115.83
+margin 4,ordinary,eth,0.385,0.139,False,W+C_F+C,24,4,8,17,4,6816,93001,525,115.83
+margin 4,ordinary,op,0.581,0.034,False,W+C_P+FP,20,4,9,17,16,4624,97127,947,107.15
+margin 4,ordinary,arb,0.386,0.139,False,W+C_F+C,24,4,8,17,4,6816,93001,525,115.83
+margin 4,ordinary,pol,0.385,0.139,False,W+C_F+C,24,4,8,17,4,6816,93001,525,115.83
 margin 4,high,btc,0.452,0.022,False,W+C_P+FP,24,4,11,13,128,3536,1049831,5003,110.55
-margin 4,high,eth,0.303,0.126,False,W+C_F+C,27,3,13,10,8,4540,918968,487,120.34
+margin 4,high,eth,0.304,0.127,False,W+C_F+C,27,3,13,10,8,4540,918968,487,120.34
 margin 4,high,op,0.465,0.003,False,W+C_P+FP,24,3,12,12,32,3628,1007942,904,114.74
-margin 4,high,arb,0.304,0.124,False,W+C_F+C,27,3,13,10,8,4540,918968,487,120.34
-margin 4,high,pol,0.303,0.126,False,W+C_F+C,27,3,13,10,8,4540,918968,487,120.34
+margin 4,high,arb,0.304,0.125,False,W+C_F+C,27,3,13,10,8,4540,918968,487,120.34
+margin 4,high,pol,0.304,0.127,False,W+C_F+C,27,3,13,10,8,4540,918968,487,120.34
 margin 4,extreme,btc,0.485,0.009,False,W+C_P+FP,30,5,11,12,128,3796,1021976,6214,115.11
 margin 4,extreme,eth,0.311,0.002,False,W+C_F+C,27,3,13,11,4,5772,983620,408,109.1
-margin 4,extreme,op,0.49,0.005,False,W+C_P+FP,27,3,12,12,16,3964,1042238,688,107.11
-margin 4,extreme,arb,0.313,0.002,False,W+C_F+C,27,3,13,11,4,5772,983620,408,109.1
+margin 4,extreme,op,0.49,0.006,False,W+C_P+FP,27,3,12,12,16,3964,1042238,688,107.11
+margin 4,extreme,arb,0.312,0.002,False,W+C_F+C,27,3,13,11,4,5772,983620,408,109.1
 margin 4,extreme,pol,0.311,0.002,False,W+C_F+C,27,3,13,11,4,5772,983620,408,109.1
 margin 10,ordinary,btc,0.637,0.122,False,W+C_P+FP,25,5,7,20,16,4996,95493,1404,113.0
-margin 10,ordinary,eth,0.392,0.158,False,W+C_F+C,24,4,8,18,4,6960,93768,534,114.21
-margin 10,ordinary,op,0.645,0.149,False,W+C_P+FP,25,5,7,20,16,5092,94328,1140,113.0
-margin 10,ordinary,arb,0.393,0.158,False,W+C_F+C,24,4,8,18,4,6960,93768,534,114.21
-margin 10,ordinary,pol,0.392,0.158,False,W+C_F+C,24,4,8,18,4,6960,93768,534,114.21
+margin 10,ordinary,eth,0.39,0.156,False,W+C_F+C,24,4,8,18,4,6960,93768,534,114.21
+margin 10,ordinary,op,0.645,0.148,False,W+C_P+FP,25,5,7,20,16,5092,94328,1140,113.0
+margin 10,ordinary,arb,0.391,0.155,False,W+C_F+C,24,4,8,18,4,6960,93768,534,114.21
+margin 10,ordinary,pol,0.39,0.156,False,W+C_F+C,24,4,8,18,4,6960,93768,534,114.21
 margin 10,high,btc,0.458,0.036,False,W+C_P+FP,24,4,13,11,128,3584,1001777,5006,107.2
-margin 10,high,eth,0.311,0.153,False,W+C_F+C,27,3,14,10,4,5692,1045030,412,124.86
-margin 10,high,op,0.466,0.006,False,W+C_P+FP,27,3,11,12,16,3772,999638,649,113.35
-margin 10,high,arb,0.312,0.153,False,W+C_F+C,27,3,14,10,4,5692,1045030,412,124.86
-margin 10,high,pol,0.311,0.153,False,W+C_F+C,27,3,14,10,4,5692,1045030,412,124.86
+margin 10,high,eth,0.31,0.15,False,W+C_F+C,27,3,14,10,4,5692,1045030,412,124.86
+margin 10,high,op,0.466,0.005,False,W+C_P+FP,27,3,11,12,16,3772,999638,649,113.35
+margin 10,high,arb,0.311,0.15,False,W+C_F+C,27,3,14,10,4,5692,1045030,412,124.86
+margin 10,high,pol,0.31,0.15,False,W+C_F+C,27,3,14,10,4,5692,1045030,412,124.86
 margin 10,extreme,btc,0.499,0.039,False,W+C_P+FP,30,5,10,14,128,3908,1015273,6221,109.43
-margin 10,extreme,eth,0.321,0.034,False,W+C_F+C,30,3,11,13,4,5884,996900,425,114.31
+margin 10,extreme,eth,0.32,0.034,False,W+C_F+C,30,3,11,13,4,5884,996900,425,114.31
 margin 10,extreme,op,0.511,0.049,False,W+C_P+FP,27,3,12,13,16,4156,1051144,673,102.99
 margin 10,extreme,arb,0.322,0.034,False,W+C_F+C,30,3,11,13,4,5884,996900,425,114.31
-margin 10,extreme,pol,0.321,0.034,False,W+C_F+C,30,3,11,13,4,5884,996900,425,114.31
+margin 10,extreme,pol,0.32,0.034,False,W+C_F+C,30,3,11,13,4,5884,996900,425,114.31
 wallet 1 s,ordinary,btc,0.761,0.34,False,W+C_P+FP,20,5,8,19,8,5972,47914,980,108.38
-wallet 1 s,ordinary,eth,0.408,0.207,False,W+C_F+C,20,4,7,23,4,7264,47716,566,103.95
+wallet 1 s,ordinary,eth,0.407,0.204,False,W+C_F+C,20,4,7,23,4,7264,47716,566,103.95
 wallet 1 s,ordinary,op,0.733,0.306,False,W+C_P+FP,20,5,8,19,8,6052,46399,810,108.38
-wallet 1 s,ordinary,arb,0.41,0.206,False,W+C_F+C,20,4,7,23,4,7264,47716,566,103.95
-wallet 1 s,ordinary,pol,0.408,0.207,False,W+C_F+C,20,4,7,23,4,7264,47716,566,103.95
+wallet 1 s,ordinary,arb,0.408,0.204,False,W+C_F+C,20,4,7,23,4,7264,47716,566,103.95
+wallet 1 s,ordinary,pol,0.407,0.204,False,W+C_F+C,20,4,7,23,4,7264,47716,566,103.95
 wallet 10 s,ordinary,btc,0.43,-0.244,False,W+C_P+FP,18,3,12,12,64,3356,470602,2246,107.11
-wallet 10 s,ordinary,eth,0.261,-0.228,False,W+C_F+C,18,2,11,14,4,4856,419519,344,109.08
+wallet 10 s,ordinary,eth,0.262,-0.225,False,W+C_F+C,18,2,11,14,4,4856,419519,344,109.08
 wallet 10 s,ordinary,op,0.444,-0.21,False,W+C_P+FP,21,3,11,12,32,3420,472472,939,115.11
-wallet 10 s,ordinary,arb,0.262,-0.228,False,W+C_F+C,18,2,11,14,4,4856,419519,344,109.08
-wallet 10 s,ordinary,pol,0.261,-0.228,False,W+C_F+C,18,2,11,14,4,4856,419519,344,109.08
+wallet 10 s,ordinary,arb,0.262,-0.225,False,W+C_F+C,18,2,11,14,4,4856,419519,344,109.08
+wallet 10 s,ordinary,pol,0.262,-0.225,False,W+C_F+C,18,2,11,14,4,4856,419519,344,109.08
 server 1 s,high,btc,0.346,-0.219,False,W+C_P+FP,22,2,14,10,256,2696,20940533,4231,110.24
-server 1 s,high,eth,0.236,-0.125,False,W+C_F+C,26,2,18,7,8,3640,12637010,354,121.72
+server 1 s,high,eth,0.237,-0.122,False,W+C_F+C,26,2,18,7,8,3640,12637010,354,121.72
 server 1 s,high,op,0.364,-0.216,False,W+C_P+FP,26,2,14,9,32,2904,16744085,570,119.99
-server 1 s,high,arb,0.236,-0.126,False,W+C_F+C,26,2,18,7,8,3640,12637010,354,121.72
-server 1 s,high,pol,0.236,-0.125,False,W+C_F+C,26,2,18,7,8,3640,12637010,354,121.72
+server 1 s,high,arb,0.237,-0.123,False,W+C_F+C,26,2,18,7,8,3640,12637010,354,121.72
+server 1 s,high,pol,0.237,-0.122,False,W+C_F+C,26,2,18,7,8,3640,12637010,354,121.72
 server 1 s,extreme,btc,0.367,-0.237,False,W+C_P+FP,30,3,14,9,256,2860,19269403,6271,119.99
-server 1 s,extreme,eth,0.243,-0.217,False,W+C_F+C,30,2,16,8,4,4456,19964974,312,122.05
+server 1 s,extreme,eth,0.243,-0.214,False,W+C_F+C,30,2,16,8,4,4456,19964974,312,122.05
 server 1 s,extreme,op,0.38,-0.22,False,W+C_P+FP,26,2,17,8,32,3048,20849601,579,113.09
-server 1 s,extreme,arb,0.244,-0.217,False,W+C_F+C,30,2,16,8,4,4456,19964974,312,122.05
-server 1 s,extreme,pol,0.243,-0.217,False,W+C_F+C,30,2,16,8,4,4456,19964974,312,122.05
+server 1 s,extreme,arb,0.244,-0.214,False,W+C_F+C,30,2,16,8,4,4456,19964974,312,122.05
+server 1 s,extreme,pol,0.243,-0.214,False,W+C_F+C,30,2,16,8,4,4456,19964974,312,122.05
 server 10 s,high,btc,0.309,-0.301,False,W+C_P+FP,28,2,12,10,256,2408,195837536,4213,119.39
-server 10 s,high,eth,0.185,-0.312,False,W+C_F+C,19,1,21,7,4,3460,196170261,235,109.05
+server 10 s,high,eth,0.187,-0.308,False,W+C_F+C,19,1,21,7,4,3460,196170261,235,109.05
 server 10 s,high,op,0.343,-0.261,False,W+C_P+FP,32,2,14,8,32,2728,123301349,559,123.24
-server 10 s,high,arb,0.186,-0.312,False,W+C_F+C,19,1,21,7,4,3460,196170261,235,109.05
-server 10 s,high,pol,0.185,-0.312,False,W+C_F+C,19,1,21,7,4,3460,196170261,235,109.05
+server 10 s,high,arb,0.187,-0.308,False,W+C_F+C,19,1,21,7,4,3460,196170261,235,109.05
+server 10 s,high,pol,0.187,-0.308,False,W+C_F+C,19,1,21,7,4,3460,196170261,235,109.05
 server 10 s,extreme,btc,0.328,-0.319,False,W+C_P+FP,28,2,16,8,256,2552,188723328,4222,115.64
-server 10 s,extreme,eth,0.213,-0.314,False,W+C_F+C,19,1,21,9,4,4164,208753172,280,105.02
-server 10 s,extreme,op,0.356,-0.27,False,W+C_P+FP,32,2,17,7,64,2712,206154225,832,122.02
-server 10 s,extreme,arb,0.214,-0.314,False,W+C_F+C,19,1,21,9,4,4164,208753172,280,105.02
-server 10 s,extreme,pol,0.213,-0.314,False,W+C_F+C,19,1,21,9,4,4164,208753172,280,105.02
+server 10 s,extreme,eth,0.214,-0.309,False,W+C_F+C,19,1,21,9,4,4164,208753172,280,105.02
+server 10 s,extreme,op,0.356,-0.269,False,W+C_P+FP,32,2,17,7,64,2712,206154225,832,122.02
+server 10 s,extreme,arb,0.215,-0.309,False,W+C_F+C,19,1,21,9,4,4164,208753172,280,105.02
+server 10 s,extreme,pol,0.214,-0.309,False,W+C_F+C,19,1,21,9,4,4164,208753172,280,105.02

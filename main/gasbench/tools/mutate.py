@@ -19,7 +19,8 @@ import subprocess
 H = {"SlhDsaVerifierSha.sol": "tools/tamper_spx_evm.cjs",
      "PorsFpVerifierSha.sol": "tools/tamper_pfp_evm.cjs",
      "ForsCVerifierSha.sol": "tools/tamper_forsc_evm.cjs",
-     "MixedVerifierSha.sol": "tools/tamper_mixed_evm.cjs"}
+     "MixedVerifierSha.sol": "tools/tamper_mixed_evm.cjs",
+     "PorsFpVerifierShaOpt.sol": "tools/tamper_pfp_evm.cjs"}     # the leaner verifier, with PFP_IMPL set
 # (file, check, original text, replacement, occurrence)
 MUT = []
 for f in ("PorsFpVerifierSha.sol", "MixedVerifierSha.sol"):
@@ -30,11 +31,12 @@ for f in ("PorsFpVerifierSha.sol", "MixedVerifierSha.sol"):
             (f, "Octopus slots exhausted (single node)", "if iszero(lt(aoff, aend)) { revert(0, 0) }", "", 1),
             (f, "unused Octopus slots zero", "if and(calldataload(aoff), TOP) { revert(0, 0) }", "", 0),
             (f, "root comparison", "ok := eq(node, root)", "ok := 1", 0)]
-MUT += [("PorsFpVerifierSha.sol", "WOTS+C target sum", "if iszero(eq(s, p_swn)) { revert(0, 0) }", "", 0),
+MUT += [("PorsFpVerifierSha.sol", "WOTS+C target sum", "if iszero(eq(x, p_swn)) { revert(0, 0) }", "", 0),
         ("MixedVerifierSha.sol", "WOTS+C target sum", "if iszero(eq(s, and(shr(16, lc), 0xffff))) { revert(0, 0) }", "", 0),
         ("ForsCVerifierSha.sol", "signature length", "if (sig.length != SIGLEN) return false;", "", 0),
         ("ForsCVerifierSha.sol", "FORS+C forced zero chunk", "if p_fc { if bits(add(64, mul(kk, p_a)), p_a) { revert(0, 0) } }", "", 0),
-        ("ForsCVerifierSha.sol", "WOTS+C target sum", "if iszero(eq(s, p_swn)) { revert(0, 0) }", "", 0),
+        ("ForsCVerifierSha.sol", "WOTS+C target sum", "if iszero(eq(x, p_swn)) { revert(0, 0) }", "", 0),
+        ("ForsCVerifierSha.sol", "WOTS+C digit-sum mask step", "x := add(and(x, mk), and(shr(p_lgw, x), mk))", "x := add(x, and(shr(p_lgw, x), mk))", 0),
         ("ForsCVerifierSha.sol", "root comparison", "ok := eq(node, root)", "ok := 1", 0)]
 MUT = [m + ("check",) for m in MUT]
 # Removing the length check or the root comparison of the per-layer verifier leaves code that the via-IR
@@ -57,6 +59,11 @@ MUT += [("SlhDsaVerifierSha.sol", "FORS roots ADRS type 4 -> 3", "shl(104, tree)
         ("SlhDsaVerifierSha.sol", "WOTS checksum alignment shift removed",
          "csum := shl(add(mod(sub(8, mod(l2b, 8)), 8), sub(256, shl(3, shr(3, add(l2b, 7))))), csum)",
          "csum := shl(sub(256, shl(3, shr(3, add(l2b, 7)))), csum)", 0, "computation")]
+
+
+# the leaner PORS+FP verifier: every PORS+FP mutant whose text it contains
+_opt = open("src/PorsFpVerifierShaOpt.sol").read()
+MUT += [("PorsFpVerifierShaOpt.sol",) + m[1:] for m in list(MUT) if m[0] == "PorsFpVerifierSha.sol" and m[2] in _opt]
 
 
 def replace_nth(s, old, new, n):
@@ -85,7 +92,8 @@ for f, check, old, new, occ, kind in MUT:
             outcome, why = "does not compile", (c.stderr.strip().splitlines() or [""])[-1][:160]
         else:
             r = subprocess.run(["node", "--max-old-space-size=6000", H[f]], capture_output=True, text=True,
-                               timeout=7200, env=dict(os.environ, MUTANT="1"))
+                               timeout=7200, env=dict(os.environ, MUTANT="1",
+                                        **({"PFP_IMPL": f[:-4]} if f.startswith("PorsFpVerifierShaOpt") else {})))
             err = r.stderr
             if r.returncode == 0:
                 outcome, why = "survived", ""
