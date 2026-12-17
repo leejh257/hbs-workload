@@ -1,7 +1,7 @@
 class,chain,rec_family,rec_params,rec_sign_mean,rec_sign_p99,rec_p99_time_s,rec_meets_p99,p99_family,p99_params,p99_fee_vs_rec,p99_vs_128s
 ordinary,btc,W+C_P+FP,"(20, 4, 9, 16, 16)",96908,116812,2.4,False,W+C_P+FP,"(20, 4, 9, 16, 16)",0.0143,0.5761
 ordinary,eth,W+C_F+C,"(18, 3, 9, 18, 4)",88883,125576,2.58,False,W+C,"(18, 3, 9, 18, 4)",0.0323,0.3485
-ordinary,op,W+C_P+FP,"(20, 4, 9, 16, 16)",96998,117226,2.408,False,W+C_P+FP,"(20, 4, 9, 16, 16)",0.0325,0.5797
+ordinary,op,W+C_P+FP,"(20, 4, 9, 16, 16)",96998,117226,2.408,False,W+C_P+FP,"(20, 4, 9, 16, 16)",0.0324,0.5797
 ordinary,arb,W+C_F+C,"(18, 3, 9, 18, 4)",88883,125576,2.58,False,W+C,"(18, 3, 9, 18, 4)",0.0323,0.3497
 ordinary,pol,W+C_F+C,"(18, 3, 9, 18, 4)",88883,125576,2.58,False,W+C,"(18, 3, 9, 18, 4)",0.0323,0.3485
 high,btc,W+C_P+FP,"(25, 5, 11, 12, 256)",1016314,2048373,0.097,False,W+C_P+FP,"(25, 5, 11, 12, 256)",0.0137,0.4488

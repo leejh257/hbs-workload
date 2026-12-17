@@ -271,6 +271,44 @@ def hull(df):
 GAS_CAP = 2 ** 24                       # EIP-7825 transaction gas cap, applied to the measured gas
 cand = cand[(cand.w >= W_MIN)].reset_index(drop=True)
 cand = cand[evm_gas(cand, 40) <= GAS_CAP].reset_index(drop=True)
+
+# Release check (hypothesis H5, Sect. 7.2): the signer proves that every WOTS+C counter is the least one with the
+# target sum. Upper-layer counters are checked once and cached; the layer-0 counter is searched a second time on
+# every signature. Its expected cost, w^l / nu(S) compressions, is part of the signing work that the bound C_s
+# limits. RELEASE_CHECK=0 reproduces the search without it.
+RELEASE_CHECK = os.environ.get("RELEASE_CHECK", "1") != "0"
+CS_MAX = {"ordinary": 97_354, "high": 1_052_631, "extreme": 1_052_631}      # explore/explore.py
+
+
+def _nu(l, w, s):
+    f = [1] + [0] * s
+    for _ in range(l):
+        g = [0] * (s + 1)
+        for t, c in enumerate(f):
+            if c:
+                for x in range(min(w, s + 1 - t)):
+                    g[t + x] += c
+        f = g
+    return f[s]
+
+
+_search_cache = {}
+
+
+def counter_search(w, swn):
+    """expected compressions of one WOTS+C counter search: w^l / nu(S)"""
+    if (w, swn) not in _search_cache:
+        l = int(np.ceil(128 / np.log2(w)))
+        _search_cache[(w, swn)] = w ** l / _nu(l, w, swn)
+    return _search_cache[(w, swn)]
+
+
+_wc = cand.family.isin(["W+C", "W+C_F+C", "W+C_P+FP"]).values
+_swn = [int(s_) if pd.notna(s_) else FG.swn_default(int(w_)) for w_, s_ in zip(cand.w.values, cand.swn.values)]
+cand["sg_check"] = [counter_search(int(w_), s_) if c_ else 0.0 for w_, s_, c_ in zip(cand.w.values, _swn, _wc)]
+if RELEASE_CHECK:
+    cand["sg"] = cand.sg + cand.sg_check
+    cand = cand[cand.sg <= cand["class"].map(CS_MAX)].reset_index(drop=True)
 cand["_meas"] = is_measured(cand)          # cached: the check is per row
 feas = cand[cand.sec_at_10x >= 100].copy()
 feas["dd"] = calldata_units(feas)

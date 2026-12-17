@@ -6,8 +6,13 @@ search; the layer-0 node (the few-time root) changes with every signature, so it
 check thus adds one counter search, w^l / nu(S) compressions on average, to the signing work of every WOTS+C set.
 This script adds that cost, drops the sets that then exceed their class's signing bound, and recomputes the
 recommended (minimax over the floors 64 and 40, one ERC-4337 user operation) sets as analysis/robustness.py does.
+The pipeline's selection counts the check (analysis/selection.py, RELEASE_CHECK); this script shows what it changes.
 Output: results/sensitivity/release_check.csv
 """
+import os
+
+os.environ["RELEASE_CHECK"] = "0"          # start from the search without the check and add it here
+os.environ.setdefault("SELECTION_DIR", "selection_nocheck")   # keep results/selection/ (with the check) untouched
 import numpy as np
 import pandas as pd
 import selection as S
@@ -58,14 +63,11 @@ def fee(floor):
 
 
 f64, f40 = fee(64), fee(40)
-rec = pd.read_csv(R / "results" / "sensitivity" / "recommended.csv").set_index("cls")
 rows = []
 for c in S.CLASSES:
     m = cls == c
     r2 = np.maximum(f64 / f64[m].min(), f40 / f40[m].min())
-    k_ = rec.loc[c]
-    i_old = np.where(m & (fam == k_.family) & (feas.h.values == k_.h) & (feas.d.values == k_.d) & (feas.a.values == k_.a)
-                     & (feas.k.values == k_.k) & (feas.w.values == k_.w) & (np.array(_swn) == k_.swn))[0][0]
+    i_old = np.where(m)[0][np.argmin(r2[m])]         # the minimax set without the check
     mm = m & ok
     i_new = np.where(mm)[0][np.argmin(r2[mm])]
     rows.append(dict(cls=c, rec_set=S.label(feas.iloc[i_old]), rec_sign_work=int(feas.sg.values[i_old]),

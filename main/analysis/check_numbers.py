@@ -103,7 +103,7 @@ check("OP keys below", [f"{pct(kb.min(), 0)}% to {pct(kb.max(), 0)}%", f"{pct(1 
 check("OP txs below", f"{pct(tb.min(), 0)}% to {pct(tb.max(), 0)}%", "any")
 br = pd.read_csv(SEL / "op_key_regret_best.csv")
 o = br[(br.cls == "ordinary") & (br.population == "matching") & (br.weight == "keys")].sort_values("window")
-check("OP ordinary regret", [f"{pct(o.mean_regret.iloc[1])}% and {pct(o.mean_regret.iloc[0])}%"], "any")
+check("OP ordinary regret", [f"{pct(o.mean_regret.iloc[0])}% in the first", f"{pct(o.mean_regret.iloc[1])}% in the second"], "any")
 check("OP median set regret", f"{pct(o.op_median_set_regret.min(), 0)}% to {pct(o.op_median_set_regret.max(), 0)}%", "any")
 
 # ---- ERC-4337
@@ -136,7 +136,7 @@ assert (fz.evm == fz.expected).all() and not ((fz.evm == 1) & (fz.changed == 1))
 _v, _r = fz[fz.expected == 1].groupby(["base", "impl"]).exec_gas.max(), fz[fz.expected == 0].groupby(["base", "impl"]).exec_gas.max()
 check("fuzzing", [f"In {len(fz):,} random cases", f"{fz.changed.sum():,} of them", f"at most {(_r / _v).max():.2f} times"])
 nb = pd.read_csv(SEL / "neighbours.csv").drop_duplicates(["family", "h", "d", "a", "k", "w", "swn", "mmax"])
-check("neighbour measurements", [f"({int(nb.measured.sum())} of {len(nb)};"])
+check("neighbour measurements", [f"(all {len(nb)} of them)"] if nb.measured.all() else [f"({int(nb.measured.sum())} of {len(nb)};"])
 th = pd.read_csv(R / "results" / "decision_map" / "threshold.csv"); _s = th[th.cs >= 2 ** 16]
 check("decision-map band", [f"between {_s.rho_star.min():.4f} and", f"{_s.rho_star.max():.3f} for", f"about {1 / _s.rho_star.max():.0f} gas"])   # a float can split the phrase in the PDF text
 rg = pd.read_csv(SEL / "regret.csv"); rg = rg[rg.gas_model == "measured"].set_index(["scenarios", "cls"])
@@ -177,9 +177,9 @@ check("OP out of sample by activity", [f"({_r(_lo, 'recommended').min():.1f}% to
       f"{_r(_hi, 'recommended').max():.1f}%)"])
 rc = pd.read_csv(R / "results" / "sensitivity" / "release_check.csv").set_index("cls")
 _ov = (rc.rec_sign_work + rc.check_work) / rc.bound - 1
-check("release check", [f"adds {100 * rc.check_share['ordinary']:.1f}%, {100 * rc.check_share['high']:.1f}% and {100 * rc.check_share['extreme']:.1f}%",
-      f"{100 * _ov['ordinary']:.1f}% and {100 * _ov['extreme']:.1f}% above", f"regrets of {100 * rc.new_rec_regret['ordinary']:.1f}% and "
-      f"{100 * rc.new_rec_regret['extreme']:.1f}%"])
+check("release check", [f"exceed their bounds by {100 * _ov['ordinary']:.1f}% and {100 * _ov['extreme']:.1f}%",
+      f"rises from {100 * rc.old_rec_regret['ordinary']:.1f}% to {100 * rc.new_rec_regret['ordinary']:.1f}%",
+      f"{-100 * rc.new_vs_old_fee_floor64['extreme']:.1f}% lower"])
 pc = json.load(open(R / "results" / "sensitivity" / "phase_constants.json"))
 check("phase gas", [f"spends {pc['fors_ft_other_per_hash']:.0f} gas", f"PORS+FP verifier {pc['pfp_ft_other_per_hash']:.0f}",
       f"{100 * pc['pfp_excess_share_min']:.0f}% to {100 * pc['pfp_excess_share_max']:.0f}% (median {100 * pc['pfp_excess_share_median']:.0f}%)"])

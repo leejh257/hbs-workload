@@ -1,6 +1,6 @@
 rule,cls,chain,set,cost_vs_base,sec_at_10x,sec_at_100x
 100 bits at 10mq,ordinary,ethereum,"W+C(18,3,9,18,8; S=180)",0.0,101.91,58.35
-100 bits at 10mq,ordinary,op p50,"W+C_P+FP(20,4,9,16,16; S=294)",0.0,109.76,77.45
+100 bits at 10mq,ordinary,op p50,"W+C_P+FP(20,4,9,16,16; S=285)",0.0,109.76,77.45
 100 bits at 10mq,ordinary,op mean,"W+C_F+C(18,3,9,18,4; S=123)",0.0,101.91,58.35
 100 bits at 10mq,ordinary,bitcoin,"W+C_P+FP(20,4,9,16,16; mmax=112)",0.0,109.76,77.45
 100 bits at 10mq,high,ethereum,"W+C_P+FP(20,2,12,14,8; S=205)",0.0,102.95,60.4
@@ -9,11 +9,11 @@ rule,cls,chain,set,cost_vs_base,sec_at_10x,sec_at_100x
 100 bits at 10mq,high,bitcoin,"W+C_P+FP(25,5,11,12,256; mmax=97)",0.0,115.11,92.43
 100 bits at 10mq,extreme,ethereum,"W+C_F+C(27,3,13,11,8; S=195)",0.0,115.99,89.37
 100 bits at 10mq,extreme,op p50,"W+C_P+FP(27,3,11,13,16; S=330)",0.0,110.55,79.33
-100 bits at 10mq,extreme,op mean,"W+C_F+C(27,3,11,13,8; S=210)",0.0,109.64,79.25
+100 bits at 10mq,extreme,op mean,"W+C_F+C(27,3,13,11,8; S=205)",0.0,115.99,89.37
 100 bits at 10mq,extreme,bitcoin,"W+C_P+FP(28,4,10,14,64; mmax=103)",0.0,111.71,82.52
-112 bits at 10mq,ordinary,ethereum,"W+C_F+C(20,4,9,17,8; S=195)",0.0821,114.53,81.97
-112 bits at 10mq,ordinary,op p50,"W+C_F+C(20,4,9,17,16; S=294)",0.0869,114.53,81.97
-112 bits at 10mq,ordinary,op mean,"W+C_F+C(24,4,8,17,4; S=123)",0.1353,120.35,102.55
+112 bits at 10mq,ordinary,ethereum,"W+C_F+C(20,4,9,17,8; S=195)",0.082,114.53,81.97
+112 bits at 10mq,ordinary,op p50,"W+C_F+C(20,4,9,17,16; S=285)",0.0858,114.53,81.97
+112 bits at 10mq,ordinary,op mean,"W+C_F+C(24,4,8,17,4; S=123)",0.1352,120.35,102.55
 112 bits at 10mq,ordinary,bitcoin,"W+C_P+FP(24,6,8,16,32)",0.0661,117.04,98.64
 112 bits at 10mq,high,ethereum,"W+C_F+C(27,3,13,10,8; S=200)",0.0235,123.82,109.9
 112 bits at 10mq,high,op p50,"W+C_P+FP(24,3,12,12,32; S=563)",0.0027,121.37,95.42
@@ -21,17 +21,17 @@ rule,cls,chain,set,cost_vs_base,sec_at_10x,sec_at_100x
 112 bits at 10mq,high,bitcoin,"W+C_P+FP(25,5,11,12,256; mmax=97)",0.0,115.11,92.43
 112 bits at 10mq,extreme,ethereum,"W+C_F+C(27,3,13,11,8; S=195)",0.0,115.99,89.37
 112 bits at 10mq,extreme,op p50,"W+C_P+FP(27,3,12,12,16; S=312)",0.0055,114.74,85.46
-112 bits at 10mq,extreme,op mean,"W+C_F+C(27,3,13,11,8; S=205)",0.0035,115.99,89.37
+112 bits at 10mq,extreme,op mean,"W+C_F+C(27,3,13,11,8; S=205)",0.0,115.99,89.37
 112 bits at 10mq,extreme,bitcoin,"W+C_P+FP(30,5,10,13,128; mmax=95)",0.0011,115.94,95.06
-128 bits at 10mq,ordinary,ethereum,"W+C_P+FP(28,7,10,12,8; S=190)",0.5936,128.0,118.71
-128 bits at 10mq,ordinary,op p50,"W+C_P+FP(28,7,10,12,8; S=190)",0.5011,128.0,118.71
-128 bits at 10mq,ordinary,op mean,"W+C_P+FP(28,7,10,12,4; S=123)",0.6809,128.0,118.71
+128 bits at 10mq,ordinary,ethereum,"W+C_P+FP(28,7,10,12,8; S=190)",0.5923,128.0,118.71
+128 bits at 10mq,ordinary,op p50,"W+C_P+FP(28,7,10,12,8; S=190)",0.4944,128.0,118.71
+128 bits at 10mq,ordinary,op mean,"W+C_P+FP(28,7,10,12,4; S=123)",0.6785,128.0,118.71
 128 bits at 10mq,ordinary,bitcoin,"W+C_P+FP(28,7,10,12,8; mmax=91)",0.5598,128.0,118.71
-128 bits at 10mq,high,ethereum,"W+C_F+C(32,4,14,9,8; S=205)",0.1788,128.0,125.92
+128 bits at 10mq,high,ethereum,"W+C_F+C(32,4,14,9,8; S=205)",0.1787,128.0,125.92
 128 bits at 10mq,high,op p50,"W+C_P+FP(32,4,10,12,32; S=547)",0.0813,128.0,118.71
 128 bits at 10mq,high,op mean,"W+C_F+C(30,3,12,11,4; S=126)",0.1642,128.0,122.92
 128 bits at 10mq,high,bitcoin,"W+C_P+FP(32,4,10,12,32; mmax=87)",0.0951,128.0,118.71
-128 bits at 10mq,extreme,ethereum,"W+C_F+C(36,4,13,10,8; S=200)",0.142,128.0,128.0
-128 bits at 10mq,extreme,op p50,"W+C_P+FP(32,4,13,10,16; S=330)",0.1032,128.0,116.19
-128 bits at 10mq,extreme,op mean,"W+C_F+C(36,4,13,10,8; S=200)",0.2014,128.0,128.0
+128 bits at 10mq,extreme,ethereum,"W+C_P+FP(36,4,11,11,8; S=205)",0.155,128.0,121.16
+128 bits at 10mq,extreme,op p50,"W+C_P+FP(32,4,13,10,16; S=330)",0.1031,128.0,116.19
+128 bits at 10mq,extreme,op mean,"W+C_P+FP(36,4,11,11,8; S=205)",0.199,128.0,121.16
 128 bits at 10mq,extreme,bitcoin,"W+C_P+FP(36,6,10,12,128)",0.0738,128.0,118.71

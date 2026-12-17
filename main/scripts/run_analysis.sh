@@ -2,7 +2,7 @@
 # (analysis/neighbours_measured.py documents the first neighbour experiment and is not rerun: its sets are now measured)
 # Rebuilds every analysis output of the paper from the measured data and the search results, in dependency order.
 # Usage (from the repository root): ESM_OUT=dir sh scripts/run_analysis.sh
-# Needs SPHINCS_PARAMS (path to the pinned SPHINCS-Parameters checkout, see README). Takes about 2 to 3 hours on two
+# Needs SPHINCS_PARAMS (path to the pinned SPHINCS-Parameters checkout, see README). Takes about 3 to 4 hours on two
 # cores; every script that imports analysis/selection.py needs about 9 minutes and 5 GB of memory to start, so run
 # one at a time.
 set -e

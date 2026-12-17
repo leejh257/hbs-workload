@@ -171,13 +171,37 @@ def make_fig5():
     grid = np.geomspace(rho["p10"], rho["mean"], 600)
     best = (C.dd.values[:, None] + C.x.values[:, None] * grid).min(0)
 
-    def pk(*a, **kw):
-        r = pick(C, *a, **kw)
+    import re
+
+    FN = {"W+C": "WOTS+C/FORS", "W+C_F+C": "WOTS+C/FORS+C", "W+C_P+FP": "WOTS+C/PORS+FP", "SPX": "SLH-DSA constr."}
+
+    def by_label(lab):                   # the sets come from the result files, so the figure follows the selection
+        fam, rest = lab.split("(", 1)
+        nums = [int(v) for v in rest.split(";")[0].rstrip(")").split(",")]
+        m = (C.family == fam) & (C.h == nums[0]) & (C.d == nums[1]) & (C.a == nums[2]) & (C.k == nums[3]) & (C.w == nums[4])
+        sv = re.search(r"S=(\d+)", rest)
+        mv = re.search(r"mmax=(\d+)", rest)
+        if sv:
+            m &= C.swn == int(sv.group(1))
+        if mv:
+            m &= C.mmax == int(mv.group(1))
+        if not sv and not mv:
+            m &= C.variant == "main search"
+        r = C[m].iloc[0]
         return r.dd, r.x
-    sets = [("WOTS+C/PORS+FP (20,4,9,16,16; S=294), median-optimal", pk("W+C_P+FP", 20, 4, 9, 16, 16, swn=294), "#c55a11", "-"),
-            ("WOTS+C/PORS+FP (18,3,8,22,8; S=195), minimax p10 to p90", pk("W+C_P+FP", 18, 3, 8, 22, 8, swn=195), "#7030a0", "-."),
-            ("WOTS+C/FORS+C (18,3,9,18,4; S=123), mean-optimal and current-floor selection", pk("W+C_F+C", 18, 3, 9, 18, 4, swn=123), "#4d4d4d", ":"),
-            ("WOTS+C/FORS+C (18,3,8,22,8; S=195), recommended for Ethereum", pk("W+C_F+C", 18, 3, 8, 22, 8, swn=195), "#2e75b6", "--")]
+
+    def nice(lab):
+        fam, rest = lab.split("(", 1)
+        return f"{FN.get(fam, fam)} ({rest}"
+    rg = pd.read_csv(R / "results" / "selection" / "regret.csv")
+    rg = rg[(rg.gas_model == "measured") & (rg.scenarios == "op, joint p10/p50/p90") & (rg.cls == "ordinary")].iloc[0]
+    rec = pd.read_csv(R / "results" / "sensitivity" / "recommended.csv").set_index("cls").loc["ordinary", "label"]
+    j = int(np.argmin(C.dd.values + C.x.values * rho["mean"]))
+    mean_lab = None
+    sets = [(nice(rg.median_optimum) + ", median-optimal", by_label(rg.median_optimum), "#c55a11", "-"),
+            (nice(rg.minimax) + ", minimax p10 to p90", by_label(rg.minimax), "#7030a0", "-."),
+            ("mean-optimal set", (C.dd.values[j], C.x.values[j]), "#4d4d4d", ":"),
+            (nice(rec) + ", recommended for Ethereum", by_label(rec), "#2e75b6", "--")]
     fig, ax = plt.subplots(figsize=(W1, 3.4))
     for lab, (dd, x), col, ls in sets:
         ax.plot(grid, 100 * ((dd + x * grid) / best - 1), ls, color=col, lw=1.6, label=lab, zorder=3)

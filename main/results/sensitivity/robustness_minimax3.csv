@@ -1,4 +1,4 @@
 cls,rec_set,minimax3_set,minimax3_family
-ordinary,"W+C_F+C(18,3,8,22,8; S=195)","W+C(18,3,9,18,8; S=180)",W+C
+ordinary,"W+C_F+C(18,3,8,22,8; S=190)","W+C(18,3,9,18,8; S=180)",W+C
 high,"W+C_F+C(20,2,12,14,8; S=205)","W+C_P+FP(20,2,12,14,8; S=205)",W+C_P+FP
-extreme,"W+C_F+C(27,3,11,13,8; S=210)","W+C_P+FP(27,3,13,11,8; S=200)",W+C_P+FP
+extreme,"W+C_F+C(27,3,13,11,8; S=205)","W+C_P+FP(27,3,13,11,8; S=200)",W+C_P+FP

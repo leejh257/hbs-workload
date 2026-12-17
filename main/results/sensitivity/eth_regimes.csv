@@ -35,9 +35,9 @@ extreme,"SHA-256, Pectra","SHA-256, Pectra",0.0
 extreme,"SHA-256, Pectra","Keccak, Pectra",0.129
 extreme,"SHA-256, Pectra","SHA-256, Glamsterdam",0.191
 extreme,"SHA-256, Pectra","Keccak, Glamsterdam",0.432
-extreme,"Keccak, Pectra","SHA-256, Pectra",0.097
+extreme,"Keccak, Pectra","SHA-256, Pectra",0.096
 extreme,"Keccak, Pectra","Keccak, Pectra",0.0
-extreme,"Keccak, Pectra","SHA-256, Glamsterdam",0.081
+extreme,"Keccak, Pectra","SHA-256, Glamsterdam",0.08
 extreme,"Keccak, Pectra","Keccak, Glamsterdam",0.132
 extreme,"SHA-256, Glamsterdam","SHA-256, Pectra",0.015
 extreme,"SHA-256, Glamsterdam","Keccak, Pectra",0.052

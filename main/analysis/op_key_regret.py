@@ -49,8 +49,9 @@ out["recommended"] = out.get("recommended", False)
 out["recommended"] = out["recommended"].fillna(False).astype(bool)
 best = (out[~out.recommended].sort_values("mean_regret").groupby(["window", "cls", "population", "weight"], as_index=False).first())
 eth = {cl: REC.loc[cl, "label"] for cl in ("ordinary", "high", "extreme")}
-med = {"ordinary": "W+C_P+FP(20,4,9,16,16; S=294)", "high": "W+C_P+FP(24,3,10,14,32; S=563)",
-       "extreme": "W+C_P+FP(27,3,11,13,16; S=330)"}
+_rg = pd.read_csv(R / "results" / "selection" / "regret.csv")    # the set optimal at OP Mainnet's median prices
+_rg = _rg[(_rg.gas_model == "measured") & (_rg.scenarios == "op, joint p10/p50/p90")].set_index("cls")
+med = {cl: _rg.loc[cl, "median_optimum"] for cl in ("ordinary", "high", "extreme")}
 def get(r, lab):
     m = out[(out.window == r.window) & (out.recommended == (lab in eth.values())) & (out.cls == r.cls) & (out.population == r.population) & (out.weight == r.weight) & (out.label == lab)]
     return m.mean_regret.iloc[0] if len(m) else np.nan
