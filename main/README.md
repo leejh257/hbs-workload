@@ -80,9 +80,10 @@ export NODE_PATH=$PWD/gasbench/node_modules   # after (cd gasbench && npm instal
 | Adversarial rejection gas (Sect. 4.2, ESM Table S30) | `gasbench/tools/adv_reject_vectors.py`, `gasbench/tools/gas_forsc_evm.cjs` | `gasbench/results/adv_reject.csv` |
 | OP Mainnet out of sample (Sect. 6.4, ESM Table S27) | `analysis/op_key_oos.py` | `results/selection/op_key_oos.csv` |
 | Cost of a WOTS+C counter fault (Sect. 7.2, ESM Sect. S3) | `analysis/counter_fault.py` | `results/sensitivity/counter_fault.csv` |
+| Signing work of the release check and the sets it implies (Sect. 7.2) | `analysis/release_check.py` | `results/sensitivity/release_check.csv` |
 | OP Mainnet ERC-4337 accounts and ratio persistence (Sect. 6.4, ESM Tables S24, S26) | `sql/54_op_erc4337_rho.sql`, `sql/56_op_key_persistence.sql`, `analysis/op_erc4337_rho.py`, `analysis/op_key_persistence.py` | `results/selection/op_erc4337_rho.csv`, `op_key_persistence.csv` |
 | Key derivation bound to the parameter set, signature counter, release check (least WOTS+C counter), gas-limit rule, state bound to key, device and chain (Sect. 4.1, 4.2, 7.2) | `gasbench/tools/keymgmt.py` (self-test: `python tools/keymgmt.py`) | |
-| A check of 42 groups of numbers quoted in the text (not every number) | `analysis/check_numbers.py MAIN.pdf ESM.pdf` (needs `pdftotext`), `analysis/extra_numbers.py` | `results/selection/extra_numbers.json` |
+| A check of 43 groups of numbers quoted in the text (not every number) | `analysis/check_numbers.py MAIN.pdf ESM.pdf` (needs `pdftotext`), `analysis/extra_numbers.py` | `results/selection/extra_numbers.json` |
 
 Importing `analysis/selection.py` recomputes and rewrites the files of `results/selection/`; the outputs are
 deterministic.

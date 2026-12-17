@@ -112,7 +112,8 @@ E = ho.handleops_exec_gas - ho.verify_exec_gas
 check("ERC-4337 E range (Table S16)", [f"{round(E.min(), -2):,.0f}", f"{E.max():,}"], "esm")
 check("ERC-4337 E, rounded", f"about {round(E.mean(), -3):,.0f} gas")
 sel = ho[ho.name.str.startswith("s_")]
-check("selected verifier max", f"at most {sel.verify_exec_gas.max():,} gas")
+_hall = pd.concat([pd.read_csv(R / "gasbench" / "results" / f) for f in ("handleops_steady.csv", "handleops_extreme_new.csv", "handleops_selected.csv")])   # selected sets only
+check("verifier max over all handleOps runs", f"at most {_hall.verify_exec_gas.max():,} gas")
 check("userop sizes (Table S16)", [f"{sel.userop_bytes.min():,}", f"{sel.userop_bytes.max():,}"], "esm")
 
 # ---- OP layer-1 check
@@ -135,7 +136,7 @@ assert (fz.evm == fz.expected).all() and not ((fz.evm == 1) & (fz.changed == 1))
 _v, _r = fz[fz.expected == 1].groupby(["base", "impl"]).exec_gas.max(), fz[fz.expected == 0].groupby(["base", "impl"]).exec_gas.max()
 check("fuzzing", [f"In {len(fz):,} random cases", f"{fz.changed.sum():,} of them", f"at most {(_r / _v).max():.2f} times"])
 nb = pd.read_csv(SEL / "neighbours.csv").drop_duplicates(["family", "h", "d", "a", "k", "w", "swn", "mmax"])
-check("neighbour measurements", [f"({int(nb.measured.sum())} of {len(nb)} are measured"])
+check("neighbour measurements", [f"({int(nb.measured.sum())} of {len(nb)};"])
 th = pd.read_csv(R / "results" / "decision_map" / "threshold.csv"); _s = th[th.cs >= 2 ** 16]
 check("decision-map band", [f"between {_s.rho_star.min():.4f} and", f"{_s.rho_star.max():.3f} for", f"about {1 / _s.rho_star.max():.0f} gas"])   # a float can split the phrase in the PDF text
 rg = pd.read_csv(SEL / "regret.csv"); rg = rg[rg.gas_model == "measured"].set_index(["scenarios", "cls"])
@@ -152,19 +153,33 @@ check("OP ERC-4337 accounts", [f"{int(e4.accounts.sum()):,} accounts", f"{int(e4
       f"{100 * e4.ops_sponsored.sum() / e4.ops.sum():.0f}% of their"], "any")
 kp = pd.read_csv(SEL / "op_key_persistence.csv")
 check("OP key persistence", [f"{int(kp.n_keys.iloc[0]):,} keys active in both windows",
-      f"{100 * kp[kp.weight == 'keys'].same_side.min():.0f}% lie on the same side", f"correlation {kp.spearman_keys.iloc[0]:.2f}"], "any")
+      f"{100 * kp[kp.weight == 'keys'].same_side.min():.0f}% lie on the same side", f"correlation is {kp.spearman_keys.iloc[0]:.2f}"], "any")
+_hc = pd.read_csv(SEL / "model_vs_measured_single.csv").groupby("chain").excess.agg(["min", "max"])
+check("hash-count model cost", [f"costs {100 * _hc.loc['ethereum', 'min']:.0f}% to {100 * _hc.loc['ethereum', 'max']:.0f}% more",
+      f"{100 * _hc.loc['arbitrum p50', 'min']:.0f}% to {100 * _hc.loc['arbitrum p50', 'max']:.0f}% on",
+      f"{100 * _hc.loc['op mean', 'min']:.0f}% to {100 * _hc.loc['op mean', 'max']:.0f}% on OP"])
 rb = pd.read_csv(R / "results" / "sensitivity" / "robustness.csv")
 _f4064 = rb[~rb.scenario.str.contains("96|KECCAK|PORS")]
 _bind = rb[rb.scenario.isin(["floor 64", "E=35k, floor 64", "E=45k, floor 64", "E=65k, floor 64"])]
 _x = lambda k: rb[rb.scenario == k].rec_extra
 check("robustness", [f"within {100 * _f4064.rec_extra.max():.1f}%", f"within {100 * _bind.rec_extra.max():.1f}% under the scheduled floor",
       f"cost {100 * _x('floor 96').min():.1f}% to {100 * _x('floor 96').max():.1f}% more",
-      f"(up to {100 * _x('PORS+FP gas x0.9, floor 64').max():.1f}%)",
-      f"({100 * _x('KECCAK256, floor 64').min():.1f}% to {100 * _x('KECCAK256, floor 64').max():.1f}%)",
-      f"stays within {100 * rb[rb.scenario.isin(['floor 96', 'KECCAK256, floor 64'])].best_w8_extra.max():.1f}%"])
-oo = pd.read_csv(SEL / "op_key_oos.csv").set_index(["keys", "weight", "policy", "cls"]).mean_regret
-check("OP out of sample", [", ".join(f"{100 * oo['all', 'keys', 'recommended', c]:.1f}%" for c in ("ordinary", "high")) +
-      f" and {100 * oo['all', 'keys', 'recommended', 'extreme']:.1f}%"])
+      f"(up to {100 * _x('PORS+FP gas x0.9, floor 64').max():.1f}% extra)",
+      f"costs them {100 * _x('KECCAK256, floor 64').min():.1f}% to {100 * _x('KECCAK256, floor 64').max():.1f}%",
+      f"costs up to {100 * rb[rb.scenario.isin(['floor 96', 'KECCAK256, floor 64'])].best_w8_extra.max():.1f}% more"])
+oo = pd.read_csv(SEL / "op_key_oos.csv")
+_k = oo[oo.weight == "keys"]
+_r = lambda g, pol: 100 * _k[(_k["keys"].isin(g)) & (_k.policy == pol)].mean_regret
+_lo, _hi = ["activity a) 1-9"], [g for g in _k["keys"].unique() if g.startswith("activity") and not g.startswith("activity a")]
+check("OP out of sample by activity", [f"({_r(_lo, 'recommended').min():.1f}% to {_r(_lo, 'recommended').max():.1f}% against "
+      f"{_r(_lo, 'switch_w1').min():.1f}% to {_r(_lo, 'switch_w1').max():.1f}%",
+      f"({_r(_hi, 'switch_w1').min():.1f}% to {_r(_hi, 'switch_w1').max():.1f}% against {_r(_hi, 'recommended').min():.1f}% to "
+      f"{_r(_hi, 'recommended').max():.1f}%)"])
+rc = pd.read_csv(R / "results" / "sensitivity" / "release_check.csv").set_index("cls")
+_ov = (rc.rec_sign_work + rc.check_work) / rc.bound - 1
+check("release check", [f"adds {100 * rc.check_share['ordinary']:.1f}%, {100 * rc.check_share['high']:.1f}% and {100 * rc.check_share['extreme']:.1f}%",
+      f"{100 * _ov['ordinary']:.1f}% and {100 * _ov['extreme']:.1f}% above", f"regrets of {100 * rc.new_rec_regret['ordinary']:.1f}% and "
+      f"{100 * rc.new_rec_regret['extreme']:.1f}%"])
 pc = json.load(open(R / "results" / "sensitivity" / "phase_constants.json"))
 check("phase gas", [f"spends {pc['fors_ft_other_per_hash']:.0f} gas", f"PORS+FP verifier {pc['pfp_ft_other_per_hash']:.0f}",
       f"{100 * pc['pfp_excess_share_min']:.0f}% to {100 * pc['pfp_excess_share_max']:.0f}% (median {100 * pc['pfp_excess_share_median']:.0f}%)"])

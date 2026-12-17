@@ -81,6 +81,22 @@ print(len(rows), "rows in Table 4")
 
 # ---- Table 5
 cand = S.cand[S.cand.sec_at_10x >= 100].copy()
+import math
+import engine as E  # same module as analysis/baselines.py
+QL = {"ordinary": 16, "high": 20, "extreme": 24}
+
+
+def full_label(m):
+    """the label with m_max always shown for PORS+FP, so that a tuple names one set"""
+    lab = S.label(m)
+    if m.family == "W+C_P+FP" and "mmax=" not in lab:
+        lab = lab[:-1] + ("; " if ";" not in lab else ", ") + f"mmax={int(m.mmax)})"
+    return lab
+
+
+def bits10(m):
+    """security at 10 mq, m = 2, computed exactly as in analysis/baselines.py (Table 6) so that the tables agree"""
+    return round((E.sec_pors if m.family == "W+C_P+FP" else E.sec_fors)(m.h, m.a, m.k, QL[m["class"]] + 1 + math.log2(10)), 1)
 cand["lab"] = None
 b128 = pd.DataFrame([dict(family="SPX", h=63, d=7, a=12, k=14, w=16, size=7856, sv=2193, chains=245, variant="main search")])
 fee = {"eth": lambda D: S.evm_gas(D, 64, bundle="op"), "ethp": lambda D: S.evm_gas(D, 40, bundle="op"), "opm": lambda D: S.l2_fee(D, "op", "mean"), "op": lambda D: S.l2_fee(D, "op", "p50"),
@@ -100,7 +116,7 @@ def row(cl, ch):
     gas = float(S.exec_gas(C.loc[[i]], "measured").iloc[0])
     other = f[C.family != m.family]
     tie = bool(len(other)) and float(other.min() / f[i]) - 1 < 0.005       # another family within 0.5%
-    return S.label(m), int(m["size"]), sig, float(f[i] / fee[ch](b128).iloc[0]), float(m.sec_at_10x), bool(S.is_measured(C.loc[[i]]).iloc[0]), i, gas, tie
+    return full_label(m), int(m["size"]), sig, float(f[i] / fee[ch](b128).iloc[0]), bits10(m), bool(S.is_measured(C.loc[[i]]).iloc[0]), i, gas, tie
 
 
 REC = pd.read_csv(S.ROOT / "results" / "sensitivity" / "recommended.csv").set_index("cls")
@@ -119,7 +135,7 @@ def row_rec(cl):
     sig = f"{t:.2f}\\,s" if t >= 1 else f"{t * 1000:.0f}\\,ms"
     gas = float(S.exec_gas(C.loc[[i]], "measured").iloc[0])
     rr = RB[(RB.cls == cl) & RB.scenario.isin(["floor 40", "floor 64", "floor 96"])].rec_extra.max()
-    return S.label(m), int(m["size"]), sig, float(f[i] / fee["eth"](b128).iloc[0]), float(m.sec_at_10x), \
+    return S.label(m), int(m["size"]), sig, float(f[i] / fee["eth"](b128).iloc[0]), bits10(m), \
         bool(S.is_measured(C.loc[[i]]).iloc[0]), gas, rr
 
 
@@ -132,7 +148,7 @@ for cl in S.CLASSES:
                f"{by:,} & {gas / 1000:.1f} & {sig} & {rel:.3f} & {bits:.1f} & {100 * rr:.1f} \\\\")
     first = False
 out.append("\\midrule")
-for ch, label in (("eth", "Ethereum, Glamsterdam, reference $E$"), ("ethp", "Ethereum (Prague), Arbitrum, Polygon"), ("opm", "OP Mainnet, mean prices"), ("op", "OP Mainnet, median prices"),
+for ch, label in (("eth", "Ethereum, Glamsterdam, reference $E$"), ("ethp", "Ethereum (Prague), Arbitrum, Polygon"),   # OP Mainnet: ESM Tables S4, S21 and Sect. 6.4
                   ("btc", "Bitcoin (scenario)")):
     first = True
     for cl in S.CLASSES:
@@ -141,7 +157,7 @@ for ch, label in (("eth", "Ethereum, Glamsterdam, reference $E$"), ("ethp", "Eth
             # regret over the three floors (40, 64, 96) for one ERC-4337 operation; the optimum is taken at 64 (eth) or 40 (ethp)
             sc = "ethereum ERC-4337 operation, floors 64, 40 and 96" if ch == "eth" else "ethereum ERC-4337 operation, floors 40, 64 and 96"
             a = reg[(sc, cl)]
-            assert a.median_optimum == lab, (a.median_optimum, lab)
+            assert a.median_optimum == S.label(cand.loc[j]), (a.median_optimum, lab)
             rr = f"{100 * a.max_regret_median_optimum:.1f}"
         elif ch in ("op", "opm"):
             sc = reg[("op, joint p10/p50/p90 and mean", cl)]

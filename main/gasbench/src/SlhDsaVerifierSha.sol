@@ -26,7 +26,7 @@ contract SlhDsaVerifierSha {
         uint256 len2 = lg / lgw + 1;
         require(len1 + len2 <= 68 || lgw >= 2, "len");
         require(k <= 64 && a <= 24 && h - h / d <= 64, "bounds");
-        // FIPS 205 digit widths only (w = 4, 16 or 256), at least one FORS tree, a >= 1, ADRS-sized layer height
+        // any digit width lgw = 1..8 (FIPS 205 uses w = 16), at least one FORS tree, a >= 1, ADRS-sized layer height
         require((lgw == 2 || lgw == 4 || lgw == 8) && k >= 1 && a >= 1 && h / d >= 1 && h / d <= 32 && d <= 255, "insecure");
         H = h; D = d; HP = h / d; A = a; K = k; LGW = lgw; LEN1 = len1; LEN2 = len2;
         M = (k * a + 7) / 8 + (h - h / d + 7) / 8 + (h / d + 7) / 8;

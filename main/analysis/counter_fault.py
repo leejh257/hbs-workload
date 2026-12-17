@@ -3,8 +3,8 @@
 If a signer releases two different counters for one node, the forger holds chain values at two digit vectors a and b,
 both with digit sum S. It can complete the chains for any digit vector v >= min(a, b) componentwise, so one digest
 query (a new message or randomizer reaching that node, or a new counter) succeeds when the digest's first l base-w
-digits sum to S and dominate min(a, b). For each (w, S): the probability of that event, log2, for 50 random pairs
-(a, b) drawn uniformly from the vectors with sum S (median, 10th and 90th percentile), against about 2^-128 for an
+digits sum to S and dominate min(a, b). For each (w, S): the probability of that event, log2, for 200 random pairs
+(a, b) drawn uniformly from the vectors with sum S (median, 10th and 90th percentile over 200 pairs), against about 2^-128 for an
 instance with one counter. Output: results/sensitivity/counter_fault.csv
 """
 import math
@@ -56,11 +56,11 @@ def count_dominating(lo, w, S):
 
 rows = []
 rng = random.Random(20261216)
-for w, S in ((4, 123), (4, 132), (4, 129), (8, 180), (8, 195), (8, 205), (16, 294)):
+for w, S in ((4, 123), (4, 132), (4, 129), (8, 180), (8, 195), (8, 205), (8, 210), (16, 294), (16, 330), (32, 563)):
     l = math.ceil(128 / math.log2(w))
     N = count_table(l, w, S)
     lp = []
-    for _ in range(50):
+    for _ in range(200):
         a, b = sample(l, w, S, N, rng), sample(l, w, S, N, rng)
         lo = [min(x, y) for x, y in zip(a, b)]
         lp.append(math.log2(count_dominating(lo, w, S)) - l * math.log2(w))

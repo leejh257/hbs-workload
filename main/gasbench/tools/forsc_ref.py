@@ -123,8 +123,7 @@ def verify(P, pk_seed, root, msg, sig, check_forced=True):
             dg = V.digits(V.thc(adrs(layer, tree, 7, leaf), node + ctr))
             if sum(dg) != P.swn and not P0.NOSUM_VERIFY:
                 return False, P0.CALLS
-            if P0.CHECK_LEAST and any(sum(V.digits(V.thc(adrs(layer, tree, 7, leaf), node + c.to_bytes(4, "big"))))
-                                      == P.swn for c in range(int.from_bytes(ctr, "big"))):
+            if P0.CHECK_LEAST and not P0._least_ok(V, P, layer, tree, leaf, node, ctr):
                 return False, P0.CALLS
             off += 4
             ends = []

@@ -6,7 +6,7 @@ EthereumJS EVM, tools/gas_pfp_evm.cjs; identical to the anvil figures for the se
 
 Fit: exec = c0 + c1 * c_v + c2 * chains + c3 * mmax + c4 * k, where c_v is the model's verification
 compressions, chains = d * l the WOTS+C chains, mmax the Octopus node slots, which the verifier
-copies and checks whether or not a signature uses them, and k the revealed indices, each of which is
+reads and, where unused, zero-checks whether or not a signature uses them, and k the revealed indices, each of which is
 sampled, checked against the earlier ones and inserted in sorted order.
 """
 import json

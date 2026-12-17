@@ -100,7 +100,7 @@ parts.append(ltable(
     f"Execution gas of every measured set ({len(ma)} sets, {int(ma.n.sum())} signatures; SHA-256 precompile, EthereumJS "
     "EVM, a call from an externally owned account after a warm-up call that warms the precompile). Set: test-vector file. $S$: WOTS+C target sum where "
     "it is not the mode; $m_{\\max}$: Octopus bound where it is not the cost model's. Published: a set from the literature "
-    "(Table~5 of the main text). Ratio: measured mean over the hash-count model (Sect.~4.4).",
+    "(Table~6 of the main text). Ratio: measured mean over the hash-count model (Sect.~4.4).",
     "tab:s-sigs", "@{}llllrrrrr@{}", "Family & Parameters & Set & Bytes & Sigs & Mean & Min & Max & Ratio", rows))
 
 # ---------------------------------------------------------------- S2 negative tests
@@ -337,7 +337,7 @@ parts.append(table(
     "$x=1$: the few-time term $\\lambda$ without the 128-bit cap of the search, and the combined bound "
     "$-\\log_2(2^{-\\lambda}+2\\cdot2^{-128})$ of Sect.~3.1 (\\texttt{analysis/security\\_uncapped.py}); for $x\\ge2$: "
     "the few-time term as the search computes it (capped at 128). FORS+C is priced with the FORS bound with $k$ trees; its "
-    "exact bound is 2 to 4 bits higher at $mq$.", "tab:s-curves",
+    "exact bound is about 2 to 3 bits higher at $mq$.", "tab:s-curves",
     "@{}lp{0.34\\textwidth}rrrrrrr@{}", "Class & Set & $\\lambda$, $x=1$ & combined & 2 & 4 & 10 & 100 & 1,000", rows,
     size="\\scriptsize", star=True))
 
@@ -412,12 +412,12 @@ for r in br.sort_values(["o", "population", "weight", "window"], ascending=[True
     rows.append(f"{CLS[r.cls]} & {r.population} & {'per key' if r.weight == 'keys' else 'per transaction'} & {r.window.replace(' to ', '--')} & "
                 f"{fmt(r.label)} & {100 * r.mean_regret:.1f} & {r.rho_star:.4f} & {100 * r.eth_set_regret:.1f} & {100 * r.op_median_set_regret:.1f} \\\\")
 parts.append(table(
-    "Mean regret (\\%) over OP Mainnet keys of the best single set, of the Ethereum choice and of the set optimal at median "
+    "Mean regret (\\%) over OP Mainnet keys of the best single set, of the recommended Ethereum set and of the set optimal at median "
     "prices (\\texttt{analysis/op\\_key\\_regret.py}, measured gas). Matching keys: up to 999 (ordinary), 1,000 or more "
     "(high-volume) and 10,000 or more (extreme) transactions in the window. Per key: each key counted once; per transaction: "
     "each key weighted by its transactions. $\\rho^*$: the single ratio at which the best set is optimal, which minimizes "
     "the average regret.", "tab:s-opregret", "@{}lllllrrrr@{}",
-    "Class & Keys & Average & Window & Best set & Regret & $\\rho^*$ & Eth. set & Median set", rows, size="\\scriptsize", star=True))
+    "Class & Keys & Average & Window & Best set & Regret & $\\rho^*$ & Recommended & Median set", rows, size="\\scriptsize", star=True))
 
 # ---------------------------------------------------------------- S19 implementation and hash sensitivity
 im = pd.read_csv(R / "results" / "sensitivity" / "impl_sensitivity.csv")
@@ -576,9 +576,11 @@ parts.append(table(
 _oo = pd.read_csv(R / "results" / "selection" / "op_key_oos.csv")
 rows = []
 PN = {"recommended": "Recommended Ethereum set", "pfp_median": "Set optimal at median prices", "switch_w1": "Optimum at the W1 ratio"}
-for grp, gname in (("all", "All keys"), ("below_rho_P_in_W1", "Keys below $\\rho_P$ in W1")):
+_groups = [("all", "All keys"), ("below_rho_P_in_W1", "Keys below $\\rho_P$ in W1")] + \
+    [(g, "W2 transactions " + g.split(") ")[1].replace(">=", "$\\ge$").replace("-", "--")) for g in sorted(_oo["keys"].unique()) if g.startswith("activity")]
+for grp, gname in _groups:
     for wt, wname in (("keys", "per key"), ("txs2", "per transaction")):
-        for pol in ("recommended", "pfp_median", "switch_w1"):
+        for pol in (("recommended", "pfp_median", "switch_w1") if not grp.startswith("activity") else ("recommended", "switch_w1")):
             g = _oo[(_oo["keys"] == grp) & (_oo.weight == wt) & (_oo.policy == pol)].set_index("cls")
             rows.append(f"{gname}, {wname} & {PN[pol]} & " + " & ".join(f"{100 * g.loc[c, 'mean_regret']:.1f}" for c in ("ordinary", "high", "extreme")) + " \\\\")
 parts.append(table(
@@ -602,7 +604,7 @@ parts.append(table(
     "specification's estimation guidance with $E$ as given (reference 25k: 15,000 gas of account validation and a tenth of a "
     "callGasLimit of 100,000); whole transaction: the floor applied to the measured steady-state transaction. Ref.: extra fee "
     "(\\%) of the reference choice (Table~4 of the main text, Glamsterdam rows); minimax: extra fee of the WOTS+C/FORS+C set "
-    "with $w=8$ recommended in Sect.~5.2.", "tab:s-esweep", "@{}llp{3.2cm}rrp{3.2cm}rrp{3.2cm}rr@{}",
+    "with $w=8$ recommended in Sect.~6.1 of the main text.", "tab:s-esweep", "@{}llp{3.2cm}rrp{3.2cm}rrp{3.2cm}rr@{}",
     "Case & Floor & Optimum, ordinary & Ref. & Minimax & Optimum, high-volume & Ref. & Minimax & Optimum, extreme & Ref. & Minimax",
     rows, size="\\scriptsize", star=True))
 
@@ -652,6 +654,8 @@ for cl in ("high",):                                    # main text: the high-vo
               "Kudinov-Nick W+C F+C w=256 (2^20)": "KN WOTS+C/FORS+C, $w=256$", "SPHINCS- C13": "SPHINCS$^-$ C13 (WOTS+C/FORS+C)",
               "SPHINCS- C12": "SPHINCS$^-$ C12 (SLH-DSA constr.)"}
         pr = "(" + fmt(r.label).split(" \\mbox{(", 1)[1][:-1]
+        if r.family == "W+C_P+FP" and "m_{\\max}" not in pr and pd.notna(r.mmax):     # a tuple names one PORS+FP set
+            pr = pr[:-1] + ("; " if "S=" not in pr else ", ") + f"$m_{{\\max}}={int(r.mmax)}$)"
         nm = NM.get(r.name, tex(r.name))
         if r.name in ("recommended for Ethereum", "selected for Ethereum", "smallest admissible set"):
             nm += f" ({FAM.get(r.family, r.family)})"

@@ -43,11 +43,14 @@ def hkdf(ikm, salt, info, length):
     return out[:length]
 
 
-def derive_keys(master, family, P, device=0, layers=None):
-    """48 bytes SK.seed | SK.prf | PK.seed for this parameter set and device (pass as Scheme(P, seed=...))."""
+def derive_keys(master, family, P, device=0, layers=None, chain_id=None):
+    """48 bytes SK.seed | SK.prf | PK.seed for this parameter set and device (pass as Scheme(P, seed=...)).
+    With chain_id, the key is also bound to one chain: the budget is per key, so an account that uses one key on
+    several chains shares one budget across them, and a key per chain avoids counting across chains."""
     if len(master) < 32:
         raise ValueError("master seed must have at least 256 bits")
-    return hkdf(master, b"HBS-EVM KDF v1", param_id(family, P, layers) + _u32(device), 48)
+    info = param_id(family, P, layers) + _u32(device) + (b"" if chain_id is None else b"chain" + struct.pack(">Q", chain_id))
+    return hkdf(master, b"HBS-EVM KDF v1", info, 48)
 
 
 class BudgetExhausted(Exception):
@@ -67,7 +70,9 @@ def release_check(verify, P, pk_seed, pk_root):
     """Check run before a signature leaves the signer (H5): full verification against PK.root, which catches a
     faulty node (grafting), and recomputation of every WOTS+C counter as the least 32-bit big-endian counter with
     digit sum S, which catches a counter search that skipped a valid counter. The second check is needed because
-    such a signature is valid; it costs one more counter search per layer."""
+    such a signature is valid. Counters of upper-layer nodes are checked once and then compared with the cache
+    (porsfp_ref.CHECKED; a device keeps it in protected storage), so the check costs one more counter search, at
+    layer 0, per signature (analysis/release_check.py)."""
     import porsfp_ref as P0
 
     def check(msg, sig):
@@ -91,7 +96,9 @@ class StatefulSigner:
         self.check = check                 # release check, e.g. release_check(FR.verify, P, seed, root)
         self.bind = {"param_id": self.pid, "pk_seed": scheme.pk_seed.hex(), "device": int(device),
                      "chain_id": chain_id, "q": self.q}
-        self._lock = open(state_path + ".lock", "w")
+        # one lock per key (PK.seed and device), not per state file, so that one key cannot be driven through two files
+        lockname = hashlib.sha256(scheme.pk_seed + _u32(device)).hexdigest()[:32] + ".lock"
+        self._lock = open(os.path.join(os.path.dirname(os.path.abspath(state_path)), lockname), "w")
         try:
             import fcntl
             fcntl.flock(self._lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -136,10 +143,10 @@ class StatefulSigner:
         return self._release(msg, _sig(self.S.sign(msg)))
 
     def sign_within(self, msg, gas_of, limit, tries=64):
-        """Sign so that the verification gas of the signature, as the wallet's simulation of the verifier reports it
-        (gas_of(sig), e.g. an eth_call or eth_estimateGas of the account's validation), is at most limit: the
+        """Sign so that the verification gas of the signature, as a local, deterministic simulation of the verifier
+        reports it (gas_of(sig); never a remote node, to which a draw would be released), is at most limit: the
         signer re-draws the randomizer through opt, as it already grinds it for m_max. The budget counter advances
-        once per released signature only; each discarded draw is a signature that is computed but never released."""
+        once per released signature only; each discarded draw is computed but never released, and is not kept."""
         self._next(self.q - self.c)
         for t in range(tries):
             sig = _sig(self.S.sign(msg, opt=struct.pack(">I", t) if t else b""))

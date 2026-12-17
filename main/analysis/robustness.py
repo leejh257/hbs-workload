@@ -62,7 +62,7 @@ for c in S.CLASSES:
     rec[c], mm3[c] = argmin(r2, m), argmin(r3, m)
 
 scen = [(f"floor {fl}", dict(E=S.AA_OP_E, floor=fl)) for fl in (40, 64, 96)]
-for fl in (64, 96):
+for fl in (64, 96, 40):
     for e in (35_000, 45_000, 65_000, 100_000, 150_000, 200_000, 300_000, 400_000):
         scen.append((f"E={e // 1000}k, floor {fl}", dict(E=e, floor=fl)))
     scen.append((f"whole transaction, floor {fl}", dict(E=S.AA_E, floor=fl, whole=True)))

@@ -1,0 +1,4 @@
+cls,rec_set,rec_sign_work,check_work,check_share,bound,rec_within_bound_with_check,new_rec_set,new_rec_regret,old_rec_regret,new_vs_old_fee_floor64,new_vs_old_fee_floor40,admissible_before,admissible_after
+ordinary,"W+C_F+C(18,3,8,22,8; S=195)",95836,3130,0.0327,97354,False,"W+C_F+C(18,3,8,22,8; S=190)",0.0698,0.0553,0.0,0.0138,47873,47583
+high,"W+C_F+C(20,2,12,14,8; S=205)",980939,30698,0.0313,1052631,True,"W+C_F+C(20,2,12,14,8; S=205)",0.0089,0.0089,0.0,0.0,183684,182948
+extreme,"W+C_F+C(27,3,11,13,8; S=210)",987897,117163,0.1186,1052631,False,"W+C_F+C(27,3,13,11,8; S=205)",0.0136,0.0117,-0.0116,0.0056,183442,182776

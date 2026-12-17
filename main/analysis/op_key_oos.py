@@ -5,8 +5,8 @@ Regret is against the optimum of the measured frontier at rho2 (results/selectio
   recommended : always the recommended Ethereum set (results/sensitivity/recommended.csv, analysis/robustness.py)
   pfp_median  : always the set optimal at OP Mainnet's median price ratio
   switch_w1   : the frontier optimum at the key's W1 ratio (what "compute your ratio and choose" means)
-Mean regret with each key counted once and with keys weighted by their W2 transactions, over all keys and over the
-keys below rho_P in W1. Output: results/selection/op_key_oos.csv
+Mean regret with each key counted once and with keys weighted by their W2 transactions, over all keys, the
+keys below rho_P in W1, and each activity group (transactions in W2). Output: results/selection/op_key_oos.csv
 """
 import pathlib
 
@@ -45,7 +45,9 @@ for cls, H in hull.groupby("cls"):
     for name, f in pol.items():
         reg = f / best2 - 1
         for wname, wt in (("keys", d["keys"].values), ("txs2", d["txs2"].values)):
-            for grp, m in (("all", np.ones(len(d), bool)), ("below_rho_P_in_W1", below)):
+            groups = [("all", np.ones(len(d), bool)), ("below_rho_P_in_W1", below)]
+            groups += [(f"activity {a}", (d.activity == a).values) for a in sorted(d.activity.unique())]
+            for grp, m in groups:
                 rows.append(dict(cls=cls, policy=name, weight=wname, keys=grp,
                                  mean_regret=float((reg[m] * wt[m]).sum() / wt[m].sum())))
 out = pd.DataFrame(rows)

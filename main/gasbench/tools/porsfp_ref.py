@@ -46,6 +46,21 @@ NOSUM_VERIFY = False
 # skipped a valid counter, which full verification alone does not (the signature is valid but gives a second,
 # incomparable digit vector for the node). Verifiers on chain do not need it.
 CHECK_LEAST = False
+# CHECKED caches nodes of layers >= 1 whose counter has been checked once ((layer, tree, leaf, node) -> counter):
+# an upper-layer node is signed again and again, so its counter is searched once and then compared; the layer-0
+# node (the few-time root) changes with every signature and is always searched again.
+CHECKED = {}
+
+
+def _least_ok(V, P, layer, tree, leaf, node, ctr):
+    key = (layer, tree, leaf, node)
+    if layer > 0 and key in CHECKED:
+        return CHECKED[key] == ctr
+    ok = not any(sum(V.digits(V.thc(adrs(layer, tree, 7, leaf), node + c.to_bytes(4, "big")))) == P.swn
+                 for c in range(int.from_bytes(ctr, "big")))
+    if ok and layer > 0:
+        CHECKED[key] = ctr
+    return ok
 
 class Params:
     def __init__(self, h, d, a, k, w, mmax, swn):
@@ -282,8 +297,7 @@ def verify(P, pk_seed, root, msg, sig):
             dg = V.digits(V.thc(adrs(layer, tree, 7, leaf), node + ctr))
             if sum(dg) != P.swn and not NOSUM_VERIFY:
                 return False, CALLS
-            if CHECK_LEAST and any(sum(V.digits(V.thc(adrs(layer, tree, 7, leaf), node + c.to_bytes(4, "big")))) == P.swn
-                                   for c in range(int.from_bytes(ctr, "big"))):
+            if CHECK_LEAST and not _least_ok(V, P, layer, tree, leaf, node, ctr):
                 return False, CALLS
             off += 4
             ends = []

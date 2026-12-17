@@ -19,6 +19,7 @@ H = H[H.gas_model == "measured"]
 POP = {"ordinary": ["a) 1-9", "b) 10-99", "c) 100-999"],
        "high": ["d) 1000-9999", "e) >=10000"],
        "extreme": ["e) >=10000"]}
+REC = pd.read_csv(R / "results" / "sensitivity" / "recommended.csv").set_index("cls")   # analysis/robustness.py
 rows = []
 for win, fn in (("2025-11 to 2026-04", "52_op_key_rho_prev.csv"), ("2026-05 to 2026-10", "52_op_key_rho.csv")):
     D0 = pd.read_csv(R / "results" / "bigquery" / fn)
@@ -37,16 +38,21 @@ for win, fn in (("2025-11 to 2026-04", "52_op_key_rho_prev.csv"), ("2026-05 to 2
                     rows.append(dict(window=win, cls=cl, population=popname, weight=wname, label=r.label,
                                      family=r.family, measured=r.measured, mean_regret=np.average(reg[i], weights=w),
                                      rho_star=rstar, keys=int(D["keys"].sum()), txs=int(D.txs.sum())))
+                k_ = REC.loc[cl]                    # the recommended Ethereum set, not a hull vertex in general
+                rr = (k_.bytes + rho * k_.exec_gas) / env - 1
+                rows.append(dict(window=win, cls=cl, population=popname, weight=wname, label=k_.label,
+                                 family=k_.family, measured=True, mean_regret=np.average(rr, weights=w),
+                                 rho_star=rstar, keys=int(D["keys"].sum()), txs=int(D.txs.sum()), recommended=True))
 out = pd.DataFrame(rows)
 out.to_csv(R / "results" / "selection" / "op_key_regret.csv", index=False)
-best = (out.sort_values("mean_regret").groupby(["window", "cls", "population", "weight"], as_index=False).first())
-_rg = pd.read_csv(R / "results" / "selection" / "regret.csv")   # the Ethereum choice of each class, as selected
-_rg = _rg[(_rg.gas_model == "measured") & (_rg.scenarios == "ethereum ERC-4337 operation, floors 64, 40 and 96")].set_index("cls")
-eth = {cl: _rg.loc[cl, "median_optimum"] for cl in ("ordinary", "high", "extreme")}
+out["recommended"] = out.get("recommended", False)
+out["recommended"] = out["recommended"].fillna(False).astype(bool)
+best = (out[~out.recommended].sort_values("mean_regret").groupby(["window", "cls", "population", "weight"], as_index=False).first())
+eth = {cl: REC.loc[cl, "label"] for cl in ("ordinary", "high", "extreme")}
 med = {"ordinary": "W+C_P+FP(20,4,9,16,16; S=294)", "high": "W+C_P+FP(24,3,10,14,32; S=563)",
        "extreme": "W+C_P+FP(27,3,11,13,16; S=330)"}
 def get(r, lab):
-    m = out[(out.window == r.window) & (out.cls == r.cls) & (out.population == r.population) & (out.weight == r.weight) & (out.label == lab)]
+    m = out[(out.window == r.window) & (out.recommended == (lab in eth.values())) & (out.cls == r.cls) & (out.population == r.population) & (out.weight == r.weight) & (out.label == lab)]
     return m.mean_regret.iloc[0] if len(m) else np.nan
 best["eth_set_regret"] = [get(r, eth[r.cls]) for r in best.itertuples()]
 best["op_median_set_regret"] = [get(r, med[r.cls]) for r in best.itertuples()]

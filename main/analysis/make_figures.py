@@ -176,7 +176,8 @@ def make_fig5():
         return r.dd, r.x
     sets = [("WOTS+C/PORS+FP (20,4,9,16,16; S=294), median-optimal", pk("W+C_P+FP", 20, 4, 9, 16, 16, swn=294), "#c55a11", "-"),
             ("WOTS+C/PORS+FP (18,3,8,22,8; S=195), minimax p10 to p90", pk("W+C_P+FP", 18, 3, 8, 22, 8, swn=195), "#7030a0", "-."),
-            ("WOTS+C/FORS+C (18,3,9,18,4; S=123), mean-optimal and Ethereum set", pk("W+C_F+C", 18, 3, 9, 18, 4, swn=123), "#4d4d4d", ":")]
+            ("WOTS+C/FORS+C (18,3,9,18,4; S=123), mean-optimal and current-floor selection", pk("W+C_F+C", 18, 3, 9, 18, 4, swn=123), "#4d4d4d", ":"),
+            ("WOTS+C/FORS+C (18,3,8,22,8; S=195), recommended for Ethereum", pk("W+C_F+C", 18, 3, 8, 22, 8, swn=195), "#2e75b6", "--")]
     fig, ax = plt.subplots(figsize=(W1, 3.4))
     for lab, (dd, x), col, ls in sets:
         ax.plot(grid, 100 * ((dd + x * grid) / best - 1), ls, color=col, lw=1.6, label=lab, zorder=3)
