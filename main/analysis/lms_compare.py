@@ -19,10 +19,10 @@ N = 24
 _lm = pd.read_csv(S.ROOT / "gasbench" / "results" / "lms_evm_gas.csv")
 _lm = _lm[_lm.kind == "valid"]
 assert _lm.valid.all()
-LMS_SETS = {"ordinary": [("LMS (H20, w=4)", "lms_24_4_h20", 20), ("LMS (H20, w=8)", "lms_24_8_h20", 20),
-                         ("HSS L=2 (H10/H10, w=4)", "hss_24_4_h10x2", 20), ("HSS L=2 (H10/H10, w=8)", "hss_24_8_h10x2", 20)],
-            "extreme": [("LMS (H25, w=4)", "lms_24_4_h25", 25), ("LMS (H25, w=8)", "lms_24_8_h25", 25),
-                        ("HSS L=2 (H15/H15, w=4)", "hss_24_4_h15x2", 30), ("HSS L=2 (H15/H15, w=8)", "hss_24_8_h15x2", 30)]}
+LMS_SETS = {"ordinary": [("LMS (H20, W4)", "lms_24_4_h20", 20), ("LMS (H20, W8)", "lms_24_8_h20", 20),
+                         ("HSS L=2 (H10/H10, W4)", "hss_24_4_h10x2", 20), ("HSS L=2 (H10/H10, W8)", "hss_24_8_h10x2", 20)],
+            "extreme": [("LMS (H25, W4)", "lms_24_4_h25", 25), ("LMS (H25, W8)", "lms_24_8_h25", 25),
+                        ("HSS L=2 (H15/H15, W4)", "hss_24_4_h15x2", 30), ("HSS L=2 (H15/H15, W8)", "hss_24_8_h15x2", 30)]}
 LMS_SETS["high"] = LMS_SETS["ordinary"]
 rows = []
 for cls, q in (("ordinary", 2 ** 16), ("high", 2 ** 20), ("extreme", 2 ** 24)):

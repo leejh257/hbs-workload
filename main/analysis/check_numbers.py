@@ -112,8 +112,8 @@ _kd = json.load(open(R / "results" / "sensitivity" / "keccak_D.json"))
 check("KECCAK256 measured", [f"{_kd['ratio_min']:.2f} to {_kd['ratio_max']:.2f} times", f"saving of {_kd['D']:.0f} gas",
                              f"within {100 * _kd['max_fit_err']:.1f}%"])
 _lm = pd.read_csv(R / "results" / "sensitivity" / "lms_compare.csv")
-_l4 = _lm[(_lm.floor == 64) & _lm.scheme.str.startswith("LMS (") & _lm.scheme.str.contains("w=4")]
-_h4 = _lm[(_lm.floor == 64) & _lm.scheme.str.startswith("HSS") & _lm.scheme.str.contains("w=4")]
+_l4 = _lm[(_lm.floor == 64) & _lm.scheme.str.startswith("LMS (") & _lm.scheme.str.contains("W4")]
+_h4 = _lm[(_lm.floor == 64) & _lm.scheme.str.startswith("HSS") & _lm.scheme.str.contains("W4")]
 check("LMS measured", [f"costs {_l4.ratio.min():.2f} to {_l4.ratio.max():.2f} times", f"costs {_h4.ratio.min():.2f} to {_h4.ratio.max():.2f} times"])
 _kt = json.load(open(R / "results" / "sensitivity" / "fit_kterm.json"))
 check("fit with k term", [f"{_kt['coef'][0]:,.0f}", f"{_kt['coef'][1]:.1f}", f"{_kt['coef'][3]:.1f}",

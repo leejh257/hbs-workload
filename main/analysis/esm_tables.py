@@ -696,10 +696,10 @@ _tam = _lmg[_lmg.kind == "tampered"]
 parts.append(table(
     "Stateful hash-based and lattice-based signatures against the recommended sets (\\texttt{analysis/lms\\_compare.py}). "
     "LMS and two-level HSS (RFC~8554, SP~800-208) with SHA-256/192 ($n=24$) for the class budget; capacity: signatures per key; "
-    "$w$: bits per digit. LMS and HSS gas is measured with our verifier (\\texttt{src/LmsVerifierSha.sol}): mean (maximum) over 8 "
+    "W4, W8: LM-OTS parameters of 4 and 8 bits per digit (base 16 and 256, our $w=16$ and 256). LMS and HSS gas is measured with our verifier (\\texttt{src/LmsVerifierSha.sol}): mean (maximum) over 8 "
     "(LMS) or 4 (HSS) signatures made and checked with an independent implementation (pyhsslms); above height 10 the "
     "leaves other than the signing one are random path nodes, which leaves the verifier's work unchanged. It rejects all "
-    f"{len(_tam)} tampered copies. For reference, at height 10 and $w=4$ it costs {_ref['lms_24_4_h10']:,.0f}k gas with $n=24$ "
+    f"{len(_tam)} tampered copies. For reference, at height 10 and W4 it costs {_ref['lms_24_4_h10']:,.0f}k gas with $n=24$ "
     f"and {_ref['lms_32_4_h10']:,.0f}k with $n=32$, against about 271k and 269k for the verifiers of~\\cite{{s-sie2026}}. "
     "Lattice rows: published or reproduced gas of Solidity verifiers (ETHDILITHIUM and ETHFALCON as reproduced "
     "in~\\cite{s-sie2026}; the experimental falcon8 branch from~\\cite{s-ethfalcon}), signature bytes only (their public keys, "
