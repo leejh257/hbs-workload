@@ -8,7 +8,14 @@ N["NADM"] = f"{len(feas):,}"
 N["NADM_MAIN"] = f"{int((feas.variant == 'main search').sum()):,}"          # main search alone
 N["NADM_VAR"] = f"{int((feas.variant != 'main search').sum()):,}"           # target-sum, forced-tree and m_max variants
 _nb = pd.read_csv(S.RES / "checks" / "neighbourhood_sets.csv.gz", usecols=["class"])
-N["NVAR_FILE"] = f"{len(_nb):,}"                                              # variants that meet the signing bound
+N["NVAR_FILE"] = f"{len(_nb):,}"
+# admissible sets beyond our verifiers' limits (FORS(+C): k <= 40; PORS+FP: k <= 32), priced with the fits
+_lim = ((feas.family.isin(["W+C", "W+C_F+C"]) & (feas.k > 40)) | ((feas.family == "W+C_P+FP") & (feas.k > 32)))
+N["NBEYOND"] = f"{int(_lim.sum()):,}"
+_f = S.evm_gas(feas, 64, bundle="op"); _ex = 100 * (_f / _f.groupby(feas["class"]).transform("min") - 1)
+N["BEYOND_MIN_EXTRA"] = f"{float(_ex[_lim].min()):.0f}" if _lim.any() else "none"
+_f4 = S.evm_gas(feas, 40, bundle="op"); _ex4 = 100 * (_f4 / _f4.groupby(feas["class"]).transform("min") - 1)
+N["BEYOND_MIN_EXTRA40"] = f"{float(_ex4[_lim].min()):.0f}" if _lim.any() else "none"                                              # variants that meet the signing bound
 _rg = pd.read_csv(S.OUT / "regret.csv")
 def _parse(lab):
     fam, rest = lab.split("(", 1); nums = rest.rstrip(")").split(";")

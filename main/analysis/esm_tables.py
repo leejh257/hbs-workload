@@ -200,8 +200,6 @@ th = pd.read_csv(R / "results" / "decision_map" / "threshold.csv")
 qs = sorted(th.q.unique())
 rows = []
 for cs in sorted(th.cs.unique()):
-    if abs(np.log2(cs) - round(np.log2(cs))) > 1e-9:
-        continue
     t = th[th.cs == cs].set_index("q")
     a = t.iloc[0]
     cells = []
@@ -212,7 +210,7 @@ for cs in sorted(th.cs.unique()):
         x = t.loc[q]
         mark = ("$^{*}$" if not x.contiguous else "") + ("$^{m}$" if x.measured_pair else "")
         cells.append(f"{x.rho_star:.4f}{mark}")
-    rows.append(f"$2^{{{int(round(np.log2(cs)))}}}$ & {a.wallet_s:.2f} & {1000 * a.server_s:.1f} & " + " & ".join(cells) + " \\\\")
+    rows.append(f"$2^{{{round(np.log2(cs) * 2) / 2:g}}}$ & {a.wallet_s:.2f} & {1000 * a.server_s:.1f} & " + " & ".join(cells) + " \\\\")
 parts.append(table(
     "Upper end $\\rho_P$ (bytes per gas) of the price ratios at which PORS+FP is optimal, by signing bound $C_s$ "
     "(compressions; time on a Cortex-M4 wallet and on one server core) and budget $q$, with the target-sum, forced-tree "
@@ -457,7 +455,7 @@ co = [float(x) for x in po.pfp_coef_opt.iloc[0].split(", ")]
 parts.append(table(
     "A leaner PORS+FP verifier (\\texttt{src/PorsFpVerifierShaOpt.sol}): each index and its node value share one memory "
     "word in the sampling, the leaf hashing and the Octopus pass. Same checks; it accepts all 148 valid signatures and "
-    f"rejects all 2,321 tampered ones of the PORS+FP tests. Over the {len(rat)} measured PORS+FP sets it needs "
+    f"rejects all 2,321 tampered ones of the PORS+FP tests. Over the {len(rat)} PORS+FP sets measured with both verifiers it needs "
     f"{100 * (1 - rat.max()):.1f}\\% to {100 * (1 - rat.min()):.1f}\\% less gas (mean {100 * (1 - rat.mean()):.1f}\\%), most for small $w$; "
     f"its fit is $g={co[0]:,.0f}+{co[1]:.1f}\\,c_v+{co[2]:.1f}\\,\\ell+{co[3]:.1f}\\,m_{{\\max}}+{co[4]:,.0f}\\,k$, a third less per index. "
     "$\\rho_P$ (in brackets: gas per byte) and the Ethereum choice with each verifier "
@@ -683,25 +681,30 @@ parts.append(table(
     size="\\scriptsize", star=True))
 
 _lm = pd.read_csv(R / "results" / "sensitivity" / "lms_compare.csv")
+_lmg = pd.read_csv(G / "results" / "lms_evm_gas.csv")
 rows = []
 for (cls, sch), g in _lm.groupby(["cls", "scheme"], sort=False):
-    g64 = g[g.floor == 64]
-    lo, hi = g64[g64.bound != "hi"].iloc[0], g64[g64.bound != "lo"].iloc[-1]
-    cap = "" if not np.isfinite(lo.capacity) else f"$2^{{{int(round(np.log2(lo.capacity)))}}}$"
-    gas = f"{lo.exec_gas / 1e3:,.0f}" if lo.bound == "published" else f"{lo.exec_gas / 1e3:,.0f}--{hi.exec_gas / 1e3:,.0f}"
-    rat = f"{lo.ratio:.2f}" if lo.bound == "published" else f"{lo.ratio:.2f}--{hi.ratio:.2f}"
-    rows.append(f"{cls.replace('high', 'high-volume')} & {tex(sch)} & {cap} & {int(lo['size']):,} & {gas} & {rat} \\\\")
+    x = g[g.floor == 64].iloc[0]
+    cap = "" if not np.isfinite(x.capacity) else f"$2^{{{int(round(np.log2(x.capacity)))}}}$"
+    gas = f"{x.exec_gas / 1e3:,.0f}" if x.bound == "published" else f"{x.exec_gas / 1e3:,.0f} ({x.gas_max / 1e3:,.0f})"
+    rows.append(f"{cls.replace('high', 'high-volume')} & {tex(sch)} & {cap} & {int(x['size']):,} & {gas} & {x.ratio:.2f} \\\\")
     if sch.startswith("Falcon-512, FIPS 206 draft (ETHFALCON falcon8"):
-        rows.append(f"& \\multicolumn{{5}}{{l}}{{\\emph{{recommended: {fmt(lo.rec_label)}, {int(lo.rec_size):,} bytes, "
-                    f"{lo.rec_gas / 1e3:,.0f}k gas}}}} \\\\ \\midrule")
+        rows.append(f"& \\multicolumn{{5}}{{l}}{{\\emph{{recommended: {fmt(x.rec_label)}, {int(x.rec_size):,} bytes, "
+                    f"{x.rec_gas / 1e3:,.0f}k gas}}}} \\\\ \\midrule")
+_ref = {s: _lmg[(_lmg.set == s) & (_lmg.kind == "valid")].exec_gas.mean() / 1e3 for s in ("lms_24_4_h10", "lms_32_4_h10")}
+_tam = _lmg[_lmg.kind == "tampered"]
 parts.append(table(
     "Stateful hash-based and lattice-based signatures against the recommended sets (\\texttt{analysis/lms\\_compare.py}). "
-    "LMS and two-level HSS (RFC~8554, SP~800-208) with SHA-256/192 ($n=24$) for the class budget; capacity: signatures per key. "
-    "LMS gas is estimated, not measured: each hash call at the gas of our precompile calls plus 147 to 424 gas of other "
-    "instructions per hash (the range measured for our hypertrees), plus 31,427 gas of fixed cost. A measured LMS verifier "
-    "(H10, $w=4$, $n=24$) costs about 271k gas~\\cite{s-sie2026}. Lattice rows: published or reproduced gas of Solidity "
-    "verifiers~\\cite{s-sie2026,s-ethfalcon}, signature bytes only (their public keys, 1,312 and 897 bytes, are stored once). "
-    "Fee: one ERC-4337 operation on Ethereum under the floor of 64, relative to the recommended set of the class.",
+    "LMS and two-level HSS (RFC~8554, SP~800-208) with SHA-256/192 ($n=24$) for the class budget; capacity: signatures per key; "
+    "$w$: bits per digit. LMS and HSS gas is measured with our verifier (\\texttt{src/LmsVerifierSha.sol}): mean (maximum) over 8 "
+    "(LMS) or 4 (HSS) signatures made and checked with an independent implementation (pyhsslms); above height 10 the "
+    "leaves other than the signing one are random path nodes, which leaves the verifier's work unchanged. It rejects all "
+    f"{len(_tam)} tampered copies. For reference, at height 10 and $w=4$ it costs {_ref['lms_24_4_h10']:,.0f}k gas with $n=24$ "
+    f"and {_ref['lms_32_4_h10']:,.0f}k with $n=32$, against about 271k and 269k for the verifiers of~\\cite{{s-sie2026}}. "
+    "Lattice rows: published or reproduced gas of Solidity verifiers (ETHDILITHIUM and ETHFALCON as reproduced "
+    "in~\\cite{s-sie2026}; the experimental falcon8 branch from~\\cite{s-ethfalcon}), signature bytes only (their public keys, "
+    "1,312 and 897 bytes, are stored once). Fee: one ERC-4337 operation on Ethereum under the floor of 64, relative to the "
+    "recommended set of the class.",
     "tab:s-lms", "@{}llrrrr@{}", "Class & Scheme & Capacity & Bytes & Gas (k) & Fee", rows, size="\\scriptsize", star=True))
 
 _dc = pd.read_csv(G / "results" / "deploy_cost.csv")

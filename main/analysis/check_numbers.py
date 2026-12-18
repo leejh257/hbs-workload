@@ -111,6 +111,15 @@ check("hold-out", [f"{_hj['all']['n']} admissible sets", f"within {100 * _hj['WO
 _kd = json.load(open(R / "results" / "sensitivity" / "keccak_D.json"))
 check("KECCAK256 measured", [f"{_kd['ratio_min']:.2f} to {_kd['ratio_max']:.2f} times", f"saving of {_kd['D']:.0f} gas",
                              f"within {100 * _kd['max_fit_err']:.1f}%"])
+_lm = pd.read_csv(R / "results" / "sensitivity" / "lms_compare.csv")
+_l4 = _lm[(_lm.floor == 64) & _lm.scheme.str.startswith("LMS (") & _lm.scheme.str.contains("w=4")]
+_h4 = _lm[(_lm.floor == 64) & _lm.scheme.str.startswith("HSS") & _lm.scheme.str.contains("w=4")]
+check("LMS measured", [f"costs {_l4.ratio.min():.2f} to {_l4.ratio.max():.2f} times", f"costs {_h4.ratio.min():.2f} to {_h4.ratio.max():.2f} times"])
+_kt = json.load(open(R / "results" / "sensitivity" / "fit_kterm.json"))
+check("fit with k term", [f"{_kt['coef'][0]:,.0f}", f"{_kt['coef'][1]:.1f}", f"{_kt['coef'][3]:.1f}",
+                          f"{100 * _kt['ordinary_unmeasured_change']['max']:.1f}%"])
+_xn = json.load(open(SEL / "extra_numbers.json"))
+check("beyond verifier limits", [f"{_xn['NBEYOND']} have", f"{_xn['BEYOND_MIN_EXTRA40']}% more"])
 _st = pd.read_csv(R / "results" / "sensitivity" / "signer_tail.csv").set_index("cls")
 check("signing tail", [f"mean is {_st.loc['ordinary', 'mean_s']:.2f}", f"percentile {_st.loc['ordinary', 'p99_s']:.2f}",
                        f"{100 * _st.loc['ordinary', 'share_over_bound']:.1f}% of signatures",

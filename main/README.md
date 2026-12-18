@@ -99,3 +99,5 @@ terms.
 | Signing work as a distribution (Sect. 8, ESM signing table) | `analysis/signer_tail.py` | `results/sensitivity/signer_tail.csv` |
 | LMS/HSS and lattice comparison (Sect. 8, ESM stateful table) | `analysis/lms_compare.py` | `results/sensitivity/lms_compare.csv` |
 | Code size and deployment gas (Sect. 4.4, ESM deployment table) | `gasbench/tools/deploy_cost.cjs` | `gasbench/results/deploy_cost.csv` |
+| LMS/HSS verifier and its measurement (Sect. 8, ESM stateful table) | `gasbench/src/LmsVerifierSha.sol`, `gasbench/tools/gen_vectors_lms.py` (pyhsslms), `gasbench/tools/gas_lms_evm.cjs`, `analysis/lms_compare.py` | `gasbench/results/lms_evm_gas.csv`, `results/sensitivity/lms_compare.csv` |
+| FORS(+C) fit with a term per tree (Sect. 4.4) | `FG_KTERM=1 SELECTION_DIR=selection_kterm python analysis/fit_kterm.py` | `results/sensitivity/fit_kterm.json` |

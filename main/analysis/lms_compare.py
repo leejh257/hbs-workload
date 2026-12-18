@@ -1,10 +1,9 @@
 """Stateful comparison (Sect. 8; Online Resource 1, Table S-lms): LMS and two-level HSS (RFC 8554, NIST SP 800-208,
 SHA-256/192, n = 24) for the budgets of the three classes, against the recommended sets.
 
-LMS verification gas is an estimate, not a measurement: every hash call costs what our verifiers pay for one
-(100 for the call plus the SHA-256 precompile's 60 + 12 per word), plus 147 to 424 gas of other instructions per
-hash, the range measured for our hypertrees (results/sensitivity/phase_constants.json), plus 31,427 gas of fixed
-cost, the constant of our WOTS+C/FORS fit. Chain steps are the mean over 20,000 random digests, checksum included.
+LMS and HSS verification gas is measured with our verifier (gasbench/src/LmsVerifierSha.sol) on signatures made and
+checked with pyhsslms; for heights above 10 the leaves other than the signing one are random path nodes (see
+tools/gen_vectors_lms.py), which leaves the verifier's work unchanged.
 The fee is that of one ERC-4337 operation on Ethereum (selection.evm_gas, floors 64 and 40), with the LMS
 signature's bytes taken as non-zero. Writes results/sensitivity/lms_compare.csv."""
 import contextlib, io, json, math
@@ -13,60 +12,25 @@ with contextlib.redirect_stdout(io.StringIO()):
     import selection as S
 
 N = 24
-PC = json.load(open(S.RES / "sensitivity" / "phase_constants.json"))
-B_LO, B_HI, FIX = PC["ht_other_per_hash_min"], PC["ht_other_per_hash_max"], 31_427
-P = {1: 200, 2: 101, 4: 51, 8: 26}           # SP 800-208 LM-OTS p for n = 24
-LS = {1: 8, 2: 6, 4: 4, 8: 0}                # left shift of the checksum
-rng = np.random.default_rng(1)
 
 
-def call(nbytes):                            # gas of one SHA-256 precompile call (warm), and its compressions
-    return 100 + 60 + 12 * math.ceil(nbytes / 32), (nbytes + 9 + 63) // 64
-
-
-def chain_steps(w):
-    u = 8 * N // w
-    tot = []
-    for _ in range(20_000):
-        dig = rng.integers(0, 2 ** w, size=u)
-        cks = int(((2 ** w - 1) - dig).sum()) << LS[w]
-        cd = [(cks >> (16 - w * (i + 1))) & (2 ** w - 1) for i in range(P[w] - u)]
-        a = np.concatenate([dig, cd])
-        tot.append(int(((2 ** w - 1) - a).sum()))
-    return float(np.mean(tot))
-
-
-def lms(h, w):
-    """Bytes, calls and gas (lo, hi) of one LMS signature's verification with n = 24."""
-    p = P[w]
-    size = 4 + (4 + N + p * N) + 4 + h * N
-    steps = chain_steps(w)
-    g = [call(16 + 4 + 2 + N + 32)]                       # Q = H(I || q || D_MESG || C || message digest)
-    g += [call(16 + 4 + 2 + 1 + N)] * int(round(steps))  # chain steps
-    g += [call(22 + p * N)]                               # K
-    g += [call(16 + 4 + 2 + N)]                           # leaf
-    g += [call(16 + 4 + 2 + 2 * N)] * h                   # interior nodes
-    hg = sum(x for x, _ in g)
-    return size, len(g), hg
-
-
+# LMS and HSS: measured (gasbench/src/LmsVerifierSha.sol, tools/gen_vectors_lms.py, tools/gas_lms_evm.cjs; vectors made
+# and checked with pyhsslms). Gas: mean over the signatures of the set (8 for LMS, 4 for HSS).
+_lm = pd.read_csv(S.ROOT / "gasbench" / "results" / "lms_evm_gas.csv")
+_lm = _lm[_lm.kind == "valid"]
+assert _lm.valid.all()
+LMS_SETS = {"ordinary": [("LMS (H20, w=4)", "lms_24_4_h20", 20), ("LMS (H20, w=8)", "lms_24_8_h20", 20),
+                         ("HSS L=2 (H10/H10, w=4)", "hss_24_4_h10x2", 20), ("HSS L=2 (H10/H10, w=8)", "hss_24_8_h10x2", 20)],
+            "extreme": [("LMS (H25, w=4)", "lms_24_4_h25", 25), ("LMS (H25, w=8)", "lms_24_8_h25", 25),
+                        ("HSS L=2 (H15/H15, w=4)", "hss_24_4_h15x2", 30), ("HSS L=2 (H15/H15, w=8)", "hss_24_8_h15x2", 30)]}
+LMS_SETS["high"] = LMS_SETS["ordinary"]
 rows = []
-for cls, q, hs in (("ordinary", 2 ** 16, (20, (10, 10))), ("high", 2 ** 20, (20, (10, 10))),
-                   ("extreme", 2 ** 24, (25, (15, 10)))):
-    for w in (4, 8):
-        for H in hs:
-            if isinstance(H, tuple):
-                (s1, c1, g1), (s2, c2, g2) = lms(H[0], w), lms(H[1], w)
-                size, calls, hg = 4 + s1 + (4 + 4 + 16 + N) + s2, c1 + c2, g1 + g2
-                name = f"HSS L=2 (H{H[0]}/H{H[1]}, W{w})"
-                cap = 2 ** (H[0] + H[1])
-            else:
-                size, calls, hg = lms(H, w)
-                name = f"LMS (H{H}, W{w})"
-                cap = 2 ** H
-            for tag, B in (("lo", B_LO), ("hi", B_HI)):
-                rows.append(dict(cls=cls, q=q, scheme=name, capacity=cap, size=size, calls=calls,
-                                 bound=tag, exec_gas=FIX + hg + B * calls))
+for cls, q in (("ordinary", 2 ** 16), ("high", 2 ** 20), ("extreme", 2 ** 24)):
+    for name, vset, logcap in LMS_SETS[cls]:
+        g = _lm[_lm.set == vset]
+        v = json.load(open(S.ROOT / "gasbench" / "vectors" / f"{vset}.json"))
+        rows.append(dict(cls=cls, q=q, scheme=name, capacity=2 ** logcap, size=v["siglen"], calls=0, bound="measured",
+                         exec_gas=float(g.exec_gas.mean()), gas_max=float(g.exec_gas.max())))
 # Lattice verifiers in Solidity, published or reproduced gas (not ours): Sie 2026 (arXiv 2611.08108, Table 4,
 # reproductions of the ZKNOX repositories) and the ZKNOX ETHFALCON README (experimental branch, execution only).
 # Signature bytes only; the public keys (1,312 and 897 bytes) are stored once with the account.
@@ -78,7 +42,7 @@ LAT = [("ML-DSA-44, FIPS 204 (ETHDILITHIUM, optimized)", 2420, 1_192_929),
 for cls in ("ordinary", "high", "extreme"):
     for name, size, gas in LAT:
         rows.append(dict(cls=cls, q=np.nan, scheme=name, capacity=np.inf, size=size, calls=0, bound="published",
-                         exec_gas=gas))
+                         exec_gas=gas, gas_max=gas))
 L = pd.DataFrame(rows)
 rec = pd.read_csv(S.RES / "sensitivity" / "recommended.csv")
 
@@ -101,7 +65,7 @@ for cls, grp in L.groupby("cls", sort=False):
         fr = float(S.evm_gas(row, fl, bundle="op").iloc[0])
         for _, x in grp.iterrows():
             out.append(dict(cls=cls, q=x.q, scheme=x.scheme, capacity=x.capacity, size=x["size"], calls=x.calls,
-                            bound=x.bound, exec_gas=round(x.exec_gas), floor=fl, fee=round(fee(x["size"], x.exec_gas, fl)),
+                            bound=x.bound, exec_gas=round(x.exec_gas), gas_max=round(x.gas_max), floor=fl, fee=round(fee(x["size"], x.exec_gas, fl)),
                             rec_label=r.label, rec_size=int(row["size"].iloc[0]), rec_gas=round(float(S.exec_gas(row).iloc[0])),
                             rec_fee=round(fr), ratio=round(fee(x["size"], x.exec_gas, fl) / fr, 3)))
 O = pd.DataFrame(out)

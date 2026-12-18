@@ -1,0 +1,16 @@
+cls,chain,optimum,optimum_exec,optimum_userop_bytes,optimum_ok,constrained_optimum,extra_cost
+ordinary,ethereum,"W+C(18,3,9,18,8; S=180)",274068,5984,True,"W+C(18,3,9,18,8; S=180)",0.0
+ordinary,ethereum prague,"W+C_F+C(18,3,9,18,4; S=123)",232227,6816,True,"W+C_F+C(18,3,9,18,4; S=123)",0.0
+ordinary,op p50,"W+C(18,3,9,18,8; S=180)",274068,5984,True,"W+C(18,3,9,18,8; S=180)",0.0
+ordinary,op mean,"W+C_F+C(18,3,9,18,4; S=123)",232227,6816,True,"W+C_F+C(18,3,9,18,4; S=123)",0.0
+ordinary,arbitrum p50,"W+C_F+C(18,3,9,18,4; S=123)",232227,6816,True,"W+C_F+C(18,3,9,18,4; S=123)",0.0
+high,ethereum,"W+C_P+FP(20,2,12,14,8; S=205)",234195,4800,True,"W+C_P+FP(20,2,12,14,8; S=205)",0.0
+high,ethereum prague,"W+C_F+C(20,2,12,14,4; S=132)",181825,5824,True,"W+C_F+C(20,2,12,14,4; S=132)",0.0
+high,op p50,"W+C_P+FP(20,2,12,14,8; S=205)",234195,4800,True,"W+C_P+FP(20,2,12,14,8; S=205)",0.0
+high,op mean,"W+C_F+C(20,2,12,14,8; S=205)",195147,5152,True,"W+C_F+C(20,2,12,14,8; S=205)",0.0
+high,arbitrum p50,"W+C_F+C(20,2,12,14,4; S=132)",181825,5824,True,"W+C_F+C(20,2,12,14,4; S=132)",0.0
+extreme,ethereum,"W+C_F+C(27,3,13,11,8; S=195)",241746,5472,True,"W+C_F+C(27,3,13,11,8; S=195)",0.0
+extreme,ethereum prague,"W+C_F+C(30,3,11,12,4; S=129)",212148,6400,True,"W+C_F+C(30,3,11,12,4; S=129)",0.0
+extreme,op p50,"W+C_P+FP(27,3,11,13,16; S=330)",312853,4672,True,"W+C_P+FP(27,3,11,13,16; S=330)",0.0
+extreme,op mean,"W+C_F+C(27,3,13,11,8; S=205)",231102,5472,True,"W+C_F+C(27,3,13,11,8; S=205)",0.0
+extreme,arbitrum p50,"W+C_F+C(30,3,11,12,4; S=129)",212148,6400,True,"W+C_F+C(30,3,11,12,4; S=129)",0.0
