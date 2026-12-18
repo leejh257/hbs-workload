@@ -8,12 +8,13 @@ const { createEVM } = require("@ethereumjs/evm");
 const { Common, Mainnet, Hardfork } = require("@ethereumjs/common");
 const { createAddressFromString, hexToBytes, bytesToHex } = require("@ethereumjs/util");
 const { AbiCoder, Interface } = require("ethers");
-const src = fs.readFileSync("src/ForsCVerifierSha.sol", "utf8");
+const IMPL = process.env.FC_IMPL || "ForsCVerifierSha";   // FC_IMPL=ForsCVerifierKeccak for the KECCAK256 variant
+const src = fs.readFileSync(`src/${IMPL}.sol`, "utf8");
 const res = JSON.parse(solc.compile(JSON.stringify({ language: "Solidity",
   sources: { "V.sol": { content: src } },
   settings: { viaIR: true, optimizer: { enabled: true, runs: 200 }, evmVersion: "prague",
               outputSelection: { "*": { "*": ["abi", "evm.bytecode.object"] } } } })));
-const art = res.contracts["V.sol"]["ForsCVerifierSha"];
+const art = res.contracts["V.sol"][IMPL];
 const iface = new Interface(art.abi), coder = AbiCoder.defaultAbiCoder();
 const b32 = (h) => "0x" + h.padEnd(64, "0");
 const caller = createAddressFromString("0x" + "11".repeat(20));
@@ -30,7 +31,7 @@ const caller = createAddressFromString("0x" + "11".repeat(20));
     for (let i = 0; i < j.sigs.length; i++) {
       const data = iface.encodeFunctionData("verify", ["0x" + j.msgs[i], "0x" + j.sigs[i], b32(j.pk_seed), b32(j.pk_root)]);
       const r = await evm.runCall({ caller, to: dep.createdAddress, data: hexToBytes(data), gasLimit: 30_000_000n });
-      const ok = !r.execResult.exceptionError && iface.decodeFunctionResult("verify", bytesToHex(r.execResult.returnValue))[0];
+      const ok = !r.execResult.exceptionError && r.execResult.returnValue.length > 0 && iface.decodeFunctionResult("verify", bytesToHex(r.execResult.returnValue))[0];
       console.log(`${j.name},${i},${r.execResult.executionGasUsed},${ok ? 1 : 0}`);
     }
   }

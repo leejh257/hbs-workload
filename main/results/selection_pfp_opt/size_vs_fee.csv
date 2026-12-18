@@ -1,4 +1,4 @@
 cls,size_optimal,size,ethereum_ratio,ethereum_prague_ratio,op_median_ratio,op_mean_ratio,arbitrum_ratio
-ordinary,"W+C_P+FP(20,4,9,16,16; mmax=112)",4448,1.541,1.662,1.014,1.566,1.714
-high,"W+C_P+FP(25,5,11,12,256; mmax=97)",3460,11.992,13.025,2.124,12.285,14.248
-extreme,"W+C_P+FP(28,4,10,14,64; mmax=103)",3760,3.443,3.634,1.224,3.424,3.863
+ordinary,"W+C_P+FP(20,4,9,16,16; mmax=112)",4448,1.541,1.662,1.088,1.566,1.714
+high,"W+C_P+FP(25,5,11,12,256; mmax=97)",3460,11.992,13.025,4.952,12.285,14.248
+extreme,"W+C_P+FP(28,4,10,14,64; mmax=103)",3760,3.443,3.634,1.849,3.424,3.863

@@ -5,6 +5,10 @@ with contextlib.redirect_stdout(io.StringIO()):
 N = {}
 feas = S.cand[S.cand.sec_at_10x >= 100]
 N["NADM"] = f"{len(feas):,}"
+N["NADM_MAIN"] = f"{int((feas.variant == 'main search').sum()):,}"          # main search alone
+N["NADM_VAR"] = f"{int((feas.variant != 'main search').sum()):,}"           # target-sum, forced-tree and m_max variants
+_nb = pd.read_csv(S.RES / "checks" / "neighbourhood_sets.csv.gz", usecols=["class"])
+N["NVAR_FILE"] = f"{len(_nb):,}"                                              # variants that meet the signing bound
 _rg = pd.read_csv(S.OUT / "regret.csv")
 def _parse(lab):
     fam, rest = lab.split("(", 1); nums = rest.rstrip(")").split(";")

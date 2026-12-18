@@ -29,11 +29,11 @@ extrapolated,"ethereum ERC-4337 transaction, floors 40, 64 and 96",extreme,3,f40
 extrapolated,"ethereum Keccak, floors 40 and 64",ordinary,2,f40,"W+C_P+FP(18,3,8,22,8; S=190)",0.1343,"W+C_P+FP(18,3,8,22,8; mmax=135)",0.0952,0.0672,f64
 extrapolated,"ethereum Keccak, floors 40 and 64",high,2,f40,"W+C_P+FP(20,2,12,14,8; S=205)",0.0831,"W+C_P+FP(20,2,12,14,8; S=165)",0.0831,0.0743,f64
 extrapolated,"ethereum Keccak, floors 40 and 64",extreme,2,f40,"W+C_P+FP(27,3,13,11,8; S=205)",0.1281,"W+C_P+FP(27,3,11,13,16; S=330)",0.0649,0.0649,f64
-extrapolated,"op, joint p10/p50/p90",ordinary,3,p50,"W+C_P+FP(20,4,9,16,16; S=285)",0.2384,"W+C_P+FP(18,3,8,22,8; mmax=135)",0.096,0.0525,p90
-extrapolated,"op, joint p10/p50/p90",high,3,p50,"W+C_P+FP(24,3,10,14,32; S=563)",0.3987,"W+C_P+FP(20,2,12,14,8; mmax=131)",0.1448,0.051,p90
-extrapolated,"op, joint p10/p50/p90",extreme,3,p50,"W+C_P+FP(27,3,11,13,16; S=330)",0.0567,"W+C_P+FP(27,3,11,13,16; S=330)",0.0567,0.0,p90
-extrapolated,"op, joint p10/p50/p90 and mean",ordinary,4,p50,"W+C_P+FP(20,4,9,16,16; S=285)",0.435,"W+C_P+FP(18,3,8,22,8; S=190)",0.1344,0.0757,mean
-extrapolated,"op, joint p10/p50/p90 and mean",high,4,p50,"W+C_P+FP(24,3,10,14,32; S=563)",0.6464,"W+C_P+FP(20,2,12,14,8; S=205)",0.1576,0.0488,mean
+extrapolated,"op, joint p10/p50/p90",ordinary,3,p50,"W+C_P+FP(18,3,8,22,8; S=190)",0.1344,"W+C_P+FP(18,3,8,22,8; S=190)",0.1344,0.0,p10
+extrapolated,"op, joint p10/p50/p90",high,3,p50,"W+C_P+FP(20,2,12,14,8; S=205)",0.1575,"W+C_P+FP(20,2,12,14,8; S=205)",0.1575,0.0,p10
+extrapolated,"op, joint p10/p50/p90",extreme,3,p50,"W+C_P+FP(27,3,11,13,16; S=330)",0.128,"W+C_P+FP(27,3,11,13,16; S=330)",0.128,0.0,p90
+extrapolated,"op, joint p10/p50/p90 and mean",ordinary,4,p50,"W+C_P+FP(18,3,8,22,8; S=190)",0.1344,"W+C_P+FP(18,3,8,22,8; S=190)",0.1344,0.0,p10
+extrapolated,"op, joint p10/p50/p90 and mean",high,4,p50,"W+C_P+FP(20,2,12,14,8; S=205)",0.1575,"W+C_P+FP(20,2,12,14,8; S=205)",0.1575,0.0,p10
 extrapolated,"op, joint p10/p50/p90 and mean",extreme,4,p50,"W+C_P+FP(27,3,11,13,16; S=330)",0.1343,"W+C_P+FP(27,3,11,13,16; S=330)",0.1343,0.0,mean
 extrapolated,"arbitrum, joint p10/p50/p90 and mean",ordinary,4,p50,"W+C_P+FP(18,3,9,18,4; S=123)",0.0,"W+C_P+FP(18,3,9,18,4; S=123)",0.0,0.0,p10
 extrapolated,"arbitrum, joint p10/p50/p90 and mean",high,4,p50,"W+C_P+FP(20,2,13,12,4; S=129)",0.0,"W+C_P+FP(20,2,13,12,4; S=129)",0.0,0.0,p10
@@ -44,9 +44,9 @@ extrapolated,"arbitrum, joint p10/p50/p90",extreme,3,p50,"W+C_P+FP(30,3,10,13,4;
 extrapolated,"polygon, floors 0 and 40",ordinary,2,f0,"W+C_P+FP(18,3,9,18,4; S=123)",0.0,"W+C_P+FP(18,3,9,18,4; S=123)",0.0,0.0,f0
 extrapolated,"polygon, floors 0 and 40",high,2,f0,"W+C_P+FP(20,2,13,12,4; S=129)",0.0,"W+C_P+FP(20,2,13,12,4; S=129)",0.0,0.0,f0
 extrapolated,"polygon, floors 0 and 40",extreme,2,f0,"W+C_P+FP(30,3,10,13,4; S=129)",0.0,"W+C_P+FP(30,3,10,13,4; S=129)",0.0,0.0,f0
-extrapolated,"op, joint p10/p50/p90, gas x1 and x2",ordinary,6,p50 x1,"W+C_P+FP(20,4,9,16,16; S=285)",0.729,"SPX(18,3,8,22,8)",0.2711,0.2164,p90 x2
-extrapolated,"op, joint p10/p50/p90, gas x1 and x2",high,6,p50 x1,"W+C_P+FP(24,3,10,14,32; S=563)",0.8781,"W+C_P+FP(20,2,12,14,8; S=205)",0.1829,0.0488,p90 x2
-extrapolated,"op, joint p10/p50/p90, gas x1 and x2",extreme,6,p50 x1,"W+C_P+FP(27,3,11,13,16; S=330)",0.3342,"W+C_P+FP(27,3,13,11,8; S=205)",0.1956,0.0988,p90 x2
+extrapolated,"op, joint p10/p50/p90, gas x1 and x2",ordinary,6,p50 x1,"W+C_P+FP(18,3,8,22,8; S=190)",0.4724,"SPX(18,3,8,22,8)",0.2987,0.1585,p90 x2
+extrapolated,"op, joint p10/p50/p90, gas x1 and x2",high,6,p50 x1,"W+C_P+FP(20,2,12,14,8; S=205)",0.3437,"W+C_P+FP(20,2,13,12,4; S=129)",0.2826,0.0579,p90 x2
+extrapolated,"op, joint p10/p50/p90, gas x1 and x2",extreme,6,p50 x1,"W+C_P+FP(27,3,11,13,16; S=330)",0.5853,"SPX(27,3,13,11,8)",0.3386,0.2375,p90 x2
 measured,"ethereum ERC-4337 operation, floors 64, 40 and 96",ordinary,3,f64,"W+C(18,3,9,18,8; S=180)",0.1125,"W+C(18,3,9,18,8; S=170)",0.1125,0.0271,f96
 measured,"ethereum ERC-4337 operation, floors 64, 40 and 96",high,3,f64,"W+C_P+FP(20,2,12,14,8; S=205)",0.0861,"W+C_P+FP(20,2,12,14,8; S=205)",0.0861,0.0,f40
 measured,"ethereum ERC-4337 operation, floors 64, 40 and 96",extreme,3,f64,"W+C_F+C(27,3,13,11,8; S=195)",0.1711,"W+C_P+FP(27,3,13,11,8; S=195)",0.1095,0.0399,f96
@@ -77,12 +77,12 @@ measured,"ethereum ERC-4337 transaction, floors 40, 64 and 96",extreme,3,f40,"W+
 measured,"ethereum Keccak, floors 40 and 64",ordinary,2,f40,"W+C_P+FP(18,3,8,22,8; S=190)",0.1343,"W+C_P+FP(18,3,8,22,8; mmax=135)",0.0952,0.0672,f64
 measured,"ethereum Keccak, floors 40 and 64",high,2,f40,"W+C_P+FP(20,2,12,14,8; S=205)",0.0831,"W+C_P+FP(20,2,12,14,8; S=165)",0.0831,0.0743,f64
 measured,"ethereum Keccak, floors 40 and 64",extreme,2,f40,"W+C_P+FP(27,3,13,11,8; S=205)",0.1281,"W+C_P+FP(27,3,11,13,16; S=330)",0.0649,0.0649,f64
-measured,"op, joint p10/p50/p90",ordinary,3,p50,"W+C_P+FP(20,4,9,16,16; S=285)",0.2178,"W+C_P+FP(18,3,8,22,8; mmax=135)",0.0963,0.0577,p90
-measured,"op, joint p10/p50/p90",high,3,p50,"W+C_P+FP(24,3,10,14,32; S=563)",0.3674,"W+C_P+FP(20,2,12,14,8; mmax=131)",0.1454,0.0542,p90
-measured,"op, joint p10/p50/p90",extreme,3,p50,"W+C_P+FP(27,3,11,13,16; S=330)",0.063,"W+C_P+FP(27,3,11,13,16; S=330)",0.063,0.0,p90
-measured,"op, joint p10/p50/p90 and mean",ordinary,4,p50,"W+C_P+FP(20,4,9,16,16; S=285)",0.4107,"W+C_P+FP(18,3,8,22,8; S=190)",0.1348,0.0818,mean
-measured,"op, joint p10/p50/p90 and mean",high,4,p50,"W+C_P+FP(24,3,10,14,32; S=563)",0.5747,"W+C_P+FP(20,2,12,14,8; S=205)",0.1581,0.0529,mean
-measured,"op, joint p10/p50/p90 and mean",extreme,4,p50,"W+C_P+FP(27,3,11,13,16; S=330)",0.1446,"W+C_F+C(27,3,11,13,16; S=330)",0.1258,0.0687,mean
+measured,"op, joint p10/p50/p90",ordinary,3,p50,"W+C(18,3,9,18,8; S=180)",0.1768,"W+C_P+FP(18,3,8,22,8; S=190)",0.1347,0.006,p10
+measured,"op, joint p10/p50/p90",high,3,p50,"W+C_P+FP(20,2,12,14,8; S=205)",0.1581,"W+C_P+FP(20,2,12,14,8; S=205)",0.1581,0.0,p10
+measured,"op, joint p10/p50/p90",extreme,3,p50,"W+C_P+FP(27,3,11,13,16; S=330)",0.1404,"W+C_F+C(27,3,11,13,16; S=330)",0.1258,0.0337,p90
+measured,"op, joint p10/p50/p90 and mean",ordinary,4,p50,"W+C(18,3,9,18,8; S=180)",0.1768,"W+C_P+FP(18,3,8,22,8; S=190)",0.1347,0.006,p10
+measured,"op, joint p10/p50/p90 and mean",high,4,p50,"W+C_P+FP(20,2,12,14,8; S=205)",0.1581,"W+C_P+FP(20,2,12,14,8; S=205)",0.1581,0.0,p10
+measured,"op, joint p10/p50/p90 and mean",extreme,4,p50,"W+C_P+FP(27,3,11,13,16; S=330)",0.1446,"W+C_F+C(27,3,11,13,16; S=330)",0.1258,0.0337,mean
 measured,"arbitrum, joint p10/p50/p90 and mean",ordinary,4,p50,"W+C_F+C(18,3,9,18,4; S=123)",0.0,"W+C_F+C(18,3,9,18,4; S=123)",0.0,0.0,p10
 measured,"arbitrum, joint p10/p50/p90 and mean",high,4,p50,"W+C_F+C(20,2,12,14,4; S=132)",0.0,"W+C_F+C(20,2,12,14,4; S=132)",0.0,0.0,p10
 measured,"arbitrum, joint p10/p50/p90 and mean",extreme,4,p50,"W+C_F+C(30,3,11,12,4; S=129)",0.0,"W+C_F+C(30,3,11,12,4; S=129)",0.0,0.0,p10

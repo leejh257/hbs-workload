@@ -100,7 +100,7 @@ parts.append(ltable(
     f"Execution gas of every measured set ({len(ma)} sets, {int(ma.n.sum())} signatures; SHA-256 precompile, EthereumJS "
     "EVM, a call from an externally owned account after a warm-up call that warms the precompile). Set: test-vector file. $S$: WOTS+C target sum where "
     "it is not the mode; $m_{\\max}$: Octopus bound where it is not the cost model's. Published: a set from the literature "
-    "(Table~6 of the main text). Ratio: measured mean over the hash-count model (Sect.~4.4).",
+    "(Table~\\ref{M-tab:baselines} of the main text). Ratio: measured mean over the hash-count model (Sect.~\\ref{M-sec:gascost} of the main text).",
     "tab:s-sigs", "@{}llllrrrrr@{}", "Family & Parameters & Set & Bytes & Sigs & Mean & Min & Max & Ratio", rows))
 
 # ---------------------------------------------------------------- S2 negative tests
@@ -148,7 +148,7 @@ parts.append(table(
 # ---------------------------------------------------------------- S4 regret
 rg = pd.read_csv(R / "results" / "selection" / "regret.csv")
 rg = rg[(rg.gas_model == "measured") & ~rg.scenarios.str.contains("Keccak")]
-rows = [f"{tex(r.scenarios)} & {CLS[r.cls]} & {fmt(r.median_optimum)} & {100 * r.max_regret_median_optimum:.1f} & "
+rows = [f"{tex(r.scenarios.replace('op, joint p10/p50/p90', 'op, p10/p50/p90 of the per-key ratios'))} & {CLS[r.cls]} & {fmt(r.median_optimum)} & {100 * r.max_regret_median_optimum:.1f} & "
         f"{fmt(r.minimax)} & {100 * r.max_regret_minimax:.1f} \\\\" for r in rg.itertuples()]
 parts.append(table(
     "Maximum regret (\\%) of the set optimal at the reference scenario (Ethereum: the first floor listed in the scenario name; rollups: median prices) and of "
@@ -174,7 +174,7 @@ st = pd.read_csv(R / "results" / "sensitivity" / "stages.csv")
 rows = [f"{CH[r.chain]} & {CLS[r['class']]} & {r.S1:.3f} & {r.S2:.3f} & {r.S3:.3f} & {r.S3b:.3f} & {r.S4:.3f} & {r.S5:.3f} \\\\"
         for _, r in st.iterrows()]
 parts.append(table(
-    "Fee of the best set relative to SLH-DSA-SHA2-128s as constructions are added (median prices; computed by the sensitivity script, whose gas for the reference set and rounding differ from Table~4 of the main text because they price the signature alone, without the ERC-4337 operation): S1 the "
+    "Fee of the best set relative to SLH-DSA-SHA2-128s as constructions are added (median prices; computed by the sensitivity script, whose gas for the reference set and rounding differ from Table~\\ref{M-tab:chains} of the main text because they price the signature alone, without the ERC-4337 operation): S1 the "
     "SLH-DSA construction with $w=16$; S2 any $w\\in\\{4,\\dots,256\\}$; S3 adding WOTS+C at the mode target sum; S3b "
     "any target sum $S$; S4 adding FORS+C (one to three forced trees); S5 adding PORS+FP (any $m_{\\max}$).",
     "tab:s-stages", "@{}llrrrrrr@{}", "Chain & Class & S1 & S2 & S3 & S3b & S4 & S5", rows, size="\\scriptsize"))
@@ -188,7 +188,7 @@ for r in mx.itertuples():
     else:
         rows.append(f"{CLS[r.cls]} & {r.test} & {tex(r.scenario)} & {100 * r.best_uniform:.1f}\\% & {100 * r.best_mixed:.1f}\\% & {100 * r.mixed_gain:+.1f} pt \\\\")
 parts.append(table(
-    "Per-layer one-time signatures (Observation~3), with the family fits, over the few-time bases among the 60 cheapest "
+    "Per-layer one-time signatures (the per-layer observation of Sect.~\\ref{s:proofs}), with the family fits, over the few-time bases among the 60 cheapest "
     "uniform sets at some relevant price ratio; layer options are those the per-layer verifier takes (WOTS$^+$ with "
     "$w\\in\\{4,16\\}$, WOTS+C with $w\\in\\{4,16,256\\}$, mode target sum). Single price: best fee in byte equivalents "
     "($b+\\rho g$) of uniform and of strictly per-layer sets, and how much cheaper the per-layer set is (negative: more "
@@ -335,7 +335,7 @@ rows = [f"{CLS[r.cls]} & {fmt(r.set)} & {_unc(r)} & " + " & ".join(f"{getattr(r,
 parts.append(table(
     "Classical security (bits) of every set named in the main text after $N=x\\cdot mq$ signatures with one key. At "
     "$x=1$: the few-time term $\\lambda$ without the 128-bit cap of the search, and the combined bound "
-    "$-\\log_2(2^{-\\lambda}+2\\cdot2^{-128})$ of Sect.~3.1 (\\texttt{analysis/security\\_uncapped.py}); for $x\\ge2$: "
+    "$-\\log_2(2^{-\\lambda}+2\\cdot2^{-128})$ of Sect.~\\ref{M-sec:security} of the main text (\\texttt{analysis/security\\_uncapped.py}); for $x\\ge2$: "
     "the few-time term as the search computes it (capped at 128). FORS+C is priced with the FORS bound with $k$ trees; its "
     "exact bound is about 2 to 3 bits higher at $mq$.", "tab:s-curves",
     "@{}lp{0.34\\textwidth}rrrrrrr@{}", "Class & Set & $\\lambda$, $x=1$ & combined & 2 & 4 & 10 & 100 & 1,000", rows,
@@ -371,9 +371,10 @@ parts.append(table(
     "storage, verifier and account cold; \\texttt{tools/handleops.py}). Verify: execution gas of the verifier alone on the "
     "same signature; $E$: the rest of the transaction's execution gas; calldata of handleOps and its zero bytes; size of the "
     "packed, ABI-encoded user operation. ERC-7562 limits a user operation to 8,192 bytes and its validation to 500,000 gas; "
-    "every selected set meets both (\\texttt{results/selection/erc4337.csv}). $^{\\dagger}$: the extreme-class Ethereum set "
-    "selected after the neighbour measurements, measured afterwards (\\texttt{results/handleops\\_extreme\\_new.csv}) and "
-    "not used in the mean $E$ of the selection.", "tab:s-aa", "@{}lrrrrrrr@{}",
+    "every selected set meets both (\\texttt{results/selection/erc4337.csv}). $^{\\dagger}$: an extreme-class set measured "
+    "later (\\texttt{results/handleops\\_extreme\\_new.csv}), not used in the mean $E$. $E$ varies by less than $\\pm0.6\\%$ "
+    "across the sets, so the sets not listed, among them the recommended ordinary and extreme sets and the extreme set selected "
+    "under the current floor (Table~\\ref{M-tab:chains} of the main text), are priced with the mean $E$.", "tab:s-aa", "@{}lrrrrrrr@{}",
     "Set & Sig. bytes & Verify & handleOps & $E$ & Calldata & Zero & User op", rows, size="\\scriptsize", star=True))
 
 # ---------------------------------------------------------------- S17 OP per-key price ratios
@@ -424,7 +425,7 @@ im = pd.read_csv(R / "results" / "sensitivity" / "impl_sensitivity.csv")
 rows = []
 for (case, f), g in im.groupby(["case", "factor"], sort=False):
     g = g.set_index("cls")
-    lab = f"PORS+FP gas $\\times$ {f:.2f}" if case.startswith("PORS") else "KECCAK256 (estimate)"
+    lab = f"PORS+FP gas $\\times$ {f:.2f}" if case.startswith("PORS") else "KECCAK256"
     cells = []
     for c in ("ordinary", "high", "extreme"):
         rp = g.loc[c, "rho_P"]
@@ -434,8 +435,7 @@ for (case, f), g in im.groupby(["case", "factor"], sort=False):
     rows.append(lab + " & " + " & ".join(cells) + " \\\\")
 parts.append(table(
     "Dependence on the PORS+FP implementation and on the hash function (\\texttt{analysis/impl\\_sensitivity.py}). "
-    "PORS+FP gas $\\times\\gamma$: the verification gas of every PORS+FP set multiplied by $\\gamma$ (shown as the factor). KECCAK256: the gas of a SHA-256 "
-    "precompile compression replaced by that of a KECCAK256 compression (from the SLH-DSA-construction fits), other costs "
+    "PORS+FP gas $\\times\\gamma$: the verification gas of every PORS+FP set multiplied by $\\gamma$ (shown as the factor). KECCAK256: each set's SHA-256 gas less the gas saved per compression measured on nine pairs of SHA-256 and KECCAK256 verifiers (Table~\\ref{tab:s-keccak}), other costs "
     "kept. $\\rho_P$: largest ratio at which a PORS+FP set is on the frontier (all: at every ratio). Ethereum: the choice "
     "for one ERC-4337 user operation under the reference rule (floor of 64, EIP-7976), with the few-time family chosen under the "
     "floor of 40 (EIP-7623) in brackets; $\\rho_P$ ignores the floor, so the Ethereum choice can differ from what $\\rho_P$ "
@@ -477,7 +477,7 @@ for r in hv.itertuples():
     rows.append(f"{CLS[r.cls]} & {r.no} & {fmt(r.label)} & {int(r.bytes):,} & {r.exec_gas / 1000:,.1f} & {gpb(r.rho_from)} & "
                 f"{gpb(r.rho_to)} & {'yes' if r.measured else 'fit'} \\\\")
 parts.append(table(
-    "Vertices of the fee-optimal frontiers of Fig.~2 of the main text (No.: the number in the figure), with the range of "
+    "Vertices of the fee-optimal frontiers of Fig.~\\ref{M-fig:hull} of the main text (No.: the number in the figure), with the range of "
     "gas per byte ($1/\\rho$, from the column 'from' down to 'to') over which each is optimal. Bytes: on-chain bytes in non-zero-byte equivalents; gas: verification gas (thousands). "
     "Measured: whether the vertex's gas is measured or from the family fit.", "tab:s-hull", "@{}lrlrrrrl@{}",
     "Class & No. & Set & Bytes & Gas & Gas/byte from & to & Measured", rows, size="\\scriptsize", star=True))
@@ -603,8 +603,8 @@ parts.append(table(
     "the floor rule counts beside verification (\\texttt{analysis/e\\_sweep.py}). Op.: one ERC-4337 user operation under the "
     "specification's estimation guidance with $E$ as given (reference 25k: 15,000 gas of account validation and a tenth of a "
     "callGasLimit of 100,000); whole transaction: the floor applied to the measured steady-state transaction. Ref.: extra fee "
-    "(\\%) of the reference choice (Table~4 of the main text, Glamsterdam rows); minimax: extra fee of the WOTS+C/FORS+C set "
-    "with $w=8$ recommended in Sect.~6.1 of the main text.", "tab:s-esweep", "@{}llp{3.2cm}rrp{3.2cm}rrp{3.2cm}rr@{}",
+    "(\\%) of the reference choice (Table~\\ref{M-tab:chains} of the main text, Glamsterdam rows); minimax: extra fee of the WOTS+C/FORS+C set "
+    "with $w=8$ recommended in Sect.~\\ref{M-sec:choices} of the main text.", "tab:s-esweep", "@{}llp{3.2cm}rrp{3.2cm}rrp{3.2cm}rr@{}",
     "Case & Floor & Optimum, ordinary & Ref. & Minimax & Optimum, high-volume & Ref. & Minimax & Optimum, extreme & Ref. & Minimax",
     rows, size="\\scriptsize", star=True))
 
@@ -622,7 +622,7 @@ parts.append(table(
     "recommended set over the scenario's optimum, the optimum, and the extra fee of the best $w=8$ WOTS+C set with any few-time "
     "scheme. Floor 96: draft EIP-8311. $E$: gas that the floor rule counts beside the verification (reference 25,000); whole "
     "transaction: the steady-state transaction's other gas and calldata. PORS+FP gas $\\times\\gamma$: every PORS+FP set's gas "
-    "scaled. KECCAK256: the estimate of Sect.~8 of the main text.",
+    "scaled. KECCAK256: each set's SHA-256 gas less the measured saving per compression (Table~\\ref{tab:s-keccak}).",
     "tab:s-robust", "@{}lrlrrlrrlr@{}",
     "Scenario & \\multicolumn{3}{c}{Ordinary} & \\multicolumn{3}{c}{High-volume} & \\multicolumn{3}{c}{Extreme}", rows,
     size="\\scriptsize"))
@@ -637,6 +637,85 @@ parts.append(table(
     "Gas of the valid signature, and of the rejected one with the sum checked after the chains (first implementation) and "
     "before them (current).", "tab:s-advreject", "@{}lrrrrr@{}",
     "Set & Valid & Rejected, before & Ratio & Rejected, now & Ratio", rows))
+# ---------------------------------------------------------------- r16: hold-out, KECCAK256, signing tail, stateful and lattice
+_ho = pd.read_csv(R / "results" / "selection" / "holdout.csv")
+_hj = json.load(open(R / "results" / "selection" / "holdout.json"))
+rows = [f"{r.cls.replace('high', 'high-volume')} & {fmt(r.label)} & {int(r.size):,} & {r.extra_pct:,.0f} & {r.measured_gas / 1e3:,.1f} & "
+        f"{r.fit_gas / 1e3:,.1f} & {100 * r.err:+.1f} \\\\" for r in _ho.itertuples()]
+parts.append(table(
+    f"Random hold-out test of the family fits (\\texttt{{analysis/holdout\\_sample.py}}, \\texttt{{analysis/holdout.py}}): "
+    f"{_hj['all']['n']} admissible sets drawn at random (seed 2026), five per family and class, among the unmeasured sets whose fitted "
+    f"Ethereum fee is at least 10\\% above the class optimum, measured with {_hj['signatures']} signatures and used by no fit. "
+    "The draw was restricted to $k\\le40$, the limit of our FORS(+C) verifier; one drawn PORS+FP set with $k=39$ exceeds our "
+    "PORS+FP verifier's limit of $k\\le32$ and is omitted. Extra: fitted fee above the optimum (\\%). Gas: thousands. "
+    "Error: fit over measured mean, minus one (\\%).",
+    "tab:s-holdout", "@{}llrrrrr@{}", "Class & Set & Bytes & Extra & Measured & Fit & Error", rows, size="\\scriptsize", star=True))
+
+_kc = pd.read_csv(R / "results" / "sensitivity" / "keccak_measured.csv")
+_kd = json.load(open(R / "results" / "sensitivity" / "keccak_D.json"))
+rows = []
+for r in _kc.itertuples():
+    lab = f"{r.family}({r.h},{r.d},{r.a},{r.k},{r.w}; S={int(r.swn)})" if r.family != "W+C_P+FP" or pd.isna(r.mmax) else \
+        f"{r.family}({r.h},{r.d},{r.a},{r.k},{r.w}; S={int(r.swn)}, mmax={int(r.mmax)})"
+    rows.append(f"{fmt(lab)} & {int(r.siglen):,} & {int(r.sv)} & {r.sha_gas / 1e3:,.1f} & {r.keccak_gas / 1e3:,.1f} & {r.ratio:.3f} & "
+                f"{r.per_comp_saving:.1f} & {100 * r.est_err:+.1f} & {100 * r.fit_err:+.1f} \\\\")
+parts.append(table(
+    "KECCAK256 verifiers measured (\\texttt{tools/make\\_keccak.py}, \\texttt{analysis/keccak\\_measured.py}): the FORS+C and "
+    "PORS+FP verifiers with every SHA-256 precompile call replaced by the KECCAK256 opcode over the same input, and signers "
+    "with the same hash (\\texttt{HBS\\_HASH=keccak}), four signatures per set. Sets: the three recommended sets and the six "
+    "PORS+FP sets that the earlier per-compression estimate selected under the KECCAK256 scenario, each also measured with SHA-256. "
+    "$c_v$: verification compressions of the cost model. Gas: thousands. Saving: (SHA-256 gas $-$ KECCAK256 gas)$/c_v$. "
+    f"Estimate: error of the earlier estimate (saving {_kd['D_estimate']:.1f} per compression, from the SLH-DSA-construction fits). "
+    f"Fit: error with the fitted saving $D={_kd['D']:.1f}$ gas per compression, which the KECCAK256 scenarios now use.",
+    "tab:s-keccak", "@{}lrrrrrrrr@{}", "Set & Bytes & $c_v$ & SHA-256 & KECCAK256 & Ratio & Saving & Estimate (\\%) & Fit (\\%)",
+    rows, size="\\scriptsize", star=True))
+
+_st = pd.read_csv(R / "results" / "sensitivity" / "signer_tail.csv")
+rows = [f"{r.cls.replace('high', 'high-volume')} & {fmt(r.label)} & {r.mean:,} & {r.p99:,} & {r.p999:,} & {r.p99_over_mean:.2f} & "
+        f"{r.bound:,} & {100 * r.share_over_bound:.1f} & {r.mean_s:g} / {r.p99_s:g} \\\\" for r in _st.itertuples()]
+parts.append(table(
+    "Signing work of the recommended sets as a distribution (\\texttt{analysis/signer\\_tail.py}; $10^6$ sampled signatures each): "
+    "a deterministic part plus the geometric WOTS+C counter searches of the $d$ layers, the release check that repeats the "
+    "layer-0 search, and the FORS+C grinding. Compressions; over bound: share of signatures whose work exceeds the class's "
+    "signing bound, which the search applies to the mean; time: mean and 99th percentile at 20.5\\,\\textmu s per compression "
+    "(ordinary, Cortex-M4 wallet) or 47.5\\,ns (others, one server core), in seconds. No device was measured.",
+    "tab:s-sign", "@{}llrrrrrrr@{}", "Class & Set & Mean & p99 & p99.9 & p99/mean & Bound & Over (\\%) & Time (s)", rows,
+    size="\\scriptsize", star=True))
+
+_lm = pd.read_csv(R / "results" / "sensitivity" / "lms_compare.csv")
+rows = []
+for (cls, sch), g in _lm.groupby(["cls", "scheme"], sort=False):
+    g64 = g[g.floor == 64]
+    lo, hi = g64[g64.bound != "hi"].iloc[0], g64[g64.bound != "lo"].iloc[-1]
+    cap = "" if not np.isfinite(lo.capacity) else f"$2^{{{int(round(np.log2(lo.capacity)))}}}$"
+    gas = f"{lo.exec_gas / 1e3:,.0f}" if lo.bound == "published" else f"{lo.exec_gas / 1e3:,.0f}--{hi.exec_gas / 1e3:,.0f}"
+    rat = f"{lo.ratio:.2f}" if lo.bound == "published" else f"{lo.ratio:.2f}--{hi.ratio:.2f}"
+    rows.append(f"{cls.replace('high', 'high-volume')} & {tex(sch)} & {cap} & {int(lo['size']):,} & {gas} & {rat} \\\\")
+    if sch.startswith("Falcon-512, FIPS 206 draft (ETHFALCON falcon8"):
+        rows.append(f"& \\multicolumn{{5}}{{l}}{{\\emph{{recommended: {fmt(lo.rec_label)}, {int(lo.rec_size):,} bytes, "
+                    f"{lo.rec_gas / 1e3:,.0f}k gas}}}} \\\\ \\midrule")
+parts.append(table(
+    "Stateful hash-based and lattice-based signatures against the recommended sets (\\texttt{analysis/lms\\_compare.py}). "
+    "LMS and two-level HSS (RFC~8554, SP~800-208) with SHA-256/192 ($n=24$) for the class budget; capacity: signatures per key. "
+    "LMS gas is estimated, not measured: each hash call at the gas of our precompile calls plus 147 to 424 gas of other "
+    "instructions per hash (the range measured for our hypertrees), plus 31,427 gas of fixed cost. A measured LMS verifier "
+    "(H10, $w=4$, $n=24$) costs about 271k gas~\\cite{s-sie2026}. Lattice rows: published or reproduced gas of Solidity "
+    "verifiers~\\cite{s-sie2026,s-ethfalcon}, signature bytes only (their public keys, 1,312 and 897 bytes, are stored once). "
+    "Fee: one ERC-4337 operation on Ethereum under the floor of 64, relative to the recommended set of the class.",
+    "tab:s-lms", "@{}llrrrr@{}", "Class & Scheme & Capacity & Bytes & Gas (k) & Fee", rows, size="\\scriptsize", star=True))
+
+_dc = pd.read_csv(G / "results" / "deploy_cost.csv")
+NMV = {"SlhDsaVerifierSha": "SLH-DSA construction (SLH-DSA-SHA2-128s)", "ForsCVerifierSha": "WOTS+C/FORS(+C)",
+       "PorsFpVerifierSha": "WOTS+C/PORS+FP", "PorsFpVerifierShaOpt": "WOTS+C/PORS+FP, leaner",
+       "ForsCVerifierKeccak": "WOTS+C/FORS(+C), KECCAK256", "PorsFpVerifierKeccak": "WOTS+C/PORS+FP, KECCAK256"}
+rows = [f"{NMV[r.verifier]} & {r.runtime_bytes:,} & {r.initcode_bytes:,} & {r.deploy_tx_gas:,} \\\\" for r in _dc.itertuples()]
+parts.append(table(
+    "Code size and deployment cost of the verifiers (\\texttt{tools/deploy\\_cost.cjs}), each deployed for one set: "
+    "(20,2,12,14,8; $S=205$, and $m_{\\max}=134$ for PORS+FP) or, for the SLH-DSA construction, SLH-DSA-SHA2-128s. "
+    "Runtime: deployed bytecode (limit 24,576 bytes, EIP-170); deployment: gas of the creation transaction "
+    "(intrinsic, init-code calldata and execution, including the code deposit). One deployment serves every key of the set.",
+    "tab:s-deploy", "@{}lrrr@{}", "Verifier & Runtime (bytes) & Init code (bytes) & Deployment (gas)", rows))
+
 (OUTDIR / "esm_tables.tex").write_text("".join(parts))
 
 # ---------------------------------------------------------------- Table 6 rows (main text)

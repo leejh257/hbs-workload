@@ -1,5 +1,8 @@
 {
  "NADM": "413,307",
+ "NADM_MAIN": "27,336",
+ "NADM_VAR": "385,971",
+ "NVAR_FILE": "388,051",
  "TS1": "8.2",
  "TSM1": "True",
  "SIGN1": "2.00",
@@ -10,7 +13,7 @@
  "TS2": "12.0",
  "TSM2": "True",
  "SPX2": "7.2",
- "MAINBEST2": "1.6",
+ "MAINBEST2": "1.5",
  "SEL2": "W+C_P+FP(20,2,12,14,8; S=205)",
  "TS3": "12.5",
  "TSM3": "True",
@@ -38,6 +41,6 @@
  "PSEL3": "W+C_F+C(30,3,11,12,4; S=129)",
  "PFC1": "2.1",
  "PFC2": "3.1",
- "OPETHREG": "16 to 25",
- "OPPRICE": "3 to 8"
+ "OPETHREG": "16 to 24",
+ "OPPRICE": "1 to 2"
 }

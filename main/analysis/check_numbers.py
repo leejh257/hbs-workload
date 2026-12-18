@@ -47,9 +47,9 @@ def pct(x, d=1):
 
 # ---- measured sets and tests
 ma = pd.read_csv(SEL / "measured_all.csv")
-check("measured sets and signatures", [f"{ma.set.nunique()} parameter sets", f"{int(ma.n.sum())} signatures"])
+check("measured sets and signatures", [f"{ma.set.nunique()} parameter sets", f"{int(ma.n.sum()):,} signatures"])
 iv = pd.read_csv(G / "indep_verify.csv")
-check("independent verifier", [f"{(iv.field == 'valid').sum()} valid", f"{(iv.field != 'valid').sum():,} invalid"])
+check("independent verifier", [f"{(iv.field == 'valid').sum():,} valid", f"{(iv.field != 'valid').sum():,} invalid"])
 ac = pd.read_csv(G / "acvp_spx_evm.csv")
 assert ac.agree.all()
 check("ACVP", [f"the {ac.expected.sum()} valid and rejects the {len(ac) - ac.expected.sum()} invalid signature-verification cases"])
@@ -104,7 +104,17 @@ check("OP txs below", f"{pct(tb.min(), 0)}% to {pct(tb.max(), 0)}%", "any")
 br = pd.read_csv(SEL / "op_key_regret_best.csv")
 o = br[(br.cls == "ordinary") & (br.population == "matching") & (br.weight == "keys")].sort_values("window")
 check("OP ordinary regret", [f"{pct(o.mean_regret.iloc[0])}% in the first", f"{pct(o.mean_regret.iloc[1])}% in the second"], "any")
-check("OP median set regret", f"{pct(o.op_median_set_regret.min(), 0)}% to {pct(o.op_median_set_regret.max(), 0)}%", "any")
+# r16: new checks (hold-out, KECCAK256, signing tail, OP out of sample)
+_hj = json.load(open(SEL / "holdout.json"))
+check("hold-out", [f"{_hj['all']['n']} admissible sets", f"within {100 * _hj['WOTS+C/PORS+FP']['max_abs']:.1f}%",
+                   f"by {100 * _hj['WOTS+C/FORS(+C)']['mean_abs']:.1f}% on average", f"up to {100 * _hj['WOTS+C/FORS(+C)']['max_abs']:.1f}%"])
+_kd = json.load(open(R / "results" / "sensitivity" / "keccak_D.json"))
+check("KECCAK256 measured", [f"{_kd['ratio_min']:.2f} to {_kd['ratio_max']:.2f} times", f"saving of {_kd['D']:.0f} gas",
+                             f"within {100 * _kd['max_fit_err']:.1f}%"])
+_st = pd.read_csv(R / "results" / "sensitivity" / "signer_tail.csv").set_index("cls")
+check("signing tail", [f"mean is {_st.loc['ordinary', 'mean_s']:.2f}", f"percentile {_st.loc['ordinary', 'p99_s']:.2f}",
+                       f"{100 * _st.loc['ordinary', 'share_over_bound']:.1f}% of signatures",
+                       f"{_st.loc['high', 'p99_over_mean']:.2f} and {_st.loc['extreme', 'p99_over_mean']:.2f}"])
 
 # ---- ERC-4337
 ho = pd.read_csv(G / "handleops.csv")
@@ -155,9 +165,9 @@ kp = pd.read_csv(SEL / "op_key_persistence.csv")
 check("OP key persistence", [f"{int(kp.n_keys.iloc[0]):,} keys active in both windows",
       f"{100 * kp[kp.weight == 'keys'].same_side.min():.0f}% lie on the same side", f"correlation is {kp.spearman_keys.iloc[0]:.2f}"], "any")
 _hc = pd.read_csv(SEL / "model_vs_measured_single.csv").groupby("chain").excess.agg(["min", "max"])
-check("hash-count model cost", [f"costs {100 * _hc.loc['ethereum', 'min']:.0f}% to {100 * _hc.loc['ethereum', 'max']:.0f}% more",
-      f"{100 * _hc.loc['arbitrum p50', 'min']:.0f}% to {100 * _hc.loc['arbitrum p50', 'max']:.0f}% on",
-      f"{100 * _hc.loc['op mean', 'min']:.0f}% to {100 * _hc.loc['op mean', 'max']:.0f}% on OP"])
+check("hash-count model cost", [f"up to {100 * _hc.loc['ethereum', 'max']:.0f}% more",
+      f"{100 * _hc.loc['arbitrum p50', 'min']:.0f}% to {100 * _hc.loc['arbitrum p50', 'max']:.0f}% more",
+      f"{100 * _hc.loc['op mean', 'min']:.0f}% to {100 * _hc.loc['op mean', 'max']:.0f}%."])
 rb = pd.read_csv(R / "results" / "sensitivity" / "robustness.csv")
 _f4064 = rb[~rb.scenario.str.contains("96|KECCAK|PORS")]
 _bind = rb[rb.scenario.isin(["floor 64", "E=35k, floor 64", "E=45k, floor 64", "E=65k, floor 64"])]

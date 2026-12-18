@@ -32,7 +32,7 @@ const caller = createAddressFromString("0x" + "11".repeat(20));
     for (let i = 0; i < j.sigs.length; i++) {
       const data = iface.encodeFunctionData("verify", ["0x" + j.msgs[i], "0x" + j.sigs[i], b32(j.pk_seed), b32(j.pk_root)]);
       const r = await evm.runCall({ caller, to: dep.createdAddress, data: hexToBytes(data), gasLimit: 30_000_000n });
-      const ok = !r.execResult.exceptionError && iface.decodeFunctionResult("verify", bytesToHex(r.execResult.returnValue))[0];
+      const ok = !r.execResult.exceptionError && r.execResult.returnValue.length > 0 && iface.decodeFunctionResult("verify", bytesToHex(r.execResult.returnValue))[0];
       console.log(`${j.name},${i},${r.execResult.executionGasUsed},${ok ? 1 : 0}`);
     }
   }

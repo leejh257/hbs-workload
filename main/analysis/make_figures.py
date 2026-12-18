@@ -94,9 +94,13 @@ def make_fig3():
                 ax.plot(r.x / 1e6, r.dd, "o", ms=11, mfc="none", mec="k", mew=0.9, zorder=3)
         # vertices numbered in order of decreasing gas (increasing rho), as in Online Resource 1, Table S21
         num = Hv.sort_values("rho_from").reset_index(drop=True)
+        prev = None
         for n_, r in num.iterrows():
-            ax.annotate(str(n_ + 1), (r.x / 1e6, r.dd), xytext=(4, 3), textcoords="offset points", fontsize=7,
-                        ha="left", va="bottom", zorder=4)
+            # a vertex next to the previous one (bytes within 80, gas within 0.15 Mgas) gets its label below left
+            close = prev is not None and abs(r.dd - prev.dd) < 80 and abs(r.x - prev.x) < 1.5e5
+            ax.annotate(str(n_ + 1), (r.x / 1e6, r.dd), xytext=(-4, -4) if close else (4, 3), textcoords="offset points",
+                        fontsize=7, ha="right" if close else "left", va="top" if close else "bottom", zorder=4)
+            prev = r
         # the Glamsterdam choice (EIP-7976 floor, one ERC-4337 operation): a square, on or off the frontier
         rg = pd.read_csv(R / "results" / "selection" / "regret.csv")
         g = rg[(rg.gas_model == "measured") & (rg.scenarios == "ethereum ERC-4337 operation, floors 64, 40 and 96")
@@ -143,9 +147,15 @@ def make_fig4():
     ax.text(2 ** 27.9, 1 / 16 + 0.0008, "Ethereum, Polygon (1/16)", ha="right", va="bottom")
     ax.axhline(cr.loc["arbitrum", "p50"], color="0.1", lw=0.6, ls=(0, (1, 1)), zorder=2)
     ax.text(2 ** 27.9, cr.loc["arbitrum", "p50"] - 0.0008, "Arbitrum (median)", ha="right", va="top")
-    for q, ls, lab in (("mean", (0, (5, 2, 1, 2)), "OP mean"), ("p90", (0, (3, 2)), "OP p90"), ("p50", (0, (1, 2)), "OP median")):
+    # OP percentiles: transaction-weighted quantiles of the per-key ratio (op_prices.py); the mean is the population ratio
+    close = abs(cr.loc["op", "p90"] - cr.loc["op", "mean"]) < 0.004
+    for q, ls, lab in (("mean", (0, (5, 2, 1, 2)), "OP mean" if not close else "OP p90 and mean"), ("p90", (0, (3, 2)), "OP p90"),
+                       ("p50", (0, (1, 2)), "OP median")):
         ax.axhline(cr.loc["op", q], color="0.35", lw=0.8, ls=ls, zorder=2)
-        ax.text(2 ** 13.15 if q != "p50" else 2 ** 18.6, cr.loc["op", q] + 0.0006, lab, ha="left", va="bottom", color="0.2")
+        if q == "p90" and close:
+            continue
+        y = max(cr.loc["op", q], cr.loc["op", "p90"]) if q == "mean" and close else cr.loc["op", q]
+        ax.text(2 ** 13.15 if q != "p50" else 2 ** 23.2, y + 0.0006, lab, ha="left", va="bottom", color="0.2")
     for cl, cs, mk in (("ordinary", 97354, "o"), ("high", 1052631, "s"), ("extreme", 1052631, "^")):
         r = fb.loc[cl]
         ax.errorbar(cs, r.rho_P, yerr=[[r.rho_P - r.rho_P_p05], [r.rho_P_p95 - r.rho_P]], fmt=mk, ms=5, mfc="white",

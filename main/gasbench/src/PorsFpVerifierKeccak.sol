@@ -1,0 +1,250 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+/// @title Gas-optimized W+C_P+FP verifier (WOTS+C hypertree, PORS+FP few-time layer), n = 16, SHA-256 precompile
+/// @notice Verifies signatures of tools/porsfp_ref.py. Same hash-buffer layout and tweakable hashes as
+///         SlhDsaVerifierSha: PK.seed | zero pad | ADRSc (22 B) at 0x440 | message at 0x456.
+///         Memory: 0x900 WOTS chain ends, 0xe00 H_msg input, 0xe60 H_msg stream, 0x2000 indices, 0x2400 node values.
+contract PorsFpVerifierKeccak {
+    uint256 public immutable H;
+    uint256 public immutable D;
+    uint256 public immutable HP;
+    uint256 public immutable K;
+    uint256 public immutable T;
+    uint256 public immutable B;
+    uint256 public immutable LGW;
+    uint256 public immutable L;
+    uint256 public immutable MMAX;
+    uint256 public immutable SWN;
+    uint256 public immutable SIGLEN;
+
+    constructor(uint256 h, uint256 d, uint256 a, uint256 k, uint256 lgw, uint256 mmax, uint256 swn) {
+        require(h % d == 0 && lgw >= 2 && lgw <= 8 && k <= 32 && h <= 64, "params");
+        // at least one revealed index, a >= 1 and a <= 20 before the shift (so t cannot wrap), t >= 2k,
+        // an ADRS-sized layer height and a reachable target sum
+        require(k >= 1 && a >= 1 && a <= 20 && h / d >= 1 && h / d <= 32 && d <= 255, "insecure");
+        uint256 t = k << a;
+        require(t <= (1 << 20) && t >= 2 * k, "t");
+        require(swn <= ((128 + lgw - 1) / lgw) * ((1 << lgw) - 1), "swn");
+        uint256 b;
+        while ((1 << b) < t) b++;
+        uint256 l = (128 + lgw - 1) / lgw;
+        H = h; D = d; HP = h / d; K = k; T = t; B = b; LGW = lgw; L = l; MMAX = mmax; SWN = swn;
+        SIGLEN = 16 + 16 * (k + mmax) + d * (4 + 16 * l + 16 * (h / d));
+    }
+
+    function verify(bytes calldata msg, bytes calldata sig, bytes32 pkSeed, bytes32 pkRoot) external view returns (bool ok) {
+        if (sig.length != SIGLEN) return false;
+        uint256 p_h = H;
+        uint256 p_hp = HP;
+        uint256 p_d = D;
+        uint256 p_k = K;
+        uint256 p_t = T;
+        uint256 p_b = B;
+        uint256 p_lgw = LGW;
+        uint256 p_l = L;
+        uint256 p_mmax = MMAX;
+        uint256 p_swn = SWN;
+        assembly {
+            function th(mlen) -> out {
+                mstore(0x00, keccak256(0x400, add(86, mlen)))
+                out := and(mload(0x00), not(0xffffffffffffffffffffffffffffffff))
+            }
+            function chain(x, base, j, end) -> r {
+                for {} lt(j, end) { j := add(j, 1) } {
+                    mstore(0x440, shl(80, or(base, j)))
+                    mstore(0x456, x)
+                    mstore(0x00, keccak256(0x400, 102))
+                    x := and(mload(0x00), not(0xffffffffffffffffffffffffffffffff))
+                }
+                r := x
+            }
+            function auth(off, node, base, idx, height) -> out {
+                let ti := idx
+                for { let j := 0 } lt(j, height) { j := add(j, 1) } {
+                    let bit := and(shr(j, idx), 1)
+                    ti := shr(1, sub(ti, bit))
+                    mstore(0x440, shl(80, or(or(base, shl(32, add(j, 1))), ti)))
+                    switch bit
+                    case 0 { mstore(0x456, node) mstore(0x466, calldataload(off)) }
+                    default { mstore(0x456, calldataload(off)) mstore(0x466, node) }
+                    off := add(off, 16)
+                    node := th(32)
+                }
+                out := node
+            }
+            function bits(pos, nb) -> v {
+                v := and(shr(sub(256, add(and(pos, 7), nb)), mload(add(0xe60, shr(3, pos)))), sub(shl(nb, 1), 1))
+            }
+
+            let TOP := not(0xffffffffffffffffffffffffffffffff)
+            let seed := and(pkSeed, TOP)
+            let root := and(pkRoot, TOP)
+            mstore(0x400, 0) mstore(0x420, 0) mstore(0x440, 0)
+            mstore(0x400, seed)
+            let rnd := and(calldataload(sig.offset), TOP)
+
+            // H_msg: inner = SHA-256(R | seed | root | M); stream block c = SHA-256(R | seed | inner | c)
+            mstore(0xe00, rnd) mstore(0xe10, seed) mstore(0xe20, root)
+            calldatacopy(0xe30, msg.offset, msg.length)
+            mstore(0x00, keccak256(0xe00, add(48, msg.length)))
+            let inner := mload(0x00)
+            mstore(0xe00, rnd) mstore(0xe10, seed) mstore(0xe20, inner)
+            let have := 0
+            // first block
+            mstore(0xe40, 0)
+            mstore(0xe60, keccak256(0xe00, 68))
+            have := 1
+            let idx := and(shr(192, mload(0xe60)), sub(shl(p_h, 1), 1))
+            let tree := shr(p_hp, idx)
+            let leaf := and(idx, sub(shl(p_hp, 1), 1))
+
+            // sample k distinct indices < t, kept sorted (insertion) at 0x2000
+            let cnt := 0
+            let pos := 64
+            for {} lt(cnt, p_k) {} {
+                for {} gt(add(pos, p_b), shl(8, have)) {} {
+                    mstore(0xe40, shl(224, have))
+                    mstore(add(0xe60, shl(5, have)), keccak256(0xe00, 68))
+                    have := add(have, 1)
+                    if gt(have, 100) { revert(0, 0) }   // hard cap on the H_msg stream (buffer below 0x2000)
+                }
+                let v := bits(pos, p_b)
+                pos := add(pos, p_b)
+                if lt(v, p_t) {
+                    // find insertion point; reject duplicates
+                    let j := cnt
+                    let dup := 0
+                    for {} gt(j, 0) {} {
+                        let u := mload(add(0x2000, shl(5, sub(j, 1))))
+                        if eq(u, v) { dup := 1 break }
+                        if lt(u, v) { break }
+                        j := sub(j, 1)
+                    }
+                    if iszero(dup) {
+                        for { let q := cnt } gt(q, j) { q := sub(q, 1) } {
+                            mstore(add(0x2000, shl(5, q)), mload(add(0x2000, shl(5, sub(q, 1)))))
+                        }
+                        mstore(add(0x2000, shl(5, j)), v)
+                        cnt := add(cnt, 1)
+                    }
+                }
+            }
+
+            // PORS leaves
+            let pbase := or(or(shl(104, tree), shl(96, 3)), shl(64, leaf))
+            let off := add(sig.offset, 16)
+            for { let i := 0 } lt(i, p_k) { i := add(i, 1) } {
+                mstore(0x440, shl(80, or(pbase, mload(add(0x2000, shl(5, i))))))
+                mstore(0x456, calldataload(off))
+                mstore(add(0x2400, shl(5, i)), th(16))
+                off := add(off, 16)
+            }
+            // Octopus: level by level, compacting in place
+            let aoff := off
+            let aend := add(off, shl(4, p_mmax))
+            let nj := p_t
+            for { let lv := 0 } lt(lv, p_b) { lv := add(lv, 1) } {
+                let o := 0
+                let hb := or(pbase, shl(32, add(lv, 1)))
+                for { let i := 0 } lt(i, cnt) {} {
+                    let x := mload(add(0x2000, shl(5, i)))
+                    let v := mload(add(0x2400, shl(5, i)))
+                    let par := shr(1, x)
+                    switch and(x, 1)
+                    case 0 {
+                        let ni := add(i, 1)
+                        switch and(lt(ni, cnt), eq(mload(add(0x2000, shl(5, ni))), add(x, 1)))
+                        case 1 {
+                            mstore(0x440, shl(80, or(hb, par)))
+                            mstore(0x456, v) mstore(0x466, mload(add(0x2400, shl(5, ni))))
+                            v := th(32)
+                            i := add(i, 2)
+                        }
+                        default {
+                            if lt(add(x, 1), nj) {
+                                if iszero(lt(aoff, aend)) { revert(0, 0) }
+                                mstore(0x440, shl(80, or(hb, par)))
+                                mstore(0x456, v) mstore(0x466, calldataload(aoff))
+                                aoff := add(aoff, 16)
+                                v := th(32)
+                            }
+                            i := ni
+                        }
+                    }
+                    default {
+                        
+                        mstore(0x440, shl(80, or(hb, par)))
+                        mstore(0x456, calldataload(aoff)) mstore(0x466, v)
+                        aoff := add(aoff, 16)
+                        v := th(32)
+                        i := add(i, 1)
+                    }
+                    mstore(add(0x2000, shl(5, o)), par)
+                    mstore(add(0x2400, shl(5, o)), v)
+                    o := add(o, 1)
+                }
+                cnt := o
+                nj := shr(1, add(nj, 1))
+            }
+            let node := mload(0x2400)
+            // unused authentication slots must be zero
+            for {} lt(aoff, aend) { aoff := add(aoff, 16) } {
+                if and(calldataload(aoff), TOP) { revert(0, 0) }
+            }
+            off := aend
+
+            // WOTS+C hypertree
+            let wm1 := sub(shl(p_lgw, 1), 1)
+            // masks for the digit sum: at step j, keep the low lgw*2^j bits of every field of width lgw*2^(j+1);
+            // six steps sum up to 64 digits, and l <= 64 because lgw >= 2
+            for { let j := 0 } lt(j, 6) { j := add(j, 1) } {
+                let wd := shl(j, p_lgw)
+                let pat := sub(shl(wd, 1), 1)
+                for { let s := shl(1, wd) } lt(s, 256) { s := shl(1, s) } { pat := or(pat, shl(s, pat)) }
+                mstore(add(0x100, shl(5, j)), pat)
+            }
+            for { let layer := 0 } lt(layer, p_d) { layer := add(layer, 1) } {
+                let hi := or(or(shl(168, layer), shl(104, tree)), shl(64, leaf))
+                // digest = SHA-256(seed | pad | ADRS(type 7) | node | ctr), untruncated
+                mstore(0x440, shl(80, or(hi, shl(96, 7))))
+                mstore(0x456, node)
+                mstore(0x466, and(calldataload(off), shl(224, 0xffffffff)))
+                mstore(0x00, keccak256(0x400, 106))
+                let dig := mload(0x00)
+                off := add(off, 4)
+                // target-sum check before any chain work (a rejected signature costs no chain hashes):
+                // SWAR sum of the l digits with the masks at 0x100..0x1a0
+                {
+                    let x := shr(sub(256, mul(p_l, p_lgw)), dig)
+                    let mk := mload(0x100)
+                    x := add(and(x, mk), and(shr(p_lgw, x), mk))
+                    mk := mload(0x120)
+                    x := add(and(x, mk), and(shr(shl(1, p_lgw), x), mk))
+                    mk := mload(0x140)
+                    x := add(and(x, mk), and(shr(shl(2, p_lgw), x), mk))
+                    mk := mload(0x160)
+                    x := add(and(x, mk), and(shr(shl(3, p_lgw), x), mk))
+                    mk := mload(0x180)
+                    x := add(and(x, mk), and(shr(shl(4, p_lgw), x), mk))
+                    mk := mload(0x1a0)
+                    x := add(and(x, mk), and(shr(shl(5, p_lgw), x), mk))
+                    if iszero(eq(x, p_swn)) { revert(0, 0) }
+                }
+                for { let i := 0 } lt(i, p_l) { i := add(i, 1) } {
+                    let dg := and(shr(sub(256, mul(add(i, 1), p_lgw)), dig), wm1)
+                    mstore(add(0x900, shl(4, i)), chain(and(calldataload(add(off, shl(4, i))), TOP), or(hi, shl(32, i)), dg, wm1))
+                }
+                off := add(off, shl(4, p_l))
+                mstore(0x440, shl(80, or(hi, shl(96, 1))))
+                mcopy(0x456, 0x900, shl(4, p_l))
+                node := th(shl(4, p_l))
+                node := auth(off, node, or(or(shl(168, layer), shl(104, tree)), shl(96, 2)), leaf, p_hp)
+                off := add(off, shl(4, p_hp))
+                leaf := and(tree, sub(shl(p_hp, 1), 1))
+                tree := shr(p_hp, tree)
+            }
+            ok := eq(node, root)
+        }
+    }
+}

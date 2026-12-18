@@ -28,6 +28,7 @@ STAGE_FAMILIES = {
 cand = pd.read_csv(EXP / "candidates.csv")
 p1 = pd.read_csv(BQ / "50_prices.csv")
 p2 = pd.read_csv(BQ / "51_l2_prices.csv")
+import op_prices; op_prices.apply(p1, p2)   # OP percentiles: transaction-weighted (op_prices.py)
 
 
 def px(df, chain, item, q):

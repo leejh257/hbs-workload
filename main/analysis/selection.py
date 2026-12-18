@@ -47,6 +47,8 @@ p1 = pd.read_csv(RES / "bigquery" / "50_prices.csv")
 p2 = pd.read_csv(RES / "bigquery" / "51_l2_prices.csv")
 OPB, OPBLOB, OPC = 5227e-6, 1_014_213e-6, 0.8365
 PK = 32
+import op_prices
+op_prices.apply(p1, p2)   # OP percentiles: transaction-weighted ratio quantiles (op_prices.py)
 import spx_fit as SF
 # SHA-256: the SLH-DSA verifier fit (spx_fit.py); Keccak: kept only for the code path, not reported
 EVM = {"sha256": SF.COEF, "keccak": (38_081, 165.7, 116.7)}

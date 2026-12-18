@@ -224,6 +224,8 @@ def main():
     vec = {}
     for f in sorted(glob.glob("vectors/*.json")):
         j = json.load(open(f))
+        if j.get("name", "").startswith("k16_") if isinstance(j, dict) else False:
+            continue                         # KECCAK256 vectors (HBS_HASH=keccak); this verifier hashes with SHA-256
         if isinstance(j, dict) and j.get("family") in ("W+C", "W+C_F+C", "W+C_P+FP", "W+C_P+FP mixed") and j.get("sigs"):
             vec[j["name"]] = j
     valid = bad_valid = 0

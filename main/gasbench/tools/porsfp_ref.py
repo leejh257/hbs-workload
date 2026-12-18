@@ -26,10 +26,20 @@ PAD = b"\x00" * 48
 CALLS = None  # list of SHA-256 input lengths when counting
 
 
+if os.environ.get("HBS_HASH") == "keccak":      # KECCAK256 variant (src/*Keccak.sol, tools/make_keccak.py)
+    from Crypto.Hash import keccak as _keccak
+
+    def _h(b):
+        return _keccak.new(digest_bits=256, data=b).digest()
+else:
+    def _h(b):
+        return hashlib.sha256(b).digest()
+
+
 def sha(b):
     if CALLS is not None:
         CALLS.append(len(b))
-    return hashlib.sha256(b).digest()
+    return _h(b)
 
 
 def adrs(layer=0, tree=0, typ=0, w1=0, w2=0, w3=0):

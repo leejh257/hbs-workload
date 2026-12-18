@@ -1,22 +1,22 @@
 cls,test,scenario,best_uniform,best_mixed,mixed_gain,best_uniform_set,best_mixed_set
 ordinary,single price,bitcoin,4480.0,5716.0,0.0,,
-ordinary,single price,op p50,5155.815710465938,6249.616288831599,0.0,,
-ordinary,single price,op p90,10544.518183451122,10577.3248451063,0.0,,
+ordinary,single price,op p50,7061.532439498471,7658.79467447258,0.0,,
+ordinary,single price,op p90,14768.055808945259,14629.61905159861,0.00937,,
 ordinary,single price,op mean,15102.144540534171,14953.70080011164,0.00983,,
 ordinary,single price,ethereum,20654.1953125,20339.450608117175,0.01524,,
-ordinary,minimax regret,op p10-p90,0.1319,0.1319,0.0,"W+C_P+FP(18,3,8,22,8; mmax=135)","W+C_P+FP(18,3,8,22,8; mmax=135)"
+ordinary,minimax regret,op p10-p90,0.1757,0.1757,0.0,"W+C_P+FP(18,3,8,22,8; S=190)","W+C_P+FP(18,3,8,22,8; S=190)"
 ordinary,minimax regret,op p10-mean,0.1766,0.1766,0.0,"W+C(18,3,9,18,8; S=180)","W+C(18,3,9,18,8; S=180)"
 high,single price,bitcoin,3492.0,3976.0,0.0,,
-high,single price,op p50,4240.254925145748,4535.121636865956,0.0,,
-high,single price,op p90,8195.986896512017,8606.770985528576,0.0,,
+high,single price,op p50,5632.0907287554855,6261.59255481774,0.0,,
+high,single price,op p90,11706.38460269149,11815.671486422052,0.0,,
 high,single price,op mean,11987.128242867491,12072.302923366527,0.0,,
 high,single price,ethereum,16492.0703125,16337.130296686886,0.00939,,
-high,minimax regret,op p10-p90,0.1454,0.1454,0.0,"W+C_P+FP(20,2,12,14,8; mmax=131)","W+C_P+FP(20,2,12,14,8; mmax=131)"
+high,minimax regret,op p10-p90,0.1582,0.1582,0.0,"W+C_P+FP(20,2,12,14,8; S=205)","W+C_P+FP(20,2,12,14,8; S=205)"
 high,minimax regret,op p10-mean,0.1582,0.1582,0.0,"W+C_P+FP(20,2,12,14,8; S=205)","W+C_P+FP(20,2,12,14,8; S=205)"
-extreme,single price,bitcoin,3792.0,4392.0,0.0,,
-extreme,single price,op p50,4456.4365222161805,4976.103729416028,0.0,,
-extreme,single price,op p90,9225.076786516005,9778.004721589663,0.0,,
+extreme,single price,bitcoin,3792.0,4556.0,0.0,,
+extreme,single price,op p50,6015.94943222956,6834.71861630408,0.0,,
+extreme,single price,op p90,13382.262739862192,13470.509944976133,0.0,,
 extreme,single price,op mean,13714.733193388425,13765.817612240604,0.0,,
 extreme,single price,ethereum,18983.265625,18673.385593373772,0.01632,,
-extreme,minimax regret,op p10-p90,0.0831,0.0831,0.0,"W+C_P+FP(27,3,11,13,16; S=330)","W+C_P+FP(27,3,11,13,16; S=330)"
+extreme,minimax regret,op p10-p90,0.1256,0.1256,0.0,"W+C_F+C(27,3,11,13,16; S=330)","W+C_F+C(27,3,11,13,16; S=330)"
 extreme,minimax regret,op p10-mean,0.1256,0.1256,0.0,"W+C_F+C(27,3,11,13,16; S=330)","W+C_F+C(27,3,11,13,16; S=330)"

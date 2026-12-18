@@ -20,6 +20,7 @@ OUT.mkdir(exist_ok=True)
 
 p1 = pd.read_csv(RES / "bigquery" / "50_prices.csv")
 p2 = pd.read_csv(RES / "bigquery" / "51_l2_prices.csv")
+import op_prices; op_prices.apply(p1, p2)   # OP percentiles: transaction-weighted (op_prices.py)
 OPB, OPBLOB, OPC = 5227e-6, 1_014_213e-6, 0.8365
 PK = 32
 # Measured EVM verification gas (gasbench/): G0 + g * compressions + c * WOTS chains

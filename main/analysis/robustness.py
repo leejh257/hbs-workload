@@ -11,7 +11,7 @@ Scenarios:
   E from 25,000 to 400,000 for one operation, and the whole steady-state transaction, under floors 64 and 96
       (the floor stops binding for the recommended set at the E reported in column floor_binds);
   PORS+FP gas x gamma (0.90, 0.95) under floors 64 and 40;
-  a KECCAK256 verifier (estimate of analysis/impl_sensitivity.py) under floors 64 and 40.
+  a KECCAK256 verifier (per-compression saving measured by analysis/keccak_measured.py) under floors 64 and 40.
 Also the minimax set over all three floors (64, 40, 96).
 Output: results/sensitivity/robustness.csv, robustness_minimax3.csv, recommended.csv (the recommended sets)
 """
@@ -23,7 +23,8 @@ R = S.ROOT
 feas = S.feas.copy()
 base = S.exec_gas(feas, "measured").values
 pfp = (feas.family == "W+C_P+FP").values
-D_KECCAK = S.EVM["sha256"][1] - S.EVM["keccak"][1]
+import json as _json   # gas saved per compression, measured on nine sets (keccak_measured.py)
+D_KECCAK = _json.load(open(S.RES / "sensitivity" / "keccak_D.json"))["D"]
 d = (feas["size"] + S.PK).values
 z = S.zero_bytes(feas).values
 feas = feas.reset_index(drop=True)

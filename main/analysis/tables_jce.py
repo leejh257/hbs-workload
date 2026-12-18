@@ -185,7 +185,7 @@ SC = [("floor 40", "Floor 40 (current)"), ("floor 64", "Floor 64 (scheduled)"), 
       ("E=100k, floor 96", "$E=100$k, floor 96"),
       ("PORS+FP gas x0.95, floor 64", "PORS+FP gas $\\times0.95$"), ("PORS+FP gas x0.9, floor 64", "PORS+FP gas $\\times0.90$"),
       ("PORS+FP gas x0.95, floor 40", "PORS+FP gas $\\times0.95$, floor 40"),
-      ("KECCAK256, floor 64", "KECCAK256 (estimate)"), ("KECCAK256, floor 40", "KECCAK256, floor 40")]
+      ("KECCAK256, floor 64", "KECCAK256"), ("KECCAK256, floor 40", "KECCAK256, floor 40")]
 FC = {"W+C": "F", "W+C_F+C": "F+C", "W+C_P+FP": "P", "SPX": "SPX"}
 rr = []
 for key, name in SC:

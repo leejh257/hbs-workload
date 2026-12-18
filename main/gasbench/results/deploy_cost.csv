@@ -1,0 +1,7 @@
+verifier,runtime_bytes,initcode_bytes,deploy_exec_gas,deploy_tx_gas
+SlhDsaVerifierSha,2509,3896,506012,611104
+ForsCVerifierSha,3192,4558,641645,748887
+PorsFpVerifierSha,3988,5513,802379,922153
+PorsFpVerifierShaOpt,4085,5603,821783,943411
+ForsCVerifierKeccak,3083,4442,619811,725645
+PorsFpVerifierKeccak,3901,5419,784944,903496

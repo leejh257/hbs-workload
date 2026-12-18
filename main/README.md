@@ -59,7 +59,7 @@ export NODE_PATH=$PWD/gasbench/node_modules   # after (cd gasbench && npm instal
 | Certificate and decision map, Fig. 3 (file Fig4.pdf), Table S8 | `analysis/decision_map.py` | `results/decision_map/` |
 | OP Mainnet per-key analysis (Sect. 6.4), Tables S17 and S18 | `sql/52_op_key_rho.sql`, `analysis/op_key_rho.py`, `analysis/op_key_regret.py` | `results/selection/op_key_*.csv` |
 | ESM Fig. S2 (OP regret) | `analysis/make_figures.py` | `Fig5.pdf` |
-| Budget classes (Table 7), Tables S9 and S10 | `sql/10` to `sql/40`, `scripts/mempool_*.py` | `results/bigquery/`, `results/mempool/` |
+| Budget classes (Table 8), Tables S9 and S10 | `sql/10` to `sql/40`, `scripts/mempool_*.py` | `results/bigquery/`, `results/mempool/` |
 | Stages, margin and wallet sensitivity (Tables S5, S6) | `analysis/sensitivity.py` | `results/sensitivity/` |
 | Per-layer hypertrees (Table S7) | `analysis/mixed_w.py` | `results/checks/mixed_w.csv` |
 | Hash-count model comparison (Table S11) | `analysis/model_vs_measured.py`, `analysis/model_checks.py` | `results/checks/` |
@@ -92,3 +92,10 @@ deterministic.
 
 Code: MIT. Data derived from public BigQuery datasets and the Flashbots Mempool Dumpster archive keep their sources'
 terms.
+| Frontier vertices measured (Sect. 4.4, ESM hull table) | `gasbench/tools/gen_vectors_pfp.py`, `gasbench/tools/gas_pfp_evm.cjs` | vectors `v16_*`, appended to `gasbench/results/pfp_evm_gas.csv` |
+| Random hold-out test of the gas fits (Sect. 4.4, ESM hold-out table) | `analysis/holdout_sample.py` (drawn once), `gasbench/tools/gen_vectors_*.py`, `gas_*_evm.cjs`, `analysis/holdout.py` | `results/selection/holdout*.csv`, `gasbench/results/holdout_*_evm_gas.csv` |
+| KECCAK256 verifiers measured (Sect. 8, ESM KECCAK256 table) | `gasbench/tools/make_keccak.py` (writes `src/*Keccak*.sol`), signers with `HBS_HASH=keccak`, `analysis/keccak_measured.py` | `gasbench/results/keccak_*_evm_gas.csv`, `results/sensitivity/keccak_measured.csv`, `keccak_D.json` |
+| OP Mainnet percentiles (transaction-weighted per-key ratios, Table 3) | `analysis/op_prices.py` (used by `selection.py`, `sensitivity.py`, `rollup_optimum.py`) | `results/selection/chain_rho.csv` |
+| Signing work as a distribution (Sect. 8, ESM signing table) | `analysis/signer_tail.py` | `results/sensitivity/signer_tail.csv` |
+| LMS/HSS and lattice comparison (Sect. 8, ESM stateful table) | `analysis/lms_compare.py` | `results/sensitivity/lms_compare.csv` |
+| Code size and deployment gas (Sect. 4.4, ESM deployment table) | `gasbench/tools/deploy_cost.cjs` | `gasbench/results/deploy_cost.csv` |

@@ -1,10 +1,9 @@
 """How far the conclusions depend on this implementation of PORS+FP and on the hash function.
 
 (1) The verification gas of every PORS+FP set is multiplied by f (0.6 to 1.2), standing in for a more or less
-    efficient index-handling and Octopus code; (2) a KECCAK256 verifier is estimated by replacing the cost of a
-    SHA-256 precompile compression with that of a KECCAK256 compression (difference of the per-compression
-    coefficients of the SLH-DSA-construction fits, gasbench/results/eth_*_keccak_opt.csv), keeping each family's
-    other costs. For each case: rho_P per class (upper end of the PORS+FP region of the hull, no floor) and the
+    efficient index-handling and Octopus code; (2) a KECCAK256 verifier: each set's measured or fitted SHA-256 gas
+    minus D per verification compression, with D measured on nine pairs of SHA-256 and KECCAK256 verifiers of our
+    families (keccak_measured.py; the earlier estimate from the SLH-DSA-construction fits overstated D by 10%). For each case: rho_P per class (upper end of the PORS+FP region of the hull, no floor) and the
     Ethereum choice for one ERC-4337 user operation under the reference rule of the paper, with the floor of 64
     (EIP-7976, eth_choice) and of 40 (EIP-7623, eth_choice_40). Output: results/sensitivity/impl_sensitivity.csv.
 """
@@ -15,7 +14,8 @@ import selection as S
 feas = S.feas.copy()
 base = S.exec_gas(feas, "measured").values
 pfp = (feas.family == "W+C_P+FP").values
-D_KECCAK = S.EVM["sha256"][1] - S.EVM["keccak"][1]   # gas saved per compression
+import json as _json   # gas saved per compression, measured on nine sets (keccak_measured.py)
+D_KECCAK = _json.load(open(S.RES / "sensitivity" / "keccak_D.json"))["D"]   # gas saved per compression
 
 def evaluate(x, case, f):
     out = []
@@ -40,7 +40,7 @@ def evaluate(x, case, f):
 rows = []
 for f in (0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.2):
     rows += evaluate(np.where(pfp, base * f, base), "PORS+FP gas x f", f)
-rows += evaluate(base - D_KECCAK * feas.sv.values, "KECCAK256 estimate", 1.0)
+rows += evaluate(base - D_KECCAK * feas.sv.values, "KECCAK256 (measured saving)", 1.0)
 out = pd.DataFrame(rows)
 (S.RES / "sensitivity").mkdir(exist_ok=True)
 out.to_csv(S.RES / "sensitivity" / "impl_sensitivity.csv", index=False)
